@@ -42,6 +42,8 @@ return [
         'hernia-assessment'=>'/assets/images/practice/hernia.webp',
         'general-surgery'=>'/assets/images/editorial/operating-light.webp',
     ],
+    // Lead with these published guides, followed by the remaining library in publication order.
+    'home_guides'=>['hernia-repair','laparoscopic-surgery','thyroid-nodules','gallstones','appendicitis','piles-and-fissures'],
     // The menu uses short labels. Only public posts resolve to links.
     'guide_menus'=>[
         'colorectal'=>[

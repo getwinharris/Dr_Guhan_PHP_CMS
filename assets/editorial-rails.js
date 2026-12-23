@@ -176,3 +176,111 @@
         else rail.classList.add('rail-entered');
     }
 })();
+
+// The practice homepage uses one ordered set of real links, including across the wrap.
+(() => {
+    const viewport = document.getElementById('home-guides');
+    if (!viewport || !('inert' in HTMLElement.prototype)) return;
+    const section = viewport.closest('.practice-reading');
+    const track = viewport.querySelector('.practice-reading__grid');
+    const controls = section.querySelector('.practice-reading__controls');
+    const pause = controls.querySelector('[data-guide-pause]');
+    const status = section.querySelector('[data-guide-status]');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const cards = track.children;
+    if (cards.length < 2) return;
+    let visible, timer, animation, touch;
+    let onScreen = false, paused = false, hovered = false;
+
+    function schedule() {
+        clearTimeout(timer);
+        if (paused || motion.matches || document.hidden || !onScreen || hovered || touch ||
+            animation || controls.hidden || viewport.contains(document.activeElement)) return;
+        timer = setTimeout(() => advance(1, false), 4500);
+    }
+
+    function sync() {
+        visible = Number(getComputedStyle(track).getPropertyValue('--visible'));
+        controls.hidden = cards.length <= visible;
+        pause.hidden = motion.matches;
+        Array.from(cards).forEach((card, index) => { card.inert = index >= visible; });
+        schedule();
+    }
+
+    function advance(direction, manual = true) {
+        if (controls.hidden || animation) return;
+        clearTimeout(timer);
+        // A backwards step starts with the last link just outside the left edge.
+        if (direction < 0) track.prepend(track.lastElementChild);
+        function finish() {
+            if (direction > 0) track.append(track.firstElementChild);
+            animation = null;
+            if (manual) status.textContent = cards[0].querySelector('h3').textContent.trim();
+            sync();
+        }
+        if (motion.matches || !track.animate) return finish();
+        const step = cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+        const frames = [{transform:'translateX(0)'}, {transform:'translateX(-' + step + 'px)'}];
+        animation = track.animate(direction > 0 ? frames : frames.reverse(), {
+            duration:manual ? 430 : 850, easing:'cubic-bezier(.4,0,.2,1)'
+        });
+        animation.onfinish = finish;
+        animation.oncancel = () => {
+            if (direction < 0) track.append(track.firstElementChild);
+            animation = null;
+            sync();
+        };
+    }
+
+    controls.querySelector('[data-guide-prev]').addEventListener('click', () => advance(-1));
+    controls.querySelector('[data-guide-next]').addEventListener('click', () => advance(1));
+    pause.addEventListener('click', () => {
+        paused = !paused;
+        pause.classList.toggle('is-paused', paused);
+        pause.setAttribute('aria-label', paused ? 'Resume automatic scrolling' : 'Pause automatic scrolling');
+        schedule();
+    });
+    controls.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        advance(event.key === 'ArrowRight' ? 1 : -1);
+    });
+    viewport.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') { hovered = true; schedule(); }
+    });
+    viewport.addEventListener('pointerleave', () => { hovered = false; schedule(); });
+    viewport.addEventListener('focusin', () => {
+        // Never rotate the link a visitor has just reached with the keyboard.
+        animation?.cancel();
+        schedule();
+    });
+    viewport.addEventListener('focusout', () => queueMicrotask(schedule));
+    viewport.addEventListener('touchstart', event => {
+        touch = event.touches.length === 1 ? event.touches[0] : null;
+        schedule();
+    }, {passive:true});
+    viewport.addEventListener('touchend', event => {
+        if (!touch) return;
+        const dx = event.changedTouches[0].clientX - touch.clientX;
+        const dy = event.changedTouches[0].clientY - touch.clientY;
+        touch = null;
+        if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.5)) {
+            if (event.cancelable) event.preventDefault();
+            advance(dx < 0 ? 1 : -1);
+        }
+        schedule();
+    });
+    viewport.addEventListener('touchcancel', () => { touch = null; schedule(); });
+    document.addEventListener('visibilitychange', schedule);
+    motion.addEventListener('change', () => { animation?.finish(); sync(); });
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+            onScreen = entry.isIntersecting;
+            schedule();
+        }).observe(viewport);
+    } else onScreen = true;
+    if ('ResizeObserver' in window) new ResizeObserver(sync).observe(viewport);
+    else window.addEventListener('resize', sync);
+    viewport.classList.add('is-loop');
+    sync();
+})();

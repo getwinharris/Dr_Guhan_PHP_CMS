@@ -804,6 +804,15 @@ states. Keep guide links available without JavaScript. Reading size, list mode
 and visit preparation belong to the current page. A message suggestion must
 leave restored and edited text intact.
 
+On the practice homepage, Questions patients ask cycles through all published
+guides. Start with the eligible home_guides in config/practice.php and follow
+with the remaining guides in library order. Slide one card to the left at a
+time and place the first directly after the last. Show three cards on desktop,
+two at 744–999px and one below 744px. Pause for hover, card focus, swipes,
+offscreen content and background tabs. Keep pause, previous and next controls
+within reach. Reduced motion uses manual changes without animation. Without
+scripts, keep every link in a horizontally scrollable row.
+
 Practice pages pair forest headings and italic accents with a paper background,
 clay labels and the published primary action colour. Keep the surgeon's name
 legible against the dark profile cover. Visitors control the featured guide

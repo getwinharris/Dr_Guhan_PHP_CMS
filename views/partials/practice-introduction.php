@@ -99,23 +99,40 @@ $practiceAreas = array_intersect_key([
     </div>
 </section>
 <?php endif; ?>
-<?php if (!empty($practiceGuides) && $__practiceArticles): ?>
+<?php if ($practiceReading):
+    $leading = array_intersect_key(array_flip($__practiceConfig['home_guides'] ?? []), $practiceReading);
+    $practiceGuides = array_replace($leading, $practiceReading);
+?>
 <section class="practice-reading" id="guides" aria-labelledby="guide-heading">
     <div>
         <p class="practice-kicker">Patient guides</p>
-        <header><h2 id="guide-heading">Questions <em>patients ask</em></h2><a class="practice-text-link" href="/blog">All guides <span class="action-arrow" aria-hidden="true"></span></a></header>
-        <div class="practice-reading__grid">
-        <?php foreach (array_slice(array_filter($practiceGuides, static fn($guide)=>isset($practiceReading[$guide['slug']])), 0, 3) as $guide):
-            $topic=$guide['category']??'';
-            $art=in_array($topic,['colorectal','laparoscopy','digestive-health','hernia','surgery','cases','help'],true) ? $topic : 'help'; ?>
-            <a href="/blog/<?= e($guide['slug']) ?>">
-                <img src="/assets/images/practice/<?= e($art) ?>.webp" width="712" height="534" loading="lazy" alt="">
-                <span><?= e($practiceTopics[$topic]['name'] ?? 'Guide') ?></span>
-                <h3><?= e($guide['title']) ?> <span class="action-arrow" aria-hidden="true"></span></h3>
-                <p><?= e($guide['summary']) ?></p>
-            </a>
-        <?php endforeach; ?>
+        <header>
+            <h2 id="guide-heading">Questions <em>patients ask</em></h2>
+            <div class="practice-reading__actions">
+                <a class="practice-text-link" href="/blog">All guides <span class="action-arrow" aria-hidden="true"></span></a>
+                <div class="practice-reading__controls" role="group" aria-label="Patient guide controls" hidden>
+                    <button type="button" data-guide-prev aria-label="Previous guide" aria-controls="home-guides">←</button>
+                    <button type="button" data-guide-pause aria-label="Pause automatic scrolling" aria-controls="home-guides"><span aria-hidden="true"></span></button>
+                    <button type="button" data-guide-next aria-label="Next guide" aria-controls="home-guides">→</button>
+                </div>
+            </div>
+        </header>
+        <div class="practice-reading__viewport" id="home-guides">
+            <div class="practice-reading__grid">
+            <?php foreach ($practiceGuides as $guide):
+                $topic=$guide['category']??'';
+                $art=in_array($topic,['colorectal','laparoscopy','digestive-health','hernia','surgery','cases','help'],true) ? $topic : 'help';
+                $cover=($guide['image'] ?? '') ?: ($guide['og_image'] ?? '') ?: '/assets/images/practice/'.$art.'.webp'; ?>
+                <a href="/blog/<?= e(rawurlencode($guide['slug'])) ?>">
+                    <img src="<?= e($cover) ?>" width="712" height="534" loading="lazy" alt="">
+                    <span><?= $topic === 'cases' ? 'Illustrative case' : e($practiceTopics[$topic]['name'] ?? 'Guide') ?></span>
+                    <h3><?= e($guide['title']) ?> <span class="action-arrow" aria-hidden="true"></span></h3>
+                    <?php if (!empty($guide['summary'])): ?><p><?= e($guide['summary']) ?></p><?php endif; ?>
+                </a>
+            <?php endforeach; ?>
+            </div>
         </div>
+        <span class="sr-only" data-guide-status role="status"></span>
     </div>
 </section>
 <?php endif; ?>

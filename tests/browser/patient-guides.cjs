@@ -29,13 +29,42 @@ async function check(browser, pages, width, js) {
         }
         if (route.request().method() !== 'GET') return route.abort();
         if (pages.has(url.pathname)) return route.fulfill({contentType:'text/html', body:pages.get(url.pathname)});
-        if (['/assets/email-otp.js','/assets/css/band.css','/assets/navigation-drawer.js','/assets/practice-library.js','/assets/practice-navigation.js','/assets/practice-visit.js','/assets/images/practice/saaga-dr-guhan.webp'].includes(url.pathname)) {
+        if (['/assets/editorial-rails.js','/assets/email-otp.js','/assets/css/band.css','/assets/navigation-drawer.js','/assets/practice-library.js','/assets/practice-navigation.js','/assets/practice-visit.js','/assets/images/practice/saaga-dr-guhan.webp'].includes(url.pathname)) {
             return route.fulfill({path:path.join(root,url.pathname)});
         }
         return route.abort();
     });
     const activate = link => mobile ? link.tap() : link.press('Enter');
     try {
+        await page.goto(origin+'/');
+        const cards = page.locator('#home-guides a');
+        const paths = await cards.evaluateAll(items => items.map(a => a.pathname));
+        assert.equal(paths.length, 50);
+        assert.equal(new Set(paths).size, paths.length);
+        assert.deepEqual(paths.slice(0,3), ['/blog/hernia-repair','/blog/laparoscopic-surgery','/blog/thyroid-nodules']);
+        assert.equal(await page.locator('[data-guide-next]').isVisible(), js);
+        assert.equal(await page.locator('[data-guide-pause]').isVisible(), false);
+        if (js) {
+            assert.equal(await page.locator('#home-guides a:not([inert])').count(), mobile ? 1 : width < 1000 ? 2 : 3);
+            await activate(page.locator('[data-guide-prev]'));
+            assert.equal(await cards.first().getAttribute('href'), paths.at(-1));
+            await activate(page.locator('[data-guide-next]'));
+            assert.equal(await cards.first().getAttribute('href'), paths[0]);
+            if (width === 1440) {
+                await page.mouse.move(0, 0);
+                await page.emulateMedia({reducedMotion:'no-preference'});
+                await page.locator('#home-guides').scrollIntoViewIfNeeded();
+                await page.waitForFunction(expected => document.querySelector('#home-guides a').pathname === expected,
+                    paths[1], {timeout:12000});
+                await activate(page.locator('[data-guide-pause]'));
+                assert.equal(await page.locator('[data-guide-pause]').getAttribute('aria-label'), 'Resume automatic scrolling');
+                await page.emulateMedia({reducedMotion:'reduce'});
+            }
+        } else {
+            assert.equal(await page.locator('#home-guides a[inert]').count(), 0);
+            assert.ok(await page.locator('#home-guides').evaluate(el => el.scrollWidth > el.clientWidth));
+        }
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await page.goto(origin+'/about');
         if (js) {
             const finder = page.locator('#practice-find');
@@ -161,7 +190,7 @@ async function check(browser, pages, width, js) {
 
 (async()=>{
     if (!fs.existsSync(path.join(root,'config/practice.php'))) return;
-    const pages = new Map(['/contact', '/about', '/blog', topic, guide, '/blog/surgical-atlas'].map(url => [url,execFileSync('php',
+    const pages = new Map(['/', '/contact', '/about', '/blog', topic, guide, '/blog/surgical-atlas'].map(url => [url,execFileSync('php',
         ['tests/fixtures/public-reading.php',url,'guides'], {cwd:root, encoding:'utf8',
             env:{...process.env, APP_URL:'https://drguhanramasamy.com'}})]));
     const browser = await chromium.launch({channel:'chrome', headless:true});
