@@ -17,6 +17,17 @@ description: Use when editing owner/admin pages, CRUD forms, media library, envi
 - Treat consultants as admin-managed public profiles. Their optional professional registration number is plain text and must be editable and clearable. Historical appointments remain owner-only. Do not create or display provider login credentials unless authentication is explicitly added as a separate product change.
 - Validate with `php tests/run.php`; use a browser workflow for changed admin pages.
 
+## Owner overview and activity
+
+Use synthetic records to check appointment and follow-up subjects, ordinary
+enquiries, a campaign intake and its matching session, open tickets and drafts.
+Check both reporting periods and GA4 setup, access denial and stale results.
+Verify the overview shows operational work without run telemetry. On
+/admin/agent-activity follow Recent runs and Agent guide from the sidebar.
+On /admin/agent scroll a long response with Page Down and a swipe. Confirm
+that the document and composer stay still, the latest reply remains reachable
+and the keyboard, attachment palette, reports and mobile drawer work.
+
 ## Admin Panel Agent
 
 The Enterprise Agent uses the authenticated owner session. It can prepare a new
@@ -37,7 +48,7 @@ run the CLI or deploy changes.
    in an approved browser fixture.
 5. Run `tests/browser/agent-workspace.cjs` for the owner composer. Confirm the
    palette is keyboard and touch accessible, Escape restores focus, and a task
-   preserves unsent text. Check direct links to collapsed diagnostics, narrow
+   preserves unsent text. Check direct links to Agent activity, narrow
    screens with long replies, and a provider failure with a working path to
    the relevant module. Test the real provider separately from fixture replies.
 

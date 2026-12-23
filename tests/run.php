@@ -1397,10 +1397,43 @@ $tests['agent conversations isolate surfaces, accounts, replay and quoted contex
     }
 };
 
+$tests['practice dashboard distinguishes bookings, current work and incomplete sources'] = function (): void {
+    $now = strtotime('2026-10-10 12:00:00');
+    $contacts = [
+        ['id'=>'direct','subject'=>'appointment','created_at'=>$now],
+        ['id'=>'follow','subject'=>'follow-up','created_at'=>$now-28*86400],
+        ['id'=>'question','subject'=>'general','created_at'=>$now-86400,'status'=>'read'],
+        ['id'=>'old','subject'=>'general','created_at'=>$now-10*86400],
+        ['id'=>'visit','campaign_slug'=>'visit','created_at'=>$now-3600],
+        ['id'=>'next','campaign_slug'=>'next','created_at'=>$now],
+    ];
+    $sessions = [
+        ['id'=>'visit','status'=>'confirmed','starts_at'=>$now+60,'created_at'=>date('c',$now)],
+        ['id'=>'past','status'=>'confirmed','starts_at'=>$now-60,'created_at'=>date('c',$now-30*86400)],
+    ];
+    $tickets = [['status'=>'open'],['status'=>'answered'],['status'=>'closed']];
+    $week = App\Services\BusinessOverviewService::summarise($contacts,$sessions,$tickets,7,$now);
+    assertSame(3,$week['requests'],'Count each booking intake only once');
+    assertSame(1,$week['confirmed'],'Only upcoming confirmed sessions');
+    assertSame(1,$week['pending'],'Unscheduled service enquiries remain visible');
+    assertSame(2,$week['direct'],'Outstanding appointments include older records');
+    assertSame(1,$week['enquiries'],'Ordinary messages exclude bookings');
+    assertSame(1,$week['unread'],'Unread contacts span all dates');
+    assertSame(1,$week['open'],'Only open support tickets require attention');
+    assertSame(7,count($week['daily']),'Include quiet days');
+    $month = App\Services\BusinessOverviewService::summarise($contacts,$sessions,null,28,$now);
+    assertSame(2,$month['enquiries'],'Longer range includes older enquiries');
+    assertSame(null,$month['open'],'Outages never appear as zero');
+    $partial = App\Services\BusinessOverviewService::summarise($contacts,null,[],7,$now);
+    assertSame(null,$partial['daily'],'Do not chart incomplete booking totals');
+    assertSame(0,$partial['open'],'Empty inbox is distinct from unavailable');
+    assertSame(1,$partial['enquiries'],'A service outage does not block contact counts');
+};
+
 $tests['admin retains historical service records without public consultant profiles'] = function (): void {
     $dashboard = file_get_contents(app_path('views/admin/dashboard.php'));
     $layout = file_get_contents(app_path('views/layouts/admin.php'));
-    assertTrue(str_contains($dashboard, 'Recent Sessions') && str_contains($dashboard, '/admin/appointments'), 'Admin dashboard should link to retained session records');
+    assertTrue(str_contains($dashboard, 'Recent sessions') && str_contains($dashboard, '/admin/appointments'), 'Admin dashboard should link to retained session records');
     assertTrue(str_contains($layout, '/admin/consultants') && str_contains($layout, '/admin/appointments'), 'Admin navigation should retain owner service records');
 };
 
@@ -3166,7 +3199,7 @@ $tests['campaign custom forms and module controls are wired through schema and U
     foreach (['menu-agents','menu-enquiries','menu-communications','menu-clinic','menu-analytics','menu-content','menu-appearance','menu-settings'] as $group) {
         assertTrue(str_contains($layout, $group), 'Admin sidebar includes the expected ' . $group . ' group');
     }
-    assertTrue(str_contains($layout, 'href="/admin/agent#agent-traces-title"'), 'Agent activity links to the existing owner diagnostics');
+    assertTrue(str_contains($layout, 'href="/admin/agent-activity#agent-traces-title"'), 'Agent activity links to the existing owner diagnostics');
     $publicController = file_get_contents(app_path('app/Controllers/PublicController.php'));
     assertTrue(substr_count($publicController, "requireModule('shop')") >= 5, 'Public ecommerce pages reject direct access while disabled');
     assertTrue(str_contains($publicController, "\$submission['custom'] = \$customValues"), 'Campaign validation retains custom answers');
@@ -3175,7 +3208,7 @@ $tests['campaign custom forms and module controls are wired through schema and U
     assertTrue(str_contains($campaignView, "\$formValues['custom'][\$key]"), 'Campaign custom fields restore retained values');
     $adminController = file_get_contents(app_path('app/Controllers/AdminController.php'));
     assertTrue(str_contains($adminController, "requireModule('campaigns')"), 'Campaign admin routes respect the module toggle');
-    assertTrue(str_contains($adminController, "'shopEnabled'=>module_on('shop')"), 'Admin agent UI receives the ecommerce module state');
+    assertTrue(!str_contains(file_get_contents(app_path('views/admin/agent.php')), 'shopEnabled'), 'Agent chat never offers retired commerce controls');
     assertTrue(str_contains($adminController, "Retail product drafting is retired in bapXcms."), 'Admin agent rejects product drafts while ecommerce is disabled');
 };
 

@@ -84,7 +84,7 @@ async function verify(browser,width) {
             }
             const action=fields.get('conversation_action');
             if(action) {
-                const turns=action==='history' ? [{question:'Sample question',response:{answer:'Saved answer',
+                const turns=action==='history' ? [{question:'Sample question',response:{answer:'Saved answer '+('Long reply. '.repeat(400)),
                     response_mode:'model_with_retrieval',sources:['/admin/contact-submissions','/logout']}}] : [];
                 sent.push(action);
                 return route.fulfill({json:{conversation:'a'.repeat(32),turns}});
@@ -214,13 +214,8 @@ async function verify(browser,width) {
     await enter(page.locator('#agent-clear'));
     await page.locator('#agent-welcome').waitFor();
     assert.deepEqual(sent,[therapy,'clear']);
-    await page.locator('.admin-shortcuts a[href="#agent-guide"]').click();
-    await page.locator('.agent-guide__content').waitFor();
-    assert.equal(await page.locator('#agent-guide').evaluate(el=>el === document.activeElement),true);
-    assert.ok(await page.locator('#agent-traces-title').isHidden());
-    await page.locator('.admin-shortcuts a[href="#agent-traces-title"]').click();
-    await page.locator('#agent-traces-title').waitFor();
-    assert.ok(await page.locator('.agent-diagnostics').evaluate(el=>el.open));
+    assert.equal(await page.locator('.agent-guide,.agent-diagnostics,.admin-shortcuts').count(),0);
+    assert.equal(await page.locator('#menu-agents a[href="/admin/agent-activity#agent-guide"]').count(),1);
     await page.goto(origin+'/admin/agent?mode=history');
     await page.getByText('Saved answer',{exact:false}).waitFor();
     assert.ok(await page.locator('#agent-welcome').isHidden());
@@ -229,6 +224,15 @@ async function verify(browser,width) {
     await snapshot('overview');
     await page.keyboard.press('Escape');
     await page.getByText('Saved answer',{exact:false}).waitFor();
+    const transcript = page.locator('#agent-messages');
+    const composer = page.locator('#agent-composer-wrap');
+    const initial = await composer.boundingBox();
+    assert.ok(await transcript.evaluate(el => el.scrollHeight > el.clientHeight));
+    await transcript.evaluate(el => { el.scrollTop = 0; });
+    await transcript.press('PageDown');
+    await page.waitForFunction(() => document.querySelector('#agent-messages').scrollTop > 0);
+    assert.ok(await page.evaluate(() => scrollY === 0 && document.documentElement.scrollHeight <= innerHeight+1));
+    assert.equal((await composer.boundingBox()).y,initial.y);
     await page.goto(origin+'/admin/agent?mode=off');
     assert.equal(await choose('therapy').count(),0);
     await enter(openReports);
@@ -236,15 +240,15 @@ async function verify(browser,width) {
     await enter(dialog.locator('[data-report-close]'));
     assert.equal(await page.locator('.agent-suggestion').count(),2);
     assert.equal(await page.locator('[data-shortcut]').count(),2);
-    assert.equal(await page.locator('.agent-workflows a[href="/admin/therapy"]').count(),1);
-    assert.equal(await page.locator('.agent-workflows a[href="/admin/campaigns"]').count(),0);
+    assert.equal(await page.locator('#admin-nav a[href="/admin/therapy"]').count(),1);
+    assert.equal(await page.locator('#admin-nav a[href="/admin/campaigns"]').count(),0);
     await input.fill(therapy);
     await input.press('Enter');
     await page.locator('.agent-retry').waitFor();
     assert.equal(await link.count(),0);
     assert.deepEqual(sent,[therapy,'clear','history',therapy]);
     assert.deepEqual(errors,[]);
-    console.log('Workspace, private reports, palette, attachments, failure fallback, new chat, diagnostics, history and module gates passed',width);
+    console.log('Workspace, private reports, palette, attachments, failure fallback, new chat, independent scrolling, history and module gates passed',width);
     await page.close();
 }
 (async()=>{

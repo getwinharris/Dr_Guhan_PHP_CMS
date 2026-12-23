@@ -3,10 +3,10 @@
     "source": "App\\Services\\ProjectMapService::scan()",
     "note": "Authoritative inventory of what exists. If it is not here, it does not exist — do not assume, add it first.",
     "summary": {
-        "routes": 131,
+        "routes": 132,
         "controllers": 14,
-        "services": 80,
-        "views": 77,
+        "services": 81,
+        "views": 78,
         "collections": 27
     },
     "routes": [
@@ -199,8 +199,9 @@
             "controller": "AdminController@dashboard",
             "view": "admin/dashboard",
             "services": [
+                "BusinessOverviewService",
                 "ResourceService",
-                "AuditLogService",
+                "SecretService",
                 "AuthService"
             ]
         },
@@ -214,8 +215,19 @@
                 "AgentConversation",
                 "SecretService",
                 "AgentAttachmentService",
-                "AuditLogService",
                 "DatabaseService",
+                "AuthService"
+            ]
+        },
+        {
+            "method": "GET",
+            "path": "/admin/agent-activity",
+            "name": "admin.agent-activity",
+            "controller": "AdminController@agentActivity",
+            "view": "admin/agent-activity",
+            "services": [
+                "AuditLogService",
+                "SecretService",
                 "AuthService"
             ]
         },
@@ -1713,6 +1725,7 @@
             "/",
             "/admin",
             "/admin/agent",
+            "/admin/agent-activity",
             "/admin/agent-sessions",
             "/admin/appearance",
             "/admin/appointments",
@@ -1800,6 +1813,7 @@
         "BlogRevisionStore",
         "BlogService",
         "BrandAssetService",
+        "BusinessOverviewService",
         "CampaignPageService",
         "CartService",
         "CashfreeSettings",
@@ -1875,6 +1889,7 @@
         "admin/_cashfree",
         "admin/_site-navigation",
         "admin/agent",
+        "admin/agent-activity",
         "admin/agent-sessions",
         "admin/appearance",
         "admin/blog",

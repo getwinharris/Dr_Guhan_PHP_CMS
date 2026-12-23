@@ -32,6 +32,9 @@ function render(uri) {
             if (parse_url($argv[1],PHP_URL_PATH)==='/admin/agent') {
                 $modelConfig=['configured'=>true,'model'=>'Fixture'];
                 $viewFile=app_path('views/admin/agent.php');
+            } elseif (parse_url($argv[1],PHP_URL_PATH)==='/admin/agent-activity') {
+                $campaignsEnabled=$settings['module_campaigns']==='1';
+                $viewFile=app_path('views/admin/agent-activity.php');
             }
             require app_path('views/layouts/admin.php');`,uri];
     const html=execFileSync('php',[...flags,...args],{cwd:root,env});
@@ -75,7 +78,7 @@ async function check(browser,width,javaScriptEnabled=true) {
     assert.ok(await current.isVisible());
     const links=await side.locator('#admin-nav a').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
     assert.deepEqual(links.filter(link=>!link.includes('#')).sort(),routes);
-    assert.deepEqual(links.slice(0,3),['/admin','/admin/agent','/admin/agent#agent-traces-title']);
+    assert.deepEqual(links.slice(0,3),['/admin','/admin/agent','/admin/agent-activity']);
     const groups=side.locator('#admin-nav details');
     assert.deepEqual(await groups.locator('summary').evaluateAll(els=>els.map(el=>el.textContent.trim())),
         ['Agent activity','Enquiries','Communications','Services','Analytics','Content','Appearance','Settings']);
@@ -131,7 +134,7 @@ async function check(browser,width,javaScriptEnabled=true) {
     assert.ok(await page.locator('.agent-diagnostics').evaluate(el=>el.open));
     assert.ok(await page.locator('#agent-traces-title').evaluate(focus));
     await open();
-    assert.equal(await current.getAttribute('href'),'/admin/agent');
+    assert.equal(await current.getAttribute('href'),'/admin/agent-activity');
     if (mobile) {
         await side.locator('#menu-agents a[href*="#agent-traces-title"]').tap();
         assert.ok(await side.isHidden());
@@ -167,8 +170,15 @@ async function check(browser,width,javaScriptEnabled=true) {
                 assert.equal(await toggle.getAttribute('aria-expanded'),'false',href);
             }
             if (href.includes('#')) {
-                await page.locator('#agent-traces-title').waitFor();
-                assert.ok(await page.locator('#agent-traces-title').evaluate(focus),href);
+                const target = page.locator(new URL(href,origin).hash);
+                await target.waitFor();
+                assert.ok(await target.evaluate(focus),href);
+                if (href.endsWith('#agent-guide')) {
+                    // Native fragment focus can precede the hashchange disclosure handler.
+                    await page.locator('.agent-guide__content').waitFor({state:'visible'});
+                    assert.ok(await page.locator('.agent-guide').evaluate(el => el.open));
+                    assert.match(await page.locator('.agent-guide__content').innerText(),/issue-owner-reports/);
+                }
             }
             await open();
             assert.ok(await current.isVisible(),href);

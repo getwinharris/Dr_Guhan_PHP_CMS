@@ -4073,6 +4073,20 @@
         "cms-07"
       ],
       "summary": "Reviewed the shared BlogService topic art lookup, icon-only individual guide links, independent home rows and pointer and touch feedback with rea-wp-block-themes and rea-wpds. No change to publication permissions, writes or coverage. See tests/guhan-installation.test.cjs and tests/browser/patient-guides.cjs."
+    },
+    {
+      "id": "21-owner-business-overview-and-activity",
+      "date": "2026-12-23",
+      "issues": [
+        21
+      ],
+      "components": [
+        "sitekit-02",
+        "service-05",
+        "harness-07",
+        "harness-08"
+      ],
+      "summary": "Reviewed owner-only intake and follow-up counts, aggregate GA4 Views, isolated agent monitoring and the pinned composer with rea-wpds and rea-wp-performance. No new measurement, storage or permissions. See docs/research/rea/contracts/owner-overview.md, tests/google-reports.php, tests/run.php and tests/browser/agent-workspace.cjs. Live GA4 access and authenticated owner acceptance remain separate."
     }
   ]
 }

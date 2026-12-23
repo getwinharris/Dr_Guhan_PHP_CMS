@@ -9,6 +9,13 @@
         title?.scrollIntoView({block:'start'});
     }
     window.addEventListener('hashchange', showTarget);
+    // Reopening a collapsed section from its current URL does not fire hashchange.
+    document.addEventListener('click', event => {
+        const link = event.target.closest('a[href]');
+        if (!link?.hash || link.href !== location.href || event.defaultPrevented ||
+            event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        showTarget();
+    });
     showTarget();
     const filters = panel?.querySelector('[data-trace-filters]');
     if (!filters) return;

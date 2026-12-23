@@ -54,7 +54,11 @@ $tests['Google owner reports distinguish scoped metrics, no rows, denied access 
             if ($mode === 'transient') throw new RuntimeException('unavailable', 503);
             if ($mode === 'access') throw new RuntimeException('denied', 403);
             if (isset($body['dimensions'])) return ['rows'=>[['dimensionValues'=>[['value'=>'/about']], 'metricValues'=>[['value'=>'4']]]]];
-            return ['rows'=>[['metricValues'=>[['value'=>'8'],['value'=>'6'],['value'=>'4']]]]];
+            assertSame(['sessions','activeUsers','engagedSessions','screenPageViews'], array_column($body['metrics'], 'name'), 'Request GA4 views separately from sessions');
+            if ($mode === 'no-data') return ['rowCount'=>0];
+            $values = [['value'=>'8'],['value'=>'6'],['value'=>'4']];
+            if ($mode !== 'missing') $values[] = ['value'=>$mode === 'zero' ? '0' : '27'];
+            return ['rows'=>[['metricValues'=>$values]]];
         }
         assertSame('https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Aexample.org/searchAnalytics/query', $url, 'Encode selected Search Console property');
         if ($mode === 'search-success') {
@@ -66,20 +70,54 @@ $tests['Google owner reports distinguish scoped metrics, no rows, denied access 
     $reports = $client->reports($settings, 7, $cache, $post, $now);
     assertSame('connected', $reports['analytics']['state'], 'GA returned metrics');
     assertSame(6, $reports['analytics']['data']['totals']['Active users'], 'Parse GA4 metrics');
+    assertSame(27, $reports['analytics']['data']['totals']['Views'], 'Show the property view count, not sessions or top landing pages');
     assertSame(['/about', 4], $reports['analytics']['data']['tables']['Landing pages by sessions'][0], 'Parse landing pages');
     assertSame('empty', $reports['search']['state'], 'Zero Search rows is a valid report');
     assertSame('2026-11-05', $reports['search']['dates']['startDate'], 'Use complete inclusive dates');
     $count = count($calls);
     $client->reports($settings, 7, $cache, $post, $now + 30);
-    assertSame($count, count($calls), 'Reuse fresh cached aggregate results');
+    $summary = $client->analyticsSummary($settings, 7, $cache, $post, $now + 30);
+    assertSame($count, count($calls), 'Reuse fresh cached aggregate results on both routes');
+    assertSame(27, $summary['data']['totals']['Views'], 'Use full report totals on the dashboard');
+    assertSame([], $summary['data']['tables'], 'Exclude page details even when reading the full report cache');
+
+    $dashboardCache = [];
+    $summary = $client->analyticsSummary($settings, 28, $dashboardCache, $post, $now);
+    assertSame(27, $summary['data']['totals']['Views'], 'Cold dashboard returns measured views');
+    assertSame(['https://oauth2.googleapis.com/token','https://analyticsdata.googleapis.com/v1beta/properties/12345:runReport'],
+        array_slice($calls, $count), 'Dashboard makes one token request and one aggregate request only');
+    assertSame('https://www.googleapis.com/auth/analytics.readonly', end($scopes), 'Dashboard does not request Search Console permission');
+    $client->analyticsSummary($settings, 28, $dashboardCache, $post, $now + 30);
+    assertSame($count + 2, count($calls), 'Warm dashboard makes no API requests');
+    $detail = $client->reports($settings, 28, $dashboardCache, $post, $now + 31);
+    assertSame(['/about', 4], $detail['analytics']['data']['tables']['Landing pages by sessions'][0], 'Dashboard data never replaces full reporting detail');
+    assertSame('empty', $detail['search']['state'], 'Search reporting remains independent');
+    $mode = 'missing';
+    $legacy = $dashboardCache;
+    unset($legacy['ranges'][28]['analytics']['data']['totals']['Views'], $legacy['ranges'][28]['analytics_summary']);
+    assertSame('unavailable', $client->analyticsSummary($settings, 28, $legacy, $post, $now + 32)['state'], 'A missing metric is not a measured zero');
+    assertSame('unavailable', $client->reports($settings, 28, $legacy, $post, $now + 32)['analytics']['state'], 'An old cached result without Views cannot mask an incomplete refresh');
+    $mode = 'no-data';
+    assertSame('empty', $client->analyticsSummary($settings, 28, $legacy, $post, $now + 33)['state'], 'No GA rows remains distinct from zero');
+    $mode = 'zero';
+    assertSame(0, $client->analyticsSummary($settings, 7, $legacy, $post, $now + 34)['data']['totals']['Views'], 'Keep an explicit zero returned by GA4');
+    $count = count($calls);
+    assertSame('setup', $client->analyticsSummary(['google_search_property'=>'sc-domain:example.org'], 28, $legacy, $post, $now + 36)['state'], 'Missing Analytics configuration is not a zero count');
+    assertSame($count, count($calls), 'Unconfigured dashboard needs no request');
     $mode = 'transient';
+    $summary = $client->analyticsSummary($settings, 28, $dashboardCache, $post, $now + 2000);
+    assertSame('stale', $summary['state'], 'Show dashboard freshness on provider outage');
+    assertSame(27, $summary['data']['totals']['Views'], 'Only a measured prior result can be stale');
     $reports = $client->reports($settings, 7, $cache, $post, $now + 2000);
     assertSame('stale', $reports['analytics']['state'], 'Preserve prior data on transient error');
     assertSame($now, $reports['analytics']['fetched'], 'Show original freshness');
     $mode = 'access';
+    assertSame('access', $client->analyticsSummary($settings, 28, $dashboardCache, $post, $now + 3000)['state'], 'Dashboard access loss is explicit');
+    assertTrue(!isset($dashboardCache['ranges'][28]['analytics']) && !isset($dashboardCache['ranges'][28]['analytics_summary']), 'Dashboard access denial invalidates both GA caches');
     $reports = $client->reports($settings, 7, $cache, $post, $now + 3000);
     assertSame('access', $reports['analytics']['state'], 'Permission error is visible');
     assertSame(null, $reports['analytics']['data'], 'Do not serve cached data after access loss');
+    assertTrue(!isset($cache['ranges'][7]['analytics_summary']), 'Full report access denial invalidates the dashboard cache');
     $mode = 'search-success';
     $reports = $client->reports($settings, 28, $cache, $post, $now + 3200);
     assertSame('20%', $reports['search']['data']['totals']['CTR'], 'Format search CTR as a percentage');
