@@ -40,26 +40,41 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
     }
 }
 ?>
-<section class="nebo-contact-page" aria-labelledby="contact-title">
+<section class="nebo-contact-page<?= !empty($__practice) ? ' practice-enquiries' : '' ?>" aria-labelledby="contact-title">
     <div class="container container--wide">
         <header class="contact-intro">
             <div class="contact-intro__copy">
-                <span class="eyebrow"><?= e($contactProfile['name']) ?></span>
+                <span class="<?= !empty($__practice) ? 'practice-caption' : 'eyebrow' ?>"><?= e($contactProfile['name']) ?></span>
                 <h1 id="contact-title"><?= !empty($__practice) ? 'Get in touch' : 'Contact <em>us</em>' ?></h1>
                 <?php if (!empty($__practice)): ?>
-                <div class="practice-contacts">
-                    <?php foreach ($clinicChannels['phones'] as $phone): ?><a href="tel:<?= e($phone) ?>"><?= e($phone==='+919080484865' ? '+91 90804 84865' : $phone) ?></a><?php endforeach; ?>
-                    <?php if ($contactProfile['public_email']!==''): ?><a href="mailto:<?= e($contactProfile['public_email']) ?>"><?= e($contactProfile['public_email']) ?></a><?php endif; ?>
-                    <a href="mailto:<?= e($__practiceConfig['centre_email']) ?>"><?= e($__practiceConfig['centre_email']) ?></a>
+                <p class="lede">Ask about an appointment, a follow-up visit or a review of your reports. The team will confirm a time with you.</p>
+                <div class="practice-direct" id="contact-details-title" tabindex="-1">
+                    <?php foreach ($clinicChannels['phones'] as $phone): ?>
+                    <a href="tel:<?= e($phone) ?>"><?php $careIcon='phone'; require __DIR__.'/../partials/care-icon.php'; ?><span><small>Call the centre</small><?= e($phone==='+919080484865' ? '+91 90804 84865' : $phone) ?></span></a>
+                    <?php endforeach; ?>
+                    <?php foreach ($clinicChannels['whatsapp'] as $number): ?>
+                    <a href="<?= e(\App\Services\ClinicContactService::whatsappUrl($number)) ?>"><?php $careIcon='message'; require __DIR__.'/../partials/care-icon.php'; ?><span><small>WhatsApp</small><?= e($number) ?></span></a>
+                    <?php endforeach; ?>
+                    <?php foreach (['Email Dr. Guhan'=>$contactProfile['public_email'],'Email Saaga Surgical Centre'=>$__practiceConfig['centre_email'] ?? ''] as $label=>$email): if ($email==='') continue; ?>
+                    <a href="mailto:<?= e($email) ?>"><?php $careIcon='mail'; require __DIR__.'/../partials/care-icon.php'; ?><span><small><?= e($label) ?></small><?= e($email) ?></span></a>
+                    <?php endforeach; ?>
+                    <?php if ($contactProfile['address']!==''): ?>
+                    <a href="https://www.google.com/maps/search/?api=1&amp;query=<?= e(rawurlencode($contactProfile['address'])) ?>"><?php $careIcon='pin'; require __DIR__.'/../partials/care-icon.php'; ?><span><small>Find us on Google Maps</small><?= e($contactProfile['address']) ?></span></a>
+                    <?php endif; ?>
+                    <?php if ($contactProfile['hours_weekday']!=='' || $contactProfile['hours_weekend']!==''): ?>
+                    <div><?php $careIcon='calendar'; require __DIR__.'/../partials/care-icon.php'; ?><span><small>Opening hours</small><?= e(implode(' · ', array_filter([$contactProfile['hours_weekday'], $contactProfile['hours_weekend']]))) ?></span></div>
+                    <?php endif; ?>
                 </div>
+                <p class="practice-urgent">For urgent care, go directly to the nearest emergency department.</p>
+                <?php else: ?>
+                <p class="lede"><?= $__referenceSite ? 'Talk to our team about consultations, wellness programs or a session for your workplace.' : 'Tell us what you need, ask about our services or request a consultation.' ?></p>
                 <?php endif; ?>
-                <p class="lede"><?= $__referenceSite ? 'Talk to our team about consultations, wellness programs or a session for your workplace.' : (!empty($__practice) ? 'Request a visit or ask about availability. Please leave out medical records and sensitive details. For urgent care, go directly to the nearest emergency department.' : 'Tell us what you need, ask about our services or request a consultation.') ?></p>
                 <div class="contact-intro__actions">
                     <a class="btn btn-primary" href="#contact-form">Send an enquiry <span aria-hidden="true">↓</span></a>
                     <?php if (!empty($consultationCatalogue['fees'])): ?>
                         <a class="contact-text-link contact-fees-link" href="#consultation-fees">View fees <span aria-hidden="true">↓</span></a>
                     <?php endif; ?>
-                    <?php if ($clinicChannels['phones'] || $clinicChannels['whatsapp'] || $contactProfile['public_email'] !== ''): ?>
+                    <?php if (empty($__practice) && ($clinicChannels['phones'] || $clinicChannels['whatsapp'] || $contactProfile['public_email'] !== '')): ?>
                     <div class="contact-intro__channels" aria-label="Direct contact">
                         <?php if ($clinicChannels['phones']): ?><a class="contact-text-link" href="tel:<?= e($clinicChannels['phones'][0]) ?>" aria-label="Call us"><?php $careIcon='phone'; require __DIR__.'/../partials/care-icon.php'; ?> Call</a><?php endif; ?>
                         <?php if ($clinicChannels['whatsapp']): ?><a class="contact-text-link" href="<?= e(\App\Services\ClinicContactService::whatsappUrl($clinicChannels['whatsapp'][0])) ?>" aria-label="Message us on WhatsApp"><?php $careIcon='message'; require __DIR__.'/../partials/care-icon.php'; ?> WhatsApp</a><?php endif; ?>
@@ -68,9 +83,7 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
                     <?php endif; ?>
                 </div>
             </div>
-            <?php if (!empty($__practice)): ?>
-            <figure class="contact-intro__image"><img src="/assets/images/editorial/operating-light.webp" alt="" width="1536" height="1024"></figure>
-            <?php elseif ($__referenceSite): ?>
+            <?php if ($__referenceSite): ?>
             <figure class="contact-intro__image">
                 <img src="/assets/images/nebo-clinic-hero.webp" alt="" width="1774" height="887" fetchpriority="high">
                 <figcaption>Illustrative scene</figcaption>
@@ -97,7 +110,7 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
         <div class="contact-layout">
             <section class="contact-form-card" id="contact-form" aria-labelledby="contact-form-title">
                 <h2 class="contact-form-card__title" id="contact-form-title">Send an enquiry</h2>
-                <p class="contact-form-card__lede contact-form-card__lede--general">Tell us what you’d like help with and our team will follow up.</p>
+                <p class="contact-form-card__lede contact-form-card__lede--general"><?= !empty($__practice) ? 'Share a brief question and your preferred time for a call. Keep sensitive details and medical records for your visit.' : 'Tell us what you’d like help with and our team will follow up.' ?></p>
                 <?php if ($__referenceSite): ?><p class="contact-form-card__lede contact-form-card__lede--corporate">To plan a team session, tell us your organisation, approximate team size, preferred location and dates, and which session interests you.</p><?php endif; ?>
                 <?php if ($selectedFee !== null): ?>
                     <div class="consultation-selection">
@@ -171,7 +184,7 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
                     <button class="btn btn-primary contact-form__submit" type="submit">Send enquiry <span aria-hidden="true">→</span></button>
                 </form>
             </section>
-            <?php if ($clinicChannels['phones'] || $clinicChannels['whatsapp'] || $contactProfile['public_email'] !== '' || $contactProfile['hours_weekday'] !== '' || $contactProfile['hours_weekend'] !== '' || $contactProfile['address'] !== ''): ?>
+            <?php if (empty($__practice) && ($clinicChannels['phones'] || $clinicChannels['whatsapp'] || $contactProfile['public_email'] !== '' || $contactProfile['hours_weekday'] !== '' || $contactProfile['hours_weekend'] !== '' || $contactProfile['address'] !== '')): ?>
             <aside class="contact-details" aria-labelledby="contact-details-title">
                 <h2 id="contact-details-title" tabindex="-1">Contact details</h2>
                 <?php if ($clinicChannels['phones'] || $contactProfile['public_email'] !== ''): ?>

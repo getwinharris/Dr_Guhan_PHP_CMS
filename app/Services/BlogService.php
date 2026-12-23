@@ -20,6 +20,15 @@ final class BlogService {
      * A post whose category belongs to a switched-off module is withheld from the site.
      */
     public function all(bool $all = false,?array $modules=null): array {
+        return $this->inventory($all, $modules, true);
+    }
+
+    /** Read only public guide metadata for site-wide navigation and related links. */
+    public function navigationArticles(array $modules): array {
+        return $this->inventory(false, $modules, false);
+    }
+
+    private function inventory(bool $all, ?array $modules, bool $renderHtml): array {
         $strict=$modules!==null;
         if ($strict&&(!is_dir($this->postsDir)||!is_readable($this->postsDir)||is_link($this->postsDir))) throw new \RuntimeException('Article source unavailable.');
         if ($strict&&!$all&&empty($modules['blog'])) return [];
@@ -29,7 +38,7 @@ final class BlogService {
         foreach ($files ?: [] as $file) {
             if (!$strict&&is_link($file)) continue;
             if ($strict&&(is_link($file)||!is_file($file)||!is_readable($file)||filesize($file)>524288)) throw new \RuntimeException('Article source unavailable or exceeds budget.');
-            $post = $this->parseFile($file);
+            $post = $this->parseFile($file, $renderHtml);
             if (!$post) {
                 if ($strict) throw new \RuntimeException('Article source unavailable.');
                 continue;
@@ -246,11 +255,11 @@ final class BlogService {
         }
         file_put_contents($this->categoriesFile, $yaml, LOCK_EX);
     }
-    private function parseFile(string $file): ?array {
+    private function parseFile(string $file, bool $renderHtml=true): ?array {
         try {$raw=BlogRevisionStore::read($file);}catch(\Throwable){return null;}
-        return $this->parseBytes($raw,pathinfo($file,PATHINFO_FILENAME));
+        return $this->parseBytes($raw,pathinfo($file,PATHINFO_FILENAME),$renderHtml);
     }
-    private function parseBytes(string $raw,string $slug): ?array {
+    private function parseBytes(string $raw,string $slug, bool $renderHtml=true): ?array {
         $meta = [];
         $content = $raw;
         if (str_starts_with($raw, '---')) {
@@ -280,7 +289,8 @@ final class BlogService {
         if (!is_string($meta['slug'])||!self::validSlug($meta['slug'])||$meta['slug']!==$slug) return null;
         $meta['published'] = $meta['published'] ?? true;
         $meta['_revision']=hash('sha256',$raw);
-        $meta['html'] = (new MarkdownRenderer())->render($content);
+        if ($renderHtml) $meta['html'] = (new MarkdownRenderer())->render($content);
+        else $meta = array_intersect_key($meta, array_flip(['title','category','slug','published','published_at']));
         return $meta;
     }
     private function parseYamlList(string $yaml): array {

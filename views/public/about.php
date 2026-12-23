@@ -1,20 +1,69 @@
 <?php if (!empty($__practice)): ?>
-<section class="practice-about"><div class="container">
-    <p class="practice-label">About the surgeon</p>
-    <h1><?= e($__profile['name']) ?></h1>
-    <p class="practice-lead">Dr. Guhan Ramasamy (Dr. Guhan RJ) is a general and laparoscopic surgeon in Coimbatore with a focus on gastrointestinal surgery, laparoscopic procedures and hernia repair.</p>
-    <dl><div><dt>Qualifications</dt><dd>MS, MRCS (Edin), FMAS, FIAGES, FALS (Proctology), PGDHCM</dd></div><div><dt>Languages</dt><dd>English and Tamil</dd></div></dl>
-    <h2>Health education</h2>
-    <?php if ($__profile['youtube_url']): ?><p>On the <a href="<?= e($__profile['youtube_url']) ?>">Saaga Surgical Centre channel</a>, I answer questions about thyroid health, tests and when surgery may be needed.</p><?php endif; ?>
-    <p>Does a hernia always need repair? What happens if a scan shows gallstones? Dr. Guhan’s patient guides start with questions people bring to a consultation. They explain when to seek urgent care and how to weigh up treatment options.</p>
-    <?php if ($__modules['blog']): ?><p><a href="/blog">Read the patient guides</a></p><?php endif; ?>
-    <h2>Research</h2>
-    <p>Dr. Guhan co-authored a <a href="https://rfppl.co.in/subscription/upload_pdf/S%20Karthikeyan%207_9899.pdf">2019 study on diabetic wound care</a> in the New Indian Journal of Surgery. The study compared negative pressure wound therapy with conventional dressings.</p>
-    <h2>What happens at a surgical consultation?</h2>
-    <p>Start with the problem that brought you in. Describe when it began, how it has changed and what you have already tried. A surgeon can review your reports, examine you and explain whether further tests would help.</p>
-    <p>If an operation is an option, ask about alternatives, possible complications and the expected time away from work. Let the surgeon know about responsibilities such as lifting, driving or caring for someone at home.</p>
-    <a class="btn btn-primary" href="/contact#contact-form">Request a consultation</a>
-</div></section>
+<article class="practice-bio">
+    <header class="practice-bio__intro">
+        <div>
+            <p class="practice-caption">About the surgeon</p>
+            <h1><?= e($__profile['name']) ?></h1>
+            <p class="practice-bio__lead">Dr. Guhan RJ is a general and laparoscopic surgeon in Coimbatore. His clinical interests include gastrointestinal surgery, hernia repair and proctology.</p>
+            <dl>
+                <div><dt>Qualifications</dt><dd>MS, MRCS (Edin), FMAS, FIAGES, FALS (Proctology), PGDHCM</dd></div>
+                <div><dt>Languages</dt><dd>English and Tamil</dd></div>
+            </dl>
+            <a class="btn btn-primary" href="/contact#contact-form">Request a consultation <span class="action-arrow" aria-hidden="true"></span></a>
+        </div>
+        <img class="practice-bio__portrait" src="/assets/images/practice/dr-guhan-ramasamy.webp" alt="Dr. Guhan Ramasamy" width="1254" height="1254" fetchpriority="high">
+    </header>
+
+    <section class="practice-centre" id="saaga" aria-labelledby="saaga-title">
+        <img src="/assets/images/editorial/operating-light.webp" alt="" width="1536" height="1024" loading="lazy">
+        <div>
+            <p class="practice-caption">The practice</p>
+            <h2 id="saaga-title">Saaga Surgical Centre</h2>
+            <p>Contact the centre to arrange a consultation with Dr. Guhan, check where to attend or ask which reports to bring. The team will confirm your appointment time with you.</p>
+            <?php if ($__profile['address'] !== ''): ?><address><?= e($__profile['address']) ?></address><?php endif; ?>
+            <a class="practice-inline" href="/contact">Contact the centre <span class="action-arrow" aria-hidden="true"></span></a>
+        </div>
+    </section>
+
+    <section class="practice-bio__row" id="consultation" aria-labelledby="consultation-title">
+        <div>
+            <p class="practice-caption">Your visit</p>
+            <h2 id="consultation-title">What happens at a surgical consultation?</h2>
+        </div>
+        <div>
+            <p>Start with what brought you in. Describe when your symptoms began, how they have changed and what you have already tried. Dr. Guhan can review your reports, examine you and explain whether another test would help.</p>
+            <p>If surgery is an option, ask about alternatives, possible complications and time away from work. Mention everyday tasks like driving, lifting or caring for someone at home so you can plan your recovery.</p>
+            <?php if ($__modules['campaigns']): ?><a class="practice-inline" href="/campaigns">Explore consultations <span class="action-arrow" aria-hidden="true"></span></a><?php endif; ?>
+        </div>
+    </section>
+
+    <section class="practice-bio__row practice-media" id="videos" aria-labelledby="education-title">
+        <div>
+            <p class="practice-caption">Patient education</p>
+            <h2 id="education-title">Health videos &amp; guides</h2>
+            <p>Does a thyroid lump mean surgery? What happens if a scan shows gallstones? Dr. Guhan answers questions that come up at consultations.</p>
+        </div>
+        <div class="practice-media__links">
+            <?php foreach (['youtube'=>'Watch on YouTube', 'instagram'=>'Follow on Instagram', 'facebook'=>'Follow on Facebook'] as $careIcon=>$label):
+                $url=$__profile[$careIcon.'_url'] ?? '';
+                if ($url==='') continue; ?>
+                <a href="<?= e($url) ?>"><?php require __DIR__.'/../partials/care-icon.php'; ?><?= e($label) ?><span class="action-arrow" aria-hidden="true"></span></a>
+            <?php endforeach; ?>
+            <?php if ($__modules['blog']): ?><a href="/blog"><?php $careIcon='program'; require __DIR__.'/../partials/care-icon.php'; ?>Read the patient guides<span class="action-arrow" aria-hidden="true"></span></a><?php endif; ?>
+        </div>
+    </section>
+
+    <section class="practice-bio__row" id="research" aria-labelledby="research-title">
+        <div>
+            <p class="practice-caption">Research</p>
+            <h2 id="research-title">Diabetic wound care</h2>
+        </div>
+        <div>
+            <p>In a 2019 study published in the <cite>New Indian Journal of Surgery</cite>, Dr. Guhan and his co-authors compared negative pressure wound therapy with conventional dressings.</p>
+            <a class="practice-inline" href="https://rfppl.co.in/subscription/upload_pdf/S%20Karthikeyan%207_9899.pdf">Read the study (PDF) <span class="action-arrow" aria-hidden="true"></span></a>
+        </div>
+    </section>
+</article>
 <?php elseif (!$__referenceSite): ?>
 <section class="section site-introduction">
     <div class="container">

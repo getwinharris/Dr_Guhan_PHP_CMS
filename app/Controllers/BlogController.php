@@ -2,11 +2,30 @@
 namespace App\Controllers;
 
 use App\Services\BlogService;
-use App\Services\MarkdownRenderer;
+use App\Services\SiteProfileService;
 
 final class BlogController extends BaseController
 {
     public function __construct(private BlogService $blogService=new BlogService()) {}
+
+    /** Only the practice's own bundled artwork is eligible as a topic fallback. */
+    private static function topicArt(string $slug): string
+    {
+        if (!in_array($slug, ['colorectal','laparoscopy','hernia','digestive-health','surgery','help','cases'], true)) return '';
+        $file = 'assets/images/practice/' . $slug . '.webp';
+        return is_file(app_path($file)) ? '/' . $file : '';
+    }
+
+    private function libraryData(array $posts, array $categories): array
+    {
+        if ($this->isApiRequest || !SiteProfileService::practice()) return [];
+        $art = [];
+        foreach ($categories as $category) {
+            $slug = $category['slug'] ?? '';
+            $art[$slug] = self::topicArt($slug);
+        }
+        return ['practiceArticles' => $posts, 'topicArt' => $art];
+    }
 
     public function index(): void
     {
@@ -22,7 +41,7 @@ final class BlogController extends BaseController
             'posts' => $posts,
             'categories' => $categories,
             'activeCategory' => null,
-        ]);
+        ] + $this->libraryData($posts, $categories));
     }
 
     public function show(string $slug): void
@@ -53,11 +72,12 @@ final class BlogController extends BaseController
             'keywords' => $keywords,
         ];
 
+        $practice = !$this->isApiRequest && SiteProfileService::practice();
         $this->render('public/blog-post', [
             'content' => $content,
             'meta' => $post,
             'slug' => $slug,
-        ]);
+        ] + ($practice ? ['topicImage' => self::topicArt((string)($post['category'] ?? ''))] : []));
     }
 
     public function category(string $slug): void
@@ -73,18 +93,21 @@ final class BlogController extends BaseController
         $filtered = array_values(array_filter($posts, fn($p) => ($p['category'] ?? '') === $slug));
 
         $categoryName = null;
+        $description = '';
         foreach ($categories as $cat) {
             if (($cat['slug'] ?? '') === $slug) {
                 $categoryName = $cat['name'] ?? $slug;
+                $description = $cat['description'] ?? '';
                 break;
             }
         }
 
         if ($categoryName === null || $blogService->categoryIsDisabled($slug)) $this->renderNotFound();
 
+        $library = $this->libraryData($posts, $categories);
         $this->seoOverrides = [
-            'title' => $categoryName . ' — Blog',
-            'description' => 'Browse ' . $categoryName . ' articles and updates.',
+            'title' => $categoryName . ($library ? ' — Patient guides' : ' — Blog'),
+            'description' => $library && $description !== '' ? $description : 'Browse ' . $categoryName . ' articles and updates.',
         ];
 
         $this->render('public/blog', [
@@ -92,6 +115,6 @@ final class BlogController extends BaseController
             'categories' => $categories,
             'activeCategory' => $slug,
             'categoryName' => $categoryName,
-        ]);
+        ] + $library);
     }
 }

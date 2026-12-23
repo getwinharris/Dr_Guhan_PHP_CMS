@@ -779,11 +779,16 @@ The enhanced Team rail follows the saved practitioner display order. Only the se
 
 ## Dr. Guhan portfolio
 
-The independent practice uses a pale mint background, dark teal actions, a
-Playfair Display name and Inter text. Pair the personal introduction with the
-approved portrait reference. Keep the Saaga Surgical Centre artwork intact,
-show the complete embroidery and preserve the forehead at phone widths. Lead
-with patient guides and video channels. Keep consultation requests separate
-from health education. Use the published channels and avoid suggesting that a
-phone number is also a WhatsApp destination. Historical reference sections
-above document reusable CMS behavior and do not define this site's identity.
+Use warm ivory, deep green, copper accents and the published primary colour.
+Set titles in Playfair Display and controls and body text in Inter. Keep the
+Saaga Surgical Centre mark intact. Preserve the forehead and embroidery in
+the responsive portrait. Pair the surgeon’s introduction with a clear visit
+request and a separate path to education.
+
+Desktop menus and the mobile drawer share published links. Group the library
+by topic and use the same topic illustrations for the corresponding articles
+unless an editor has supplied a cover. Keep article text, outlines and related
+reading distinct. Search stays in the tab. Without scripts every guide and
+gallery illustration must remain available. Label fictional cases clearly.
+Consultation pages use the service’s published form, fees and contact channels.
+A listed telephone number alone does not establish WhatsApp availability.

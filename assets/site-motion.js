@@ -11,7 +11,7 @@
             : 'h2';
         const headings = Array.from(body.querySelectorAll(sections))
             .filter(h => !h.closest('[hidden], details') && h.textContent.trim()).slice(0, 12);
-        let outline = programme;
+        let outline = programme || root.querySelector('[data-guide-outline]');
         if (!outline && headings.length >= 3) {
             outline = document.createElement('details');
             outline.className = 'reading-outline';

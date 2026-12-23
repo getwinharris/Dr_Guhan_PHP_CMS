@@ -3982,6 +3982,20 @@
         "cms-07"
       ],
       "summary": "Reviewed the installation guide inventory and topic navigation with rea-blueprint. Use existing BlogService visibility and category handling for the drawer, footer and filters. No change to editorial permissions, stored settings or coverage. See tests/guhan-installation.test.cjs and tests/browser/patient-guides.cjs."
+    },
+    {
+      "id": "8-guhan-portfolio-navigation",
+      "date": "2026-12-23",
+      "issues": [
+        8
+      ],
+      "components": [
+        "cms-01",
+        "cms-06",
+        "cms-07",
+        "service-08"
+      ],
+      "summary": "Reviewed practice templates and visibility with rea-blueprint and the native block theme adaptation. BlogService and SiteNavigationService share public guides across menus, local filtering and article links. Consultation templates reuse existing public forms. No new permissions, persistence or coverage. See tests/guhan-installation.test.cjs and tests/browser/patient-guides.cjs."
     }
   ]
 }

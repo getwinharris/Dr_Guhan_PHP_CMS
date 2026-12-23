@@ -1,13 +1,19 @@
-<section class="campaign-index">
+<section class="campaign-index<?= !empty($__practice) ? ' practice-catalogue' : '' ?>">
   <div class="container">
     <header class="campaign-index__intro">
-      <h1><?= $__referenceSite ? 'Therapy Services' : (!empty($__practice) ? 'Surgical consultations' : 'Services') ?></h1>
+      <?php if (!empty($__practice)): ?>
+        <p class="practice-caption">Appointments with <?= e($__profile['short_name']) ?></p>
+        <h1>Surgical consultations</h1>
+        <p class="practice-summary">Choose a consultation to see what you can discuss, which reports to bring and how to request a visit.</p>
+      <?php else: ?>
+        <h1><?= $__referenceSite ? 'Therapy Services' : 'Services' ?></h1>
+      <?php endif; ?>
       <?php if (!empty($pages)): ?>
         <div class="campaign-index__actions">
           <?php if (count($pages) > 1): ?>
             <details class="service-directory">
-              <summary>All services (<?= count($pages) ?>)</summary>
-              <nav aria-label="All services">
+              <summary><?= !empty($__practice) ? 'All consultations' : 'All services' ?> (<?= count($pages) ?>)</summary>
+              <nav aria-label="<?= !empty($__practice) ? 'All consultations' : 'All services' ?>">
                 <?php foreach ($pages as $service): ?>
                   <a href="/campaigns/<?= e(rawurlencode($service['slug'])) ?>">
                     <?= e($service['title']) ?><span class="action-arrow" aria-hidden="true"></span>
@@ -28,6 +34,15 @@
       </div>
     <?php else: ?>
       <?php $therapyProducts = $pages; $therapyCatalogPage = true; require __DIR__ . '/../partials/therapy-products.php'; ?>
+    <?php endif; ?>
+    <?php if (!empty($__practice) && !empty($pages)): ?>
+      <aside class="practice-assistance">
+        <div>
+          <h2>Unsure which visit to request?</h2>
+          <p>Tell the team what you would like to discuss. Keep medical reports and personal health details for your appointment.</p>
+        </div>
+        <a class="btn btn-primary" href="/contact#contact-form">Ask the team <span class="action-arrow" aria-hidden="true"></span></a>
+      </aside>
     <?php endif; ?>
   </div>
 </section>

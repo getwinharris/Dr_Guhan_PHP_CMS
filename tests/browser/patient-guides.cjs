@@ -19,7 +19,7 @@ async function check(browser, pages, width, js) {
         const url = new URL(route.request().url());
         if (url.origin !== origin || route.request().method() !== 'GET') return route.abort();
         if (pages.has(url.pathname)) return route.fulfill({contentType:'text/html', body:pages.get(url.pathname)});
-        if (['/assets/css/band.css','/assets/navigation-drawer.js'].includes(url.pathname)) {
+        if (['/assets/css/band.css','/assets/navigation-drawer.js','/assets/practice-library.js'].includes(url.pathname)) {
             return route.fulfill({path:path.join(root,url.pathname)});
         }
         return route.abort();
@@ -30,6 +30,23 @@ async function check(browser, pages, width, js) {
         const hrefs = selector => page.locator(selector).evaluateAll(links => links.map(a => a.pathname));
         const filters = await hrefs('.blog-categories a[href^="/blog/category/"]');
         assert.deepEqual(await hrefs('.footer-topics a'), filters);
+        if (js) {
+            const search = page.locator('#guide-search-input');
+            await search.fill('rectopexy');
+            assert.ok(await page.locator('[data-guide]:visible a[href="/blog/case-rectopexy"]').isVisible());
+            await search.fill('nomatchingguide');
+            assert.ok(await page.locator('.guide-no-match').isVisible());
+            await activate(page.locator('.guide-search button'));
+            assert.equal(await search.inputValue(), '');
+            if (width >= 1200) {
+                const menu = page.locator('.practice-dropdown').filter({hasText:'Anal fissure'});
+                await activate(menu.locator('summary'));
+                const post = menu.locator('a[href="/blog/anal-fissure"]');
+                assert.ok(await post.isVisible());
+                await post.press('Escape');
+                assert.equal(await post.isVisible(), false);
+            }
+        }
         await activate(page.locator('.menu-toggle'));
         await activate(page.locator(js ? 'button[aria-controls="menu-blog"]' : '.nav-branch:has(#menu-blog) summary'));
         assert.deepEqual(await hrefs('#menu-blog a[href^="/blog/category/"]'), filters);
@@ -44,12 +61,23 @@ async function check(browser, pages, width, js) {
         assert.match(await page.locator('article h1').textContent(), /inguinal or femoral/);
         assert.equal(await page.locator('.blog-post__cta a').getAttribute('href'),'/contact#contact-form');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await page.goto(origin+'/blog/surgical-atlas');
+        assert.ok(await page.locator('.guide-atlas img').count() >= 6);
+        if (js) {
+            await activate(page.locator('.guide-enlarge').first());
+            const viewer = page.locator('.guide-viewer');
+            assert.ok(await viewer.isVisible());
+            await page.keyboard.press('ArrowRight');
+            assert.match(await viewer.locator('[role="status"]').textContent(), /^2 of /);
+            await page.keyboard.press('Escape');
+            assert.equal(await viewer.isVisible(),false);
+        }
     } finally { await page.close(); }
 }
 
 (async()=>{
     if (!fs.existsSync(path.join(root,'config/practice.php'))) return;
-    const pages = new Map(['/blog', topic, guide].map(url => [url,execFileSync('php',
+    const pages = new Map(['/blog', topic, guide, '/blog/surgical-atlas'].map(url => [url,execFileSync('php',
         ['tests/fixtures/public-reading.php',url,'guides'], {cwd:root, encoding:'utf8',
             env:{...process.env, APP_URL:'https://drguhanramasamy.com'}})]));
     const browser = await chromium.launch({channel:'chrome', headless:true});

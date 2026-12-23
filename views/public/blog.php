@@ -1,13 +1,60 @@
-<?php $categoryNames = array_column($categories ?? [], 'name', 'slug'); ?>
-<section class="blog-page blog-editorial">
-  <div class="container">
+<?php
+$categoryNames = array_column($categories ?? [], 'name', 'slug');
+$isLibrary = !empty($__practice);
+$isTopic = $activeCategory !== null;
+if ($isLibrary) {
+    $topicDescriptions = array_column($categories ?? [], 'description', 'slug');
+    $cover = $topicArt[$activeCategory] ?? '';
+    // Preserve editorial topic order. A post without a matching category stays discoverable.
+    $groups = array_fill_keys(array_keys($categoryNames), []);
+    foreach ($posts as $post) {
+        $group = (string)($post['category'] ?? '');
+        $groups[isset($categoryNames[$group]) ? $group : ''][] = $post;
+    }
+    $groups = array_filter($groups);
+}
+?>
+<section class="<?= $isLibrary ? 'guide-library' . ($isTopic ? ' guide-library--topic' : '') : 'blog-page blog-editorial' ?>">
+  <div class="<?= $isLibrary ? 'guide-wrap' : 'container' ?>">
+    <?php if ($isLibrary): ?>
+    <header class="guide-mast">
+      <div>
+        <?php if ($isTopic): ?>
+          <a class="guide-back" href="/blog"><span aria-hidden="true">←</span> All patient guides</a>
+          <h1><?= e($categoryName) ?></h1>
+          <?php if (!empty($topicDescriptions[$activeCategory])): ?>
+          <p><?= e($topicDescriptions[$activeCategory]) ?></p>
+          <?php endif; ?>
+        <?php else: ?>
+          <span class="guide-label">Health library</span>
+          <h1>Patient <em>guides</em></h1>
+          <p>Explore symptoms, treatment options and questions to bring to your consultation.</p>
+        <?php endif; ?>
+      </div>
+      <?php if ($cover !== ''): ?>
+      <img class="guide-illustration" src="<?= e($cover) ?>" alt="" width="640" height="480" fetchpriority="high">
+      <?php endif; ?>
+      <?php if ($posts): ?>
+      <div class="guide-search" role="search" hidden>
+        <label for="guide-search-input" class="guide-label"><?= $isTopic ? 'Search this topic' : 'Search all guides' ?></label>
+        <div class="guide-search__control">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input id="guide-search-input" type="search" placeholder="<?= $isTopic ? 'Enter a keyword' : 'Try hernia, gallstones or reflux' ?>" autocomplete="off" maxlength="100" aria-controls="guide-results">
+          <button type="button" hidden>Clear</button>
+        </div>
+        <p role="status" aria-atomic="true"></p>
+      </div>
+      <?php endif; ?>
+    </header>
+    <?php else: ?>
     <header class="blog-editorial__header">
-      <h1 class="page-title"><?= e($categoryName ?? ($__referenceSite ? 'Nebo Wellness Journal' : (!empty($__practice) ? 'Patient guides' : 'Journal'))) ?></h1>
+      <h1 class="page-title"><?= e($categoryName ?? ($__referenceSite ? 'Nebo Wellness Journal' : 'Journal')) ?></h1>
       <p><?php if (!empty($posts)): ?><?= count($posts) ?> <?= count($posts) === 1 ? 'article' : 'articles' ?> from <?= e($__profile['name']) ?>.<?php else: ?>Articles and updates from <?= e($__profile['name']) ?>.<?php endif; ?></p>
     </header>
+    <?php endif; ?>
 
     <?php if (!empty($categories)): ?>
-    <nav class="blog-categories" aria-label="Journal topics">
+    <nav class="blog-categories" aria-label="<?= $isLibrary ? 'Guide topics' : 'Journal topics' ?>">
       <a href="/blog" class="pill <?= $activeCategory === null ? 'pill--active' : '' ?>"<?= $activeCategory === null ? ' aria-current="page"' : '' ?>>All</a>
       <?php foreach ($categories as $cat): ?>
         <?php $isCurrent = $activeCategory === ($cat['slug'] ?? ''); ?>
@@ -24,6 +71,47 @@
         <p>No articles have been published here yet.</p>
         <?php if ($activeCategory !== null): ?><a class="btn btn-outline" href="/blog">Browse all articles</a><?php endif; ?>
       </div>
+    <?php elseif ($isLibrary): ?>
+      <div class="guide-groups" id="guide-results">
+        <?php foreach ($groups as $key => $guides):
+            $groupName = $categoryNames[$key] ?? 'More guides';
+            $art = $topicArt[$key] ?? '';
+        ?>
+        <section class="guide-group" aria-label="<?= e($groupName) ?>">
+          <?php if (!$isTopic): ?>
+            <h2>
+              <?php if ($key !== ''): ?>
+              <a href="/blog/category/<?= e(rawurlencode((string)$key)) ?>">
+                <?php if ($art !== ''): ?>
+                <img class="guide-illustration" src="<?= e($art) ?>" alt="" width="640" height="480" loading="lazy">
+                <?php endif; ?>
+                <span><?= e($groupName) ?> <span class="action-arrow" aria-hidden="true"></span></span>
+              </a>
+              <?php else: ?><?= e($groupName) ?><?php endif; ?>
+            </h2>
+          <?php endif; ?>
+          <div class="guide-list">
+            <?php foreach ($guides as $guide):
+                $summary = trim((string)($guide['excerpt'] ?? $guide['summary'] ?? ''));
+                $tag = $isTopic ? 'h2' : 'h3';
+            ?>
+              <article data-guide="<?= e(($guide['slug'] ?? '') . ' ' . $summary) ?>">
+                <a class="blog-card__link" href="/blog/<?= e(rawurlencode($guide['slug'])) ?>" aria-labelledby="guide-<?= e($guide['slug']) ?>">
+                  <<?= $tag ?> id="guide-<?= e($guide['slug']) ?>"><?= e($guide['title'] ?? '') ?></<?= $tag ?>>
+                  <?php if ($isTopic && $summary !== ''): ?><p><?= e($summary) ?></p><?php endif; ?>
+                  <span aria-hidden="true" class="guide-arrow">→</span>
+                </a>
+              </article>
+            <?php endforeach; ?>
+          </div>
+          <?php if (!$isTopic && count($guides) > 4): ?>
+            <button type="button" class="guide-more" hidden aria-expanded="false">Show all <?= count($guides) ?> guides</button>
+          <?php endif; ?>
+        </section>
+        <?php endforeach; ?>
+      </div>
+      <p class="guide-no-match" hidden>Try another term<?= $isTopic ? ' or <a href="/blog">search all guides</a>' : '' ?>. You can also <a href="/contact">contact the practice</a>.</p>
+      <script src="/assets/practice-library.js?v=<?= filemtime(app_path('assets/practice-library.js')) ?>" defer></script>
     <?php else: ?>
       <div class="blog-grid">
         <?php foreach ($posts as $index => $post): ?>
