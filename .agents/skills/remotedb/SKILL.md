@@ -29,9 +29,9 @@ POST https://drguhanramasamy.com/remotedb
 Content-Type: application/json
 ```
 
-Authentication is the **MySQL password** (`BAPX_MYSQL_PASS` in `.env`), sent as
-`password` in the body or as `Authorization: Bearer <password>`. There is no separate
-token — that was removed precisely because a second secret drifts out of sync.
+Guhan uses a dedicated random bridge password. The host decrypts it from
+the sealed deployment file. The local CLI reads BAPX_REMOTE_DB_PASSWORD
+from ignored .env.local. Never send the SQL password to the bridge.
 
 It **fails closed**: if no password is configured the endpoint returns 503 and rejects
 everything. It never treats "unset" as "allow".
@@ -48,7 +48,7 @@ Only `SELECT`, `SHOW`, `DESCRIBE` and `EXPLAIN` are accepted. Anything else is
 rejected — writes must use the mutation actions below.
 
 ```bash
-PASS=$(grep '^BAPX_MYSQL_PASS=' .env | cut -d= -f2-)
+PASS=$(grep '^BAPX_REMOTE_DB_PASSWORD=' .env.local | cut -d= -f2-)
 
 curl -s -X POST https://drguhanramasamy.com/remotedb \
   -H 'Content-Type: application/json' \

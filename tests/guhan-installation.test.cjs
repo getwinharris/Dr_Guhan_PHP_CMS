@@ -11,7 +11,7 @@ test('deployment credentials require the matching private file and OAEP envelope
   const result=php(String.raw`
     require 'app/bootstrap.php';
     $key=openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_RSA,'private_key_bits'=>3072]);
-    $values=['dbname'=>'fixture','user'=>'local','pass'=>'fixture#'];
+    $values=['dbname'=>'fixture','user'=>'local','pass'=>'fixture#','remote_pass'=>bin2hex(random_bytes(32))];
     openssl_public_encrypt(json_encode($values),$cipher,openssl_pkey_get_details($key)['key'],OPENSSL_PKCS1_OAEP_PADDING);
     $sealed=base64_encode($cipher);
     $file=tempnam(sys_get_temp_dir(),'db-key-test-');
@@ -45,4 +45,18 @@ test('Guhan content is independent and publication remains owner controlled',{sk
   assert.ok(result[2].includes('hernia-repair') && result[2].includes('laparoscopic-surgery'));
   assert.doesNotMatch(JSON.stringify(result),/nebo|jankar/i);
   assert.deepEqual(result[3],[]);
+});
+
+test('the Guhan bridge fails closed without a distinct credential',()=>{
+  const values=php(String.raw`
+    require 'app/bootstrap.php';
+    $_SERVER['BAPX_MYSQL_PASS']=str_repeat('a',64);
+    $read=static fn()=>(require 'config/database.php')['remote_pass'];
+    $missing=$read();
+    $_SERVER['BAPX_REMOTE_DB_PASSWORD']=$_SERVER['BAPX_MYSQL_PASS'];
+    $same=$read();
+    $_SERVER['BAPX_REMOTE_DB_PASSWORD']=str_repeat('b',64);
+    echo json_encode([$missing,$same,$read()===str_repeat('b',64)]);
+  `);
+  assert.deepEqual(values,['','',true]);
 });

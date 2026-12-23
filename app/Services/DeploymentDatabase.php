@@ -17,8 +17,9 @@ final class DeploymentDatabase
         $key=@openssl_pkey_get_private((string)@file_get_contents($path));
         if (!$key || !@openssl_private_decrypt($bytes,$plain,$key,OPENSSL_PKCS1_OAEP_PADDING)) return null;
         $fields=json_decode($plain,true);
-        if (!is_array($fields) || array_keys($fields)!==['dbname','user','pass']) return null;
+        if (!is_array($fields) || array_keys($fields)!==['dbname','user','pass','remote_pass']) return null;
         foreach ($fields as $value) if (!is_string($value) || trim($value)==='') return null;
+        if (strlen($fields['remote_pass'])<32 || hash_equals($fields['pass'],$fields['remote_pass'])) return null;
         return self::$cache[$path][$sealed]=$fields;
     }
 }

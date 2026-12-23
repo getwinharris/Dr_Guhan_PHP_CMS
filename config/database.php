@@ -15,7 +15,14 @@ if ($sealed!=='' && $database['pass']==='' && $appUrl==='https://drguhanramasamy
     require_once app_path('app/Services/DeploymentDatabase.php');
     $database=\App\Services\DeploymentDatabase::open($sealed,dirname(app_path()).'/.guhan-database.pem') ?? $database;
 }
+// A Guhan deployment must never authenticate HTTP requests with the SQL secret.
+// Legacy exports retain their original contract until explicitly configured.
+$guhan = $appUrl==='https://drguhanramasamy.com';
+$bridge = $envValue('BAPX_REMOTE_DB_PASSWORD',$database['remote_pass']??($guhan?'':$database['pass']));
+if ($guhan && (strlen($bridge)<32 || hash_equals($database['pass'],$bridge))) $bridge='';
+unset($database['remote_pass']);
 return $database + [
+    'remote_pass' => $bridge,
     'app_url' => $appUrl,
     'mode' => $envValue('BAPX_DB_MODE', 'auto'),
     'host' => $envValue('BAPX_MYSQL_HOST'),

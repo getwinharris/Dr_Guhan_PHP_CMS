@@ -191,7 +191,7 @@ for env_file in "$ROOT/.env" "$ROOT/.env.local" "$ROOT/.env.mysql" "$ROOT/.env.t
   done < "$env_file"
 done
 
-MYSQL_PASS="${BAPX_MYSQL_PASS:-}"
+MYSQL_PASS="${BAPX_REMOTE_DB_PASSWORD:-${BAPX_MYSQL_PASS:-}}"
 SCHEMA_FILE="$ROOT/storage/schema/collections.php"
 REMOTE_DB_URL="${BAPX_REMOTE_DB_URL:-}"
 if [ -z "$REMOTE_DB_URL" ] && [ -n "${APP_URL:-}" ]; then
@@ -199,6 +199,9 @@ if [ -z "$REMOTE_DB_URL" ] && [ -n "${APP_URL:-}" ]; then
 fi
 
 require_remote_target() {
+  if [ "$REMOTE_DB_URL" = "https://drguhanramasamy.com/remotedb" ]; then
+    [ -n "${BAPX_REMOTE_DB_PASSWORD:-}" ] && [ "$MYSQL_PASS" != "${BAPX_MYSQL_PASS:-}" ] || die "Configure a separate remoteDB password."
+  fi
   [ -n "$REMOTE_DB_URL" ] || die "Configure APP_URL or BAPX_REMOTE_DB_URL for this installation first."
   [ -n "$MYSQL_PASS" ] || die "Configure BAPX_MYSQL_PASS for this installation first."
 }

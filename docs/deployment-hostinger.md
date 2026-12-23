@@ -16,13 +16,14 @@ OAEP private key lives one directory above the site root, in
 hosts. Never put it in a checkout, archive, issue or web directory. The
 one-time public-key page is removed after initial deployment. To rotate, use
 the hosting console to obtain the matching public key and encrypt a JSON
-object containing dbname, user and pass, in that order, using OpenSSL RSA OAEP.
+object containing dbname, user, pass and remote_pass, in that order, using OpenSSL RSA OAEP.
 Base64-encode the encrypted bytes. Verify the new key and settings together
 before retiring a previous configuration. If the private key is absent the
 database bridge stays closed.
 
 Local development uses a private, ignored `.env.local` with this site's
-connection values and `BAPX_DB_MODE=remote`. Set the remote URL to
+connection values, an independent random `BAPX_REMOTE_DB_PASSWORD` matching
+the sealed remote_pass field and `BAPX_DB_MODE=remote`. Set the remote URL to
 `https://drguhanramasamy.com/remotedb`. The hosted installation uses direct
 access and never points the bridge at itself. Check the database identity
 before changing any collection. Do not import users or integration secrets

@@ -244,7 +244,7 @@ the existing guidance as written. Regenerate affected indexes and maps with
 
 ## Environment
 
-- The canonical repository has historically tracked `.env`. An ignore rule
+- The tracked Guhan `.env` contains only public values and an encrypted envelope. Its independent bridge credential is held in ignored `.env.local`. An ignore rule
   cannot remove it from old commits. Check `git ls-files -- .env` before
   changing host configuration. Keep working production configuration intact
   until a recoverable off-tree backup and host cutover are verified. Follow
