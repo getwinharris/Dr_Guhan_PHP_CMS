@@ -42,13 +42,13 @@ query_examples:
   - "rg -n -B4 -A12 'type: \"skill\"' .agents/index.yaml"
   - "rg -n '<term>' docs/project-index.json .agents/map.mmd .agents/index.yaml"
 summary:
-  concepts: 404
+  concepts: 405
   relationships: 384
   by_type:
     blog: 50
     controller: 14
     doc: 59
-    image: 12
+    image: 13
     route: 131
     schema: 27
     service: 79
@@ -1249,6 +1249,18 @@ concepts:
     usage_count: 1
     used_in:
       - "content/site/blog/posts/surgical-atlas.md"
+  - id: "image:assets/images/practice/saaga-dr-guhan.webp"
+    type: "image"
+    title: "saaga-dr-guhan.webp"
+    description: "Image with no static repository reference detected."
+    resource: "assets/images/practice/saaga-dr-guhan.webp"
+    tags:
+      - "image"
+      - "unreferenced"
+    filename: "saaga-dr-guhan.webp"
+    mime: "image/webp"
+    usage_count: 0
+    used_in: []
   - id: "image:assets/images/practice/saaga-surgical-centre.png"
     type: "image"
     title: "saaga-surgical-centre.png"

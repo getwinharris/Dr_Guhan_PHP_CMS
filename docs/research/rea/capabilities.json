@@ -3996,6 +3996,17 @@
         "service-08"
       ],
       "summary": "Reviewed practice templates and visibility with rea-blueprint and the native block theme adaptation. BlogService and SiteNavigationService share public guides across menus, local filtering and article links. Consultation templates reuse existing public forms. No new permissions, persistence or coverage. See tests/guhan-installation.test.cjs and tests/browser/patient-guides.cjs."
+    },
+    {
+      "id": "10-saaga-surgeon-profile",
+      "date": "2026-12-23",
+      "issues": [
+        10
+      ],
+      "components": [
+        "cms-07"
+      ],
+      "summary": "Reviewed the Saaga default logo, shared navigation and professional profile using rea-wp-block-themes. Installation fields feed the public templates, while SiteProfileService retains owner artwork precedence. No change to publication permissions, storage or coverage. See tests/guhan-installation.test.cjs and tests/browser/patient-guides.cjs."
     }
   ]
 }

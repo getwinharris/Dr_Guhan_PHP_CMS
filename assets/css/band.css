@@ -8371,8 +8371,13 @@ main:has(> :is(.campaign-index, .campaign-page)) { padding-block-start: 0; paddi
 .surgical-practice .home-main {background:#fff}
 .surgical-practice #main-content:has(> :is(.guide-page,.guide-library,.practice-bio,.practice-enquiries,.practice-catalogue,.campaign-page)) {padding:0}
 .surgical-practice :is(.brand__text,.navigation-drawer__brand .brand__text) {color:var(--pine);font-weight:650;letter-spacing:-.035em;line-height:1.15}
-.surgical-practice :is(.site-header,.navigation-drawer__header) :is(.brand,.navigation-drawer__brand):has(img[src$="/saaga-surgical-centre.png"]) {position:relative;display:block;width:134px;height:60px;max-width:none;overflow:hidden}
-.surgical-practice :is(.site-header,.navigation-drawer__header) :is(.brand,.navigation-drawer__brand):has(img[src$="/saaga-surgical-centre.png"]) img {position:absolute;inset:50% auto auto 50%;translate:-47.5% -48.6%;width:146%;height:auto;max-width:none;max-height:none;aspect-ratio:1}
+.surgical-practice :is(.site-header .brand,.navigation-drawer__brand) img[src$="/saaga-dr-guhan.webp"] {
+    display:block;
+    width:clamp(194px,16vw,230px);
+    height:auto;
+    max-width:none;
+    object-fit:contain;
+}
 .practice-bar {color:#fff;background:var(--pine);font-size:.8rem;font-weight:450}
 .practice-bar>div,.practice-bar__place,.practice-bar a,.practice-bar__social {display:flex;align-items:center}
 .practice-bar>div {margin:auto;min-height:41px;width:var(--practice-container);gap:26px}
@@ -8433,7 +8438,7 @@ main:has(> :is(.campaign-index, .campaign-page)) { padding-block-start: 0; paddi
 .practice-kicker::before {content:"";width:33px;flex:none;height:1.5px;background:currentColor}
 .surgical-practice .practice-hero h1 {font-size:clamp(4.6rem,6.75vw,7.65rem);line-height:1;letter-spacing:-.054em}
 .practice-hero h1 em {display:block;padding-bottom:.08em}
-.practice-hero .practice-qualifications {font-size:clamp(.84rem,1.06vw,1.05rem);font-weight:600;color:var(--pine);letter-spacing:.005em;margin:22px 0 0;line-height:1.55}
+.practice-hero .practice-qualifications {text-wrap:balance;font-size:clamp(.84rem,1.06vw,1.05rem);font-weight:600;color:var(--pine);letter-spacing:.005em;margin:22px 0 0;line-height:1.55}
 .practice-intro,.practice-feature p:not(.practice-kicker),.practice-resources p:not(.practice-kicker) {color:#415e5a;font-size:clamp(1rem,1.24vw,1.22rem);line-height:1.64;max-width:46ch;margin:20px 0 0}
 .practice-hero__actions {display:flex;gap:20px 30px;align-items:center;flex-wrap:wrap;margin-top:32px}
 .practice-button {min-height:54px;gap:20px;padding-inline:23px;font-size:1rem}
@@ -8505,10 +8510,10 @@ main:has(> :is(.campaign-index, .campaign-page)) { padding-block-start: 0; paddi
 }
 @media(max-width:743px){
     .practice-bar {display:none}
-    .surgical-practice .site-header {gap:6px;padding:7px 4%;min-height:68px}
+    .surgical-practice .site-header {gap:6px;padding:3px 4%;min-height:68px}
     .surgical-practice .site-header .header-book {display:none}
     .surgical-practice .site-header .header-actions {gap:2px}
-    .surgical-practice :is(.site-header,.navigation-drawer__header) :is(.brand,.navigation-drawer__brand):has(img[src$="/saaga-surgical-centre.png"]) {width:116px;height:55px}
+    .surgical-practice :is(.site-header .brand,.navigation-drawer__brand) img[src$="/saaga-dr-guhan.webp"] {width:min(198px,55vw)}
     .practice-hero {display:flex;flex-direction:column}
     .practice-hero__inner {min-height:0;order:-1}
     .practice-hero__copy {width:100%;padding:36px 0 0}
@@ -8855,6 +8860,36 @@ body:has(.guide-viewer[open]) {overflow:hidden}
 .surgical-practice .practice-media__links svg {width:24px;height:24px;color:var(--color-link)}
 .surgical-practice .practice-media__links .action-arrow {margin-left:auto}
 .surgical-practice .practice-media__links a:hover {color:var(--color-link);text-decoration:underline;text-underline-offset:4px}
+
+/* Surgeon profile. Native disclosures keep professional detail available without scripts. */
+.surgical-practice .bio-index {display:flex;gap:8px 36px;flex-wrap:wrap;padding-block:14px;border-top:1px solid var(--practice-rule)}
+.surgical-practice .bio-index a {display:flex;align-items:center;min-height:44px;gap:10px;font-size:.95rem;font-weight:600;color:var(--color-link)}
+.surgical-practice .bio-index a::after {content:"";position:static;background:none;flex:none;width:7px;height:7px;transform:translateY(-2px) rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0}
+.surgical-practice .bio-topics details {border-bottom:1px solid var(--practice-rule)}
+.surgical-practice .bio-topics summary,
+.surgical-practice .bio-papers a {display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px 0;font:600 clamp(1rem,1.2vw,1.18rem)/1.5 var(--font-main);color:var(--practice-ink);cursor:pointer}
+.surgical-practice .bio-topics summary::-webkit-details-marker {display:none}
+.surgical-practice .bio-topics summary::after {content:"+";color:var(--color-link);font:400 1.5rem/1 var(--font-main)}
+.surgical-practice .bio-topics details[open] summary::after {content:"−"}
+.surgical-practice .practice-bio .bio-topics p {margin:0 0 20px;font-size:1rem}
+.surgical-practice .bio-timeline,.surgical-practice .bio-papers {list-style:none;padding:0;margin:0}
+.surgical-practice .bio-timeline li {display:grid;grid-template-columns:4.6rem 1fr}
+.surgical-practice .bio-timeline time {font-size:.95rem;font-weight:650;line-height:1.7;color:#a84d30}
+.surgical-practice .bio-timeline li > div {position:relative;padding:0 0 27px 24px;border-left:1px solid var(--practice-rule)}
+.surgical-practice .bio-timeline li:last-child > div {border-color:transparent}
+.surgical-practice .bio-timeline li > div::before {content:"";position:absolute;top:.48rem;left:-5px;width:9px;height:9px;border-radius:50%;background:#a84d30}
+.surgical-practice .bio-timeline h3 {margin:0;font:600 1.1rem/1.45 var(--font-main)}
+.surgical-practice .practice-bio .bio-timeline p {font-size:1rem;margin:6px 0 0}
+.surgical-practice .bio-papers a {border-bottom:1px solid var(--practice-rule);text-decoration:none}
+.surgical-practice .bio-papers small {display:block;font-size:.88rem;color:var(--practice-muted);margin-top:5px;font-weight:400}
+.surgical-practice .bio-papers .action-arrow {flex:none;color:var(--color-link)}
+.surgical-practice .bio-index a:hover,.surgical-practice .bio-papers a:hover,.surgical-practice .bio-topics summary:hover {color:var(--color-link);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){
+    .surgical-practice .bio-index {display:grid;grid-template-columns:1fr;gap:0}
+    .surgical-practice .bio-index a {justify-content:space-between}
+    .surgical-practice .bio-timeline li {grid-template-columns:3.6rem minmax(0,1fr)}
+    .surgical-practice .bio-timeline li > div {padding-left:16px}
+}
 
 /* Contact methods and enquiry form */
 .surgical-practice .practice-enquiries {padding-block:var(--practice-gap)}
