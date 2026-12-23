@@ -23,8 +23,8 @@ $overview = trim(ob_get_clean());
         <p class="campaign-hero__duration"><span>Programme fee</span><strong><?= e($price) ?></strong></p>
       <?php endif; ?>
       <div class="campaign-hero__actions">
-        <a class="btn btn-primary" href="#campaign-enquiry">Enquire about this program</a>
-        <?php if ($overview !== ''): ?><a class="campaign-text-link" href="#campaign-overview">Program details <span aria-hidden="true">↓</span></a><?php endif; ?>
+        <a class="btn btn-primary" href="#campaign-enquiry"><?= !empty($__practice) ? 'Request a consultation' : 'Enquire about this program' ?></a>
+        <?php if ($overview !== ''): ?><a class="campaign-text-link" href="#campaign-overview"><?= !empty($__practice) ? 'Consultation details' : 'Program details' ?> <span aria-hidden="true">↓</span></a><?php endif; ?>
       </div>
     </div>
     <?php $campaignImage = CampaignPageService::editorialImage($campaign); if ($campaignImage !== ''): ?>

@@ -173,7 +173,7 @@ esac
 # Match EnvService: process settings win, and file values are literal data.
 # Later operator files may override values read from the earlier project file.
 loaded_settings=' '
-for env_file in "$ROOT/.env" "$ROOT/.env.mysql" "$ROOT/.env.test-user"; do
+for env_file in "$ROOT/.env" "$ROOT/.env.local" "$ROOT/.env.mysql" "$ROOT/.env.test-user"; do
   if [ "$validation_only" = 1 ]; then break; fi
   [ -f "$env_file" ] || continue
   while IFS= read -r line || [ -n "$line" ]; do

@@ -794,7 +794,11 @@ $tests['env defines site and direct database connectivity without application se
     // A source distribution has no private installation file. Validate a
     // supplied operator file as well as the mandatory, portable example.
     foreach (['.env.example'=>$exampleEnv] + (is_file($envPath) ? ['.env'=>EnvService::readFile($envPath)] : []) as $file=>$env) {
-        foreach (['BAPX_MYSQL_HOST', 'BAPX_MYSQL_DB', 'BAPX_MYSQL_USER', 'BAPX_MYSQL_PASS'] as $key) {
+        if (isset($env['BAPX_SEALED_DATABASE'])) {
+            assertSame(384, strlen((string)base64_decode($env['BAPX_SEALED_DATABASE'],true)), 'A sealed deployment uses one RSA-3072 envelope');
+            foreach (['BAPX_MYSQL_DB','BAPX_MYSQL_USER','BAPX_MYSQL_PASS'] as $field) assertTrue(!isset($env[$field]), 'No plaintext database settings in the envelope file');
+        }
+        foreach (isset($env['BAPX_SEALED_DATABASE']) ? ['BAPX_MYSQL_HOST'] : ['BAPX_MYSQL_HOST', 'BAPX_MYSQL_DB', 'BAPX_MYSQL_USER', 'BAPX_MYSQL_PASS'] as $key) {
             assertTrue(($env[$key] ?? '') !== '', "$file should define {$key} for hosted MySQL");
         }
         foreach (['ADMIN_USERNAME', 'ADMIN_PASSWORD', 'RAZORPAY_KEY_SECRET', 'GOOGLE_CLIENT_SECRET', 'SMTP_PASSWORD'] as $key) {

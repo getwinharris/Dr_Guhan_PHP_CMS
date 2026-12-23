@@ -1,0 +1,48 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const fs=require('node:fs');
+const path=require('node:path');
+const cwd=path.resolve(__dirname,'..');
+const env={PATH:process.env.PATH,BAPX_TEST_MODE:'1',APP_URL:'https://drguhanramasamy.com'};
+const php=code=>JSON.parse(execFileSync('php',['-r',code],{cwd,env,encoding:'utf8'}));
+
+test('deployment credentials require the matching private file and OAEP envelope',()=>{
+  const result=php(String.raw`
+    require 'app/bootstrap.php';
+    $key=openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_RSA,'private_key_bits'=>3072]);
+    $values=['dbname'=>'fixture','user'=>'local','pass'=>'fixture#'];
+    openssl_public_encrypt(json_encode($values),$cipher,openssl_pkey_get_details($key)['key'],OPENSSL_PKCS1_OAEP_PADDING);
+    $sealed=base64_encode($cipher);
+    $file=tempnam(sys_get_temp_dir(),'db-key-test-');
+    try {
+        openssl_pkey_export_to_file($key,$file);
+        chmod($file,0600);
+        $open=App\Services\DeploymentDatabase::open(...);
+        $wrong=$cipher; $wrong[0]=chr(ord($wrong[0])^1);
+        echo json_encode([$open($sealed,$file)===$values,$open(base64_encode($wrong),$file),$open($sealed,$file.'.absent'),$open('invalid',$file)]);
+    } finally {unlink($file);}
+  `);
+  assert.deepEqual(result,[true,null,null,null]);
+});
+test('Guhan content is independent and publication remains owner controlled',{skip:!fs.existsSync(path.join(cwd,'config/practice.php'))},()=>{
+  const result=php(String.raw`
+    require 'app/bootstrap.php';
+    $p=App\Services\SiteProfileService::resolve([]);
+    $fields=array_intersect_key($p,App\Services\SiteProfileService::FIELDS);
+    $fields['name']='Edited profile';
+    $record=['id'=>'app_settings','site_profile'=>['version'=>1,'published'=>$fields]];
+    $blog=new App\Services\BlogService();
+    $articles=$blog->all(false,['blog'=>true]);
+    echo json_encode([$p,App\Services\SiteProfileService::resolve($record)['name'],array_column($articles,'slug'),$blog->all(false,['blog'=>false])]);
+  `);
+  assert.equal(result[0].name,'Dr. Guhan Ramasamy');
+  assert.equal(result[0].public_email,'drguhanramasamy@gmail.com');
+  assert.match(result[0].address,/Coimbatore/);
+  assert.ok(fs.existsSync(path.join(cwd,result[0].logo_url)));
+  for(const key of ['facebook_url','instagram_url','youtube_url']) assert.match(result[0][key],/saagasurgicalcentre$/);
+  assert.equal(result[1],'Edited profile');
+  assert.ok(result[2].includes('hernia-repair') && result[2].includes('laparoscopic-surgery'));
+  assert.doesNotMatch(JSON.stringify(result),/nebo|jankar/i);
+  assert.deepEqual(result[3],[]);
+});

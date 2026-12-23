@@ -6,6 +6,28 @@ category: docs
 ---
 # Deployment Guide - Hostinger
 
+## Guhan hosting
+
+The deployment repository is `getwinharris/Dr_Guhan_PHP_CMS`. Its public origin
+is `https://drguhanramasamy.com`. Hostinger pulls main. The tracked `.env` has
+public settings and one encrypted `BAPX_SEALED_DATABASE` value. Its RSA-3072
+OAEP private key lives one directory above the site root, in
+`.guhan-database.pem` with mode 0600. Back up that file privately before moving
+hosts. Never put it in a checkout, archive, issue or web directory. The
+one-time public-key page is removed after initial deployment. To rotate, use
+the hosting console to obtain the matching public key and encrypt a JSON
+object containing dbname, user and pass, in that order, using OpenSSL RSA OAEP.
+Base64-encode the encrypted bytes. Verify the new key and settings together
+before retiring a previous configuration. If the private key is absent the
+database bridge stays closed.
+
+Local development uses a private, ignored `.env.local` with this site's
+connection values and `BAPX_DB_MODE=remote`. Set the remote URL to
+`https://drguhanramasamy.com/remotedb`. The hosted installation uses direct
+access and never points the bridge at itself. Check the database identity
+before changing any collection. Do not import users or integration secrets
+from another installation.
+
 ## Protect installation configuration
 
 This guide describes the Nebo reference deployment. For an independent
@@ -89,7 +111,7 @@ administrator to the source. If that process is unavailable, pause setup.
    `public_html`. Verify direct HTTP access to private files, CLI scripts,
    `.agents/` and raw article sources is denied.
 3. Use the installation's own `APP_NAME`, `APP_URL` and `BAPX_MYSQL_*`
-   connection settings. The Nebo public origin is `https://www.nebowellness.com`.
+   connection settings. The Guhan public origin is `https://drguhanramasamy.com`.
    Use only the existing authorized backend. For an independent installation,
    complete the [first owner checks](#first-owner-access) before profile setup.
 4. Configure provider secrets through Admin → Integrations. For mail, verify
@@ -134,7 +156,7 @@ for Hostinger. From a clean synchronized checkout, run the following for Nebo.
 Substitute the authorized installation origin for independent deployments.
 
     ./bapXcms release:identity
-    ./bapXcms release:verify https://nebowellness.com
+    ./bapXcms release:verify https://drguhanramasamy.com
 
 GET /is-sha-valid exposes a bounded no-store JSON check. Pass a full sha
 and/or fingerprint query value; matching returns 200, known mismatches 409,
@@ -151,7 +173,7 @@ fingerprint scope, exclusions and limitations.
 
 ## Repository Architecture
 
-`getwinharris/nebowellness_php_cms` is the independent source repository and the
+`getwinharris/Dr_Guhan_PHP_CMS` is the independent source repository and the
 Hostinger deployment source. All issues, branches, PRs, reviews, and
 customer-specific changes belong there. It is no longer a fork and has no
 upstream synchronization workflow.
@@ -215,7 +237,7 @@ This application is built for normal PHP hosting, not Vercel. Vercel's official 
   checkout and signed callbacks pass. Each enabled campaign also needs a price.
   See the [payment and recovery contract](research/rea/contracts/cashfree-service-payments.md).
 - Retain the original gateway credentials for open Razorpay orders.
-- Google login not working: register the exact `APP_URL` callback in Google Cloud Console. New Nebo production setup uses `https://www.nebowellness.com/auth/google/callback`. For an apex-to-www change, register both callbacks, wait 10 minutes for active sign-ins to expire, then update `APP_URL` and retain the apex callback until the transition is complete.
+- Google login not working: register the exact `APP_URL` callback in Google Cloud Console. New Guhan production setup uses `https://drguhanramasamy.com/auth/google/callback`. For an apex-to-www change, register both callbacks, wait 10 minutes for active sign-ins to expire, then update `APP_URL` and retain the apex callback until the transition is complete.
 - Emails not sending: check Admin → Integrations → Send a Test Email. It reports the exact SMTP error. For Hostinger use `smtp.hostinger.com`, port 465 (SSL) or 587 (TLS), the full email address as username, and a From Email matching that mailbox.
 
 ## Private agent journal storage

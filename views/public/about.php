@@ -1,4 +1,21 @@
-<?php if (!$__referenceSite): ?>
+<?php if (!empty($__practice)): ?>
+<section class="practice-about"><div class="container">
+    <p class="practice-label">About the surgeon</p>
+    <h1><?= e($__profile['name']) ?></h1>
+    <p class="practice-lead">Dr. Guhan Ramasamy (Dr. Guhan RJ) is a general and laparoscopic surgeon in Coimbatore with a focus on gastrointestinal surgery, laparoscopic procedures and hernia repair.</p>
+    <dl><div><dt>Qualifications</dt><dd>MS, MRCS (Edin), FMAS, FIAGES, FALS (Proctology), PGDHCM</dd></div><div><dt>Languages</dt><dd>English and Tamil</dd></div></dl>
+    <h2>Health education</h2>
+    <?php if ($__profile['youtube_url']): ?><p>On the <a href="<?= e($__profile['youtube_url']) ?>">Saaga Surgical Centre channel</a>, I answer questions about thyroid health, tests and when surgery may be needed.</p><?php endif; ?>
+    <p>Dr. Guhan writes about common questions that come up before a surgical consultation. His guides explain medical terms, describe what a procedure involves and point out symptoms that need urgent attention.</p>
+    <?php if ($__modules['blog']): ?><p><a href="/blog">Read the patient guides</a></p><?php endif; ?>
+    <h2>Research</h2>
+    <p>Dr. Guhan co-authored a <a href="https://rfppl.co.in/subscription/upload_pdf/S%20Karthikeyan%207_9899.pdf">2019 study on diabetic wound care</a> in the New Indian Journal of Surgery. The study compared negative pressure wound therapy with conventional dressings.</p>
+    <h2>What happens at a surgical consultation?</h2>
+    <p>Start with the problem that brought you in. Describe when it began, how it has changed and what you have already tried. A surgeon can review your reports, examine you and explain whether further tests would help.</p>
+    <p>If an operation is an option, ask about alternatives, possible complications and the expected time away from work. Let the surgeon know about responsibilities such as lifting, driving or caring for someone at home.</p>
+    <a class="btn btn-primary" href="/contact#contact-form">Request a consultation</a>
+</div></section>
+<?php elseif (!$__referenceSite): ?>
 <section class="section site-introduction">
     <div class="container">
         <p class="eyebrow">About us</p>

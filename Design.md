@@ -1,7 +1,7 @@
 ---
 version: alpha
-name: Nebo Wellness
-description: Image-led editorial interface system for Nebo Lifestyle Clinic, its wellness campaigns, programs, and guidance content.
+name: Dr. Guhan Ramasamy
+description: Surgical portfolio with an editorial portrait, patient education and consultations.
 colors:
   primary: "#4472C4"
   on-primary: "#ffffff"
@@ -775,3 +775,15 @@ reduced motion and leave content, focus and navigation usable without animation.
 Reserve the AI avatar and reply styling for completed model text. Give retry, private records, reports and workflow confirmations their own accessible status or result area. The operator guide stays inside Enterprise Agent. Visitors find chat help in the Help blog.
 
 The enhanced Team rail follows the saved practitioner display order. Only the selected portrait appears in colour. Match the pressed control, profile and pagination on keyboard, touch and pointer changes. Keep all portraits in colour in the static reading layout and skip the transition with reduced motion.
+
+
+## Dr. Guhan portfolio
+
+The independent practice uses a pale mint background, dark teal actions, a
+Playfair Display name and Inter text. Pair the personal introduction with the
+approved portrait reference. Keep the Saaga Surgical Centre artwork intact,
+show the complete embroidery and preserve the forehead at phone widths. Lead
+with patient guides and video channels. Keep consultation requests separate
+from health education. Use the published channels and avoid suggesting that a
+phone number is also a WhatsApp destination. Historical reference sections
+above document reusable CMS behavior and do not define this site's identity.

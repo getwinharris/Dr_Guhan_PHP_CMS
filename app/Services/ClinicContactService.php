@@ -25,6 +25,7 @@ final class ClinicContactService {
     }
 
     public static function channelsFromSettings(array $s): array {
+        if (!array_key_exists('clinic_phones',$s) && ($practice=SiteProfileService::practice())) $s['clinic_phones']=$practice['phones'];
         $out=[];
         foreach (['phones'=>'clinic_phones','whatsapp'=>'clinic_whatsapp'] as $key=>$field) {
             $items=is_array($s[$field]??null)?$s[$field]:[];

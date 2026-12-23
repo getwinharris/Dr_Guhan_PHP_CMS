@@ -47,7 +47,7 @@ function worker() {
 test('both legacy caches are retired while unrelated caches survive', async () => {
     const browser = worker();
     await browser.activate();
-    assert.deepEqual(browser.deleted, ['nebo-user-v3', 'nebo-cache-admin-v2']);
+    assert.deepEqual(browser.deleted, ['nebo-user-v3', 'nebo-cache-admin-v2', 'nebo-static-v1']);
 });
 
 test('dynamic requests bypass storage and offline navigation returns a fresh 503', async () => {

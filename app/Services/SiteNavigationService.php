@@ -45,9 +45,12 @@ final class SiteNavigationService {
 
     public static function defaults(array $catalogue): array {
         $rows = [];
-        foreach (['programs','focus','services','workplace','about','blog'] as $key) {
+        $practice=SiteProfileService::practice()!==null;
+        $order=$practice ? ['about','services','blog'] : ['programs','focus','services','workplace','about','blog'];
+        foreach ($order as $key) {
             if (isset($catalogue[$key])) {
-                $rows[] = ['key'=>$key,'label'=>'','group'=>'','visible'=>true,'footer'=>!in_array($key,['focus','workplace'],true)];
+                $label=$practice ? (['blog'=>'Patient guides','services'=>'Consultations'][$key]??'') : '';
+                $rows[] = ['key'=>$key,'label'=>$label,'group'=>'','visible'=>true,'footer'=>!in_array($key,['focus','workplace'],true)];
             }
         }
         return $rows;
@@ -196,6 +199,11 @@ final class SiteNavigationService {
             return ['items'=>self::visible($rows ?? self::defaults($catalogue),$catalogue),'unavailable'=>$unavailable];
         } catch (\Throwable $error) {
             error_log('Public menu unavailable: '.get_class($error));
+            if (SiteProfileService::practice() && !isset($record)) {
+                // Keep only local reading destinations when hosted data is unavailable.
+                $catalogue=self::catalogue($profile,['blog'=>$modules['blog']??false],false,[],false);
+                return ['items'=>self::visible(self::defaults($catalogue),$catalogue),'unavailable'=>true];
+            }
             return ['items'=>[],'unavailable'=>true];
         }
     }

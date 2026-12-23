@@ -11,7 +11,9 @@ $consultationSteps = [
 ];
 ?>
 <div class="editorial-stack" data-editorial-stack>
-<?php if (!$__referenceSite): ?>
+<?php if (!empty($__practice)): ?>
+    <?php require __DIR__.'/../partials/practice-introduction.php'; ?>
+<?php elseif (!$__referenceSite): ?>
 <section class="section site-introduction">
     <div class="container">
         <?php if ($__profile['tagline'] !== ''): ?><p class="eyebrow"><?= e($__profile['name']) ?></p><?php endif; ?>
@@ -88,7 +90,7 @@ $consultationSteps = [
 <?php endif; ?>
 
 <!-- Programs -->
-<?php if ($programsEnabled || $__referenceSite): ?>
+<?php if (($programsEnabled && (empty($__practice) || $programs)) || $__referenceSite): ?>
 <span class="editorial-anchor" id="programs" aria-hidden="true"></span>
 <?php foreach (array_diff_key($programAreas, ['all' => true]) + array_fill_keys(['gut','metabolic','fertility','lifestyle'], '') as $area => $label): ?>
     <span class="editorial-anchor" id="programs-<?= e($area) ?>" aria-hidden="true"></span>
@@ -97,7 +99,7 @@ $consultationSteps = [
     <div class="container home-rail-section">
         <div class="home-rail-heading">
             <div>
-                <h2 class="section-title">Our Programs</h2>
+                <h2 class="section-title"><?= !empty($__practice) ? 'Consultation options' : 'Our Programs' ?></h2>
                 <p class="lede"><?= $__referenceSite ? 'Personalised, practitioner-led pathways designed around your health goals.' : 'Explore the options available from our team.' ?></p>
             </div>
             <?php if ($programsEnabled && $programs !== []): ?>
@@ -148,7 +150,9 @@ $consultationSteps = [
 <?php endif; ?>
 
 <!-- Team -->
-<?php if (!empty($teamUnavailable)): ?>
+<?php if (!empty($__practice) && count($consultants)===1 && ($consultants[0]['name']??'')===$__profile['name']): ?>
+    <span id="team"></span>
+<?php elseif (!empty($teamUnavailable) && empty($__practice)): ?>
 <section class="section section--alt"><div class="container"><h2 class="section-title">Meet Our Team</h2><p>Practitioner profiles are temporarily unavailable. <a href="/contact#contact-form">Contact our team</a> for assistance.</p></div></section>
 <?php elseif ($consultants !== []): ?>
 <section class="editorial-stack-card section section--alt" style="--stack-order:4" data-stack-card data-nebo-chapter="team" id="team">
