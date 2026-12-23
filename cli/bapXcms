@@ -200,7 +200,14 @@ fi
 
 require_remote_target() {
   if [ "$REMOTE_DB_URL" = "https://drguhanramasamy.com/remotedb" ]; then
-    [ -n "${BAPX_REMOTE_DB_PASSWORD:-}" ] && [ "$MYSQL_PASS" != "${BAPX_MYSQL_PASS:-}" ] || die "Configure a separate remoteDB password."
+    # Use the same resolved bridge credential as PHP, including on a sealed-only host.
+    require_php
+    MYSQL_PASS="$(php -r '
+      require $argv[1]."/app/bootstrap.php";
+      $cfg = require $argv[1]."/config/database.php";
+      if ($cfg["app_url"] !== "https://drguhanramasamy.com" || $cfg["remote_url"] !== $argv[2] || $cfg["remote_pass"] === "") exit(1);
+      echo $cfg["remote_pass"];
+    ' "$ROOT" "$REMOTE_DB_URL")" || die "Configure a separate remoteDB password."
   fi
   [ -n "$REMOTE_DB_URL" ] || die "Configure APP_URL or BAPX_REMOTE_DB_URL for this installation first."
   [ -n "$MYSQL_PASS" ] || die "Configure BAPX_MYSQL_PASS for this installation first."
@@ -208,7 +215,7 @@ require_remote_target() {
 
 remote_db_curl() {
   require_remote_target
-  curl -H "Authorization: Bearer $MYSQL_PASS" "$@" -- "$REMOTE_DB_URL"
+  curl -H @<(printf 'Authorization: Bearer %s\n' "$MYSQL_PASS") "$@" -- "$REMOTE_DB_URL"
 }
 
 # ── Colors ─────────────────────────────────────────────────────

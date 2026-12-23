@@ -3957,6 +3957,19 @@
         "service-08"
       ],
       "summary": "Guhan installation review using rea-blueprint. Isolate profile, guides, navigation, hosted configuration and deployment from the source clinic. Preserve the current CMS publishing contract. No change to feature coverage. See tests/guhan-installation.test.cjs and the deployment guide."
+    },
+    {
+      "id": "guhan-readiness-dec23",
+      "date": "2026-12-23",
+      "issues": [
+        2
+      ],
+      "components": [
+        "cms-07",
+        "cms-13",
+        "service-08"
+      ],
+      "summary": "Guhan deployment follow-up using rea-blueprint. Use the validated installation identity for public reads before publication, exclude owner drafts, and resolve the hosted bridge credential from the shared PHP configuration in the CLI. No change to feature coverage. See tests/guhan-installation.test.cjs."
     }
   ]
 }
