@@ -44,18 +44,18 @@ query_examples:
   - "rg -n -B4 -A12 'type: \"skill\"' .agents/index.yaml"
   - "rg -n '<term>' docs/project-index.json .agents/map.mmd .agents/index.yaml"
 summary:
-  concepts: 483
-  relationships: 542
+  concepts: 487
+  relationships: 549
   by_type:
     blog: 50
     controller: 14
-    doc: 59
+    doc: 60
     image: 13
-    route: 131
+    route: 132
     schema: 27
-    service: 80
+    service: 81
     skill: 32
-    view: 77
+    view: 78
 concepts:
   - id: "blog:abdominal-wall-reconstruction"
     type: "blog"
@@ -952,6 +952,14 @@ concepts:
       - "module"
     filename: "orders.md"
     header_image: ""
+  - id: "doc:owner-overview"
+    type: "doc"
+    title: "owner-overview"
+    description: ""
+    resource: "docs/research/rea/contracts/owner-overview.md"
+    tags: []
+    filename: "owner-overview.md"
+    header_image: ""
   - id: "doc:private-agent-journals"
     type: "doc"
     title: "private-agent-journals"
@@ -1541,8 +1549,9 @@ concepts:
     path: "/admin"
     controller: "AdminController@dashboard"
     services:
+      - "BusinessOverviewService"
       - "ResourceService"
-      - "AuditLogService"
+      - "SecretService"
       - "AuthService"
     view: "admin/dashboard"
   - id: "route:get__admin_agent"
@@ -1560,10 +1569,25 @@ concepts:
       - "AgentConversation"
       - "SecretService"
       - "AgentAttachmentService"
-      - "AuditLogService"
       - "DatabaseService"
       - "AuthService"
     view: "admin/agent"
+  - id: "route:get__admin_agent_activity"
+    type: "route"
+    title: "GET /admin/agent-activity"
+    description: "admin.agent-activity"
+    resource: "app/routes.php"
+    tags:
+      - "code"
+      - "route"
+    method: "GET"
+    path: "/admin/agent-activity"
+    controller: "AdminController@agentActivity"
+    services:
+      - "AuditLogService"
+      - "SecretService"
+      - "AuthService"
+    view: "admin/agent-activity"
   - id: "route:get__admin_agent_sessions"
     type: "route"
     title: "GET /admin/agent-sessions"
@@ -3955,6 +3979,14 @@ concepts:
     tags:
       - "code"
       - "service"
+  - id: "service:BusinessOverviewService"
+    type: "service"
+    title: "BusinessOverviewService"
+    description: "Service: BusinessOverviewService"
+    resource: "app/Services/BusinessOverviewService.php"
+    tags:
+      - "code"
+      - "service"
   - id: "service:CampaignPageService"
     type: "service"
     title: "CampaignPageService"
@@ -4763,6 +4795,14 @@ concepts:
     tags:
       - "code"
       - "view"
+  - id: "view:admin/agent-activity"
+    type: "view"
+    title: "admin/agent-activity"
+    description: "PHP template: admin/agent-activity"
+    resource: "views/admin/agent-activity.php"
+    tags:
+      - "code"
+      - "view"
   - id: "view:admin/agent-sessions"
     type: "view"
     title: "admin/agent-sessions"
@@ -5349,6 +5389,9 @@ relationships:
     to: "service:BrandAssetService"
     relation: "uses"
   - from: "controller:AdminController"
+    to: "service:BusinessOverviewService"
+    relation: "uses"
+  - from: "controller:AdminController"
     to: "service:CampaignPageService"
     relation: "uses"
   - from: "controller:AdminController"
@@ -5821,6 +5864,12 @@ relationships:
     relation: "handled_by"
   - from: "route:get__admin_agent"
     to: "view:admin/agent"
+    relation: "maps_to"
+  - from: "route:get__admin_agent_activity"
+    to: "controller:AdminController"
+    relation: "handled_by"
+  - from: "route:get__admin_agent_activity"
+    to: "view:admin/agent-activity"
     relation: "maps_to"
   - from: "route:get__admin_agent_sessions"
     to: "controller:AdminController"
@@ -6554,6 +6603,18 @@ relationships:
   - from: "service:AuditLogService"
     to: "schema:audit_events"
     relation: "stores"
+  - from: "service:BusinessOverviewService"
+    to: "service:AuditLogService"
+    relation: "uses"
+  - from: "service:BusinessOverviewService"
+    to: "service:ContactService"
+    relation: "uses"
+  - from: "service:BusinessOverviewService"
+    to: "service:ResourceService"
+    relation: "uses"
+  - from: "service:BusinessOverviewService"
+    to: "service:SupportTicketService"
+    relation: "uses"
   - from: "service:CampaignPageService"
     to: "schema:campaign_pages"
     relation: "stores"

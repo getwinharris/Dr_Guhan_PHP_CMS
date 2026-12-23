@@ -7,11 +7,11 @@ flowchart LR
   classDef arch fill:#f1f5f9,stroke:#475569,color:#1e293b
   classDef nav fill:#fff7ed,stroke:#c2410c,color:#7c2d12
 
-  subgraph ARCH["Architecture Overview — 131 routes, 14 controllers, 80 services, 77 views, 0 data files, 22 tools"]
-    arch_routes["> Routes: 131 (Public + Auth + Payment + Admin + Support)"]:::arch
+  subgraph ARCH["Architecture Overview — 132 routes, 14 controllers, 81 services, 78 views, 0 data files, 22 tools"]
+    arch_routes["> Routes: 132 (Public + Auth + Payment + Admin + Support)"]:::arch
     arch_ctrl["> Controllers: 14"]:::arch
-    arch_svc["> Services: 80"]:::arch
-    arch_views["> Views: 77"]:::arch
+    arch_svc["> Services: 81"]:::arch
+    arch_views["> Views: 78"]:::arch
     arch_data["> Collections: 27 schema | 0 files"]:::arch
     arch_tools["> Tools: 22"]:::arch
     arch_gaps["> Gaps: 17"]:::arch
@@ -126,6 +126,7 @@ flowchart LR
     route_get_admin_search_performance["GET /admin/search-performance"]:::route
     route_get_admin_integrations["GET /admin/integrations — Admin — API keys, integrations"]:::route
     route_get_admin_agent["GET /admin/agent"]:::route
+    route_get_admin_agent_activity["GET /admin/agent-activity"]:::route
     route_post_admin_agent_ask["POST /admin/agent/ask"]:::route
     route_get_admin_contact_submissions["GET /admin/contact-submissions — Admin — contact form entries"]:::route
     route_post_admin_contact_submissions_save["POST /admin/contact_submissions/save — Admin — save contact submission"]:::route
@@ -169,6 +170,7 @@ flowchart LR
     nav_root["/"]:::nav
     nav_admin["/admin"]:::nav
     nav_admin_agent["/admin/agent"]:::nav
+    nav_admin_agent_activity["/admin/agent-activity"]:::nav
     nav_admin_agent_sessions["/admin/agent-sessions"]:::nav
     nav_admin_appearance["/admin/appearance"]:::nav
     nav_admin_appointments["/admin/appointments"]:::nav
@@ -244,6 +246,7 @@ flowchart LR
     service_blogrevisionstore["BlogRevisionStore"]:::code
     service_blogservice["BlogService"]:::code
     service_brandassetservice["BrandAssetService"]:::code
+    service_businessoverviewservice["BusinessOverviewService"]:::code
     service_campaignpageservice["CampaignPageService"]:::code
     service_cartservice["CartService"]:::code
     service_cashfreesettings["CashfreeSettings"]:::code
@@ -320,6 +323,7 @@ flowchart LR
     view_admin_cashfree["admin/_cashfree"]:::code
     view_admin_site_navigation["admin/_site-navigation"]:::code
     view_admin_agent["admin/agent"]:::code
+    view_admin_agent_activity["admin/agent-activity"]:::code
     view_admin_agent_sessions["admin/agent-sessions"]:::code
     view_admin_appearance["admin/appearance"]:::code
     view_admin_blog["admin/blog"]:::code
@@ -629,8 +633,9 @@ flowchart LR
   controller_consultationcontroller --> service_consultationservice
   controller_consultationcontroller -. renders .-> view_admin_list
   route_get_admin --> controller_admincontroller
+  controller_admincontroller --> service_businessoverviewservice
   controller_admincontroller --> service_resourceservice
-  controller_admincontroller --> service_auditlogservice
+  controller_admincontroller --> service_secretservice
   controller_admincontroller --> service_authservice
   controller_admincontroller -. renders .-> view_admin_dashboard
   route_get_admin_consultants --> controller_admincontroller
@@ -653,10 +658,10 @@ flowchart LR
   controller_admincontroller --> service_consultationfeeservice
   controller_admincontroller -. renders .-> view_admin_settings
   route_post_admin_settings_save --> controller_admincontroller
+  controller_admincontroller --> service_auditlogservice
   route_post_admin_settings_admin_credentials --> controller_admincontroller
   controller_admincontroller --> service_envservice
   route_get_admin_pagespeed --> controller_admincontroller
-  controller_admincontroller --> service_secretservice
   controller_admincontroller -. renders .-> view_admin_pagespeed
   route_post_admin_pagespeed_run --> controller_admincontroller
   route_get_admin_search_performance --> controller_admincontroller
@@ -671,6 +676,8 @@ flowchart LR
   controller_admincontroller --> service_agentattachmentservice
   controller_admincontroller --> service_databaseservice
   controller_admincontroller -. renders .-> view_admin_agent
+  route_get_admin_agent_activity --> controller_admincontroller
+  controller_admincontroller -. renders .-> view_admin_agent_activity
   route_post_admin_agent_ask --> controller_admincontroller
   controller_admincontroller --> service_agentsessionservice
   controller_admincontroller --> service_privateagentjournalstore
@@ -859,6 +866,7 @@ flowchart LR
   view_layouts_admin -. links .-> nav_root
   view_layouts_admin -. links .-> nav_admin
   view_layouts_admin -. links .-> nav_admin_agent
+  view_layouts_admin -. links .-> nav_admin_agent_activity
   view_layouts_admin -. links .-> nav_admin_agent_sessions
   view_layouts_admin -. links .-> nav_admin_appearance
   view_layouts_admin -. links .-> nav_admin_appointments
@@ -904,6 +912,7 @@ flowchart LR
   nav_root --> route_get
   nav_admin --> route_get_admin
   nav_admin_agent --> route_get_admin_agent
+  nav_admin_agent_activity --> route_get_admin_agent_activity
   nav_admin_agent_sessions --> route_get_admin_agent_sessions
   nav_admin_appearance --> route_get_admin_appearance
   nav_admin_appointments --> route_get_admin_appointments
@@ -951,6 +960,10 @@ flowchart LR
   controller_supportcontroller --> controller_basecontroller
   controller_therapycontroller --> controller_basecontroller
   controller_basecontroller --> service_seoservice
+  service_businessoverviewservice -. uses .-> service_contactservice
+  service_businessoverviewservice -. uses .-> service_resourceservice
+  service_businessoverviewservice -. uses .-> service_supportticketservice
+  service_businessoverviewservice -. uses .-> service_auditlogservice
   service_contactservice -. uses .-> service_mailstorageservice
   service_consultationservice -. uses .-> service_mailqueueservice
   service_mailqueueservice -. uses .-> service_mailstorageservice
@@ -1039,10 +1052,10 @@ flowchart LR
   service_therapysessionservice --> collection_therapy_sessions
   service_therapysessionservice --> collection_campaign_pages
   service_therapysessionservice --> collection_contact_submissions
-  service_resourceservice --> collection_products
-  service_resourceservice --> collection_orders
   service_resourceservice --> collection_appointments
+  service_resourceservice --> collection_products
   service_resourceservice --> collection_categories
+  service_resourceservice --> collection_orders
   service_resourceservice --> collection_consultants
   service_resourceservice --> collection_campaign_pages
   service_customercrmservice --> collection_users

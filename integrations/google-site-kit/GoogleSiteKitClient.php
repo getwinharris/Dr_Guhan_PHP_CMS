@@ -82,6 +82,16 @@ final class GoogleSiteKitClient {
 
     /** Cache aggregate results only in this owner's session. Never persist access tokens or provider errors. */
     public function reports(array $settings, int $days, array &$cache, ?callable $post = null, ?int $now = null): array {
+        return $this->readReports($settings, $days, $cache, $post, $now, false);
+    }
+
+    /** Owner dashboard needs totals only. Bound both the OAuth and GA4 requests to 1.5 seconds each. */
+    public function analyticsSummary(array $settings, int $days, array &$cache, ?callable $post = null, ?int $now = null): array {
+        $post ??= static fn($url, $body, $token) => self::post($url, $body, $token, 1500);
+        return $this->readReports($settings, $days, $cache, $post, $now, true)['analytics'];
+    }
+
+    private function readReports(array $settings, int $days, array &$cache, ?callable $post, ?int $now, bool $summaryOnly): array {
         $now ??= time();
         $days = in_array($days, [7, 28, 90], true) ? $days : 28;
         $dates = ['startDate'=>gmdate('Y-m-d', $now - $days * 86400), 'endDate'=>gmdate('Y-m-d', $now - 86400)];
@@ -89,6 +99,7 @@ final class GoogleSiteKitClient {
         $key = (string)($settings['google_reporting_key'] ?? '');
         $identity = hash('sha256', json_encode([$properties, $key], JSON_THROW_ON_ERROR));
         if (($cache['identity'] ?? '') !== $identity) $cache = ['identity'=>$identity, 'ranges'=>[]];
+        if ($summaryOnly) unset($properties['search']);
         $post ??= self::post(...);
         $token = null;
         $tokenError = null;
@@ -99,7 +110,11 @@ final class GoogleSiteKitClient {
                 $reports[$source] = $state;
                 continue;
             }
-            $prior = $cache['ranges'][$days][$source] ?? null;
+            $cacheKey = $summaryOnly ? 'analytics_summary' : $source;
+            $prior = $cache['ranges'][$days][$cacheKey] ?? null;
+            // Older session reports predate Views. Never use their missing metric as a count or stale fallback.
+            if ($source === 'analytics' && ($prior['state'] ?? '') === 'connected'
+                && !isset($prior['data']['totals']['Views'])) $prior = null;
             $sameDates = ($prior['dates'] ?? []) === $dates;
             if ($sameDates && $prior['fetched'] > $now - 1800) {
                 $reports[$source] = $prior;
@@ -115,14 +130,24 @@ final class GoogleSiteKitClient {
                         throw $failure;
                     }
                 }
-                $data = $source === 'analytics' ? $this->analytics($property, $dates, $token, $post) : $this->search($property, $dates, $token, $post);
+                $data = $source === 'analytics' ? $this->analytics($property, $dates, $token, $post, $summaryOnly) : $this->search($property, $dates, $token, $post);
                 $state['state'] = $data['totals'] === [] && !array_filter($data['tables']) ? 'empty' : 'connected';
                 $state['data'] = $data;
                 $state['fetched'] = $now;
-                $cache['ranges'][$days][$source] = $state;
+                $cache['ranges'][$days][$cacheKey] = $state;
+                if ($source === 'analytics' && !$summaryOnly) {
+                    // A full report may prime the dashboard, but a summary never replaces landing-page detail.
+                    $summary = $state;
+                    $summary['data']['tables'] = [];
+                    $summary['state'] = $data['totals'] === [] ? 'empty' : 'connected';
+                    $cache['ranges'][$days]['analytics_summary'] = $summary;
+                }
             } catch (\Throwable $failure) {
                 if (in_array($failure->getCode(), [400,401,403,404], true)) {
-                    foreach ($cache['ranges'] as &$range) unset($range[$source]);
+                    foreach ($cache['ranges'] as &$range) {
+                        unset($range[$source]);
+                        if ($source === 'analytics') unset($range['analytics_summary']);
+                    }
                     unset($range);
                     $state['state'] = 'access';
                 } elseif ($prior && $prior['fetched'] > $now - 7 * 86400) {
@@ -142,7 +167,7 @@ final class GoogleSiteKitClient {
         $account = self::serviceAccount($key);
         $scopes = [];
         if ($properties['analytics'] !== '') $scopes[] = 'https://www.googleapis.com/auth/analytics.readonly';
-        if ($properties['search'] !== '') $scopes[] = 'https://www.googleapis.com/auth/webmasters.readonly';
+        if (($properties['search'] ?? '') !== '') $scopes[] = 'https://www.googleapis.com/auth/webmasters.readonly';
         $encode = static fn(string $value): string => rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
         $claims = ['iss'=>$account['client_email'], 'scope'=>implode(' ', $scopes), 'aud'=>self::TOKEN_URL, 'iat'=>$now, 'exp'=>$now+3600];
         $unsigned = $encode('{"alg":"RS256","typ":"JWT"}') . '.' . $encode(json_encode($claims, JSON_THROW_ON_ERROR));
@@ -152,16 +177,19 @@ final class GoogleSiteKitClient {
         return $result['access_token'];
     }
 
-    private function analytics(string $property, array $dates, string $token, callable $post): array {
+    private function analytics(string $property, array $dates, string $token, callable $post, bool $summaryOnly): array {
         // https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runReport
         $url = 'https://analyticsdata.googleapis.com/v1beta/properties/'.rawurlencode($property).':runReport';
-        $metrics = ['sessions'=>'Sessions', 'activeUsers'=>'Active users', 'engagedSessions'=>'Engaged sessions'];
+        // https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema#metrics
+        // Views include repeated page_view and screen_view events on the selected GA4 property.
+        $metrics = ['sessions'=>'Sessions', 'activeUsers'=>'Active users', 'engagedSessions'=>'Engaged sessions', 'screenPageViews'=>'Views'];
         $base = ['dateRanges'=>[$dates], 'metrics'=>array_map(static fn($name)=>['name'=>$name], array_keys($metrics))];
         $summary = $post($url, $base, $token);
         $totals = [];
         if (isset($summary['rows'][0])) {
             foreach (array_values($metrics) as $i => $label) $totals[$label] = $this->metric($summary['rows'][0]['metricValues'][$i]['value'] ?? null);
         }
+        if ($summaryOnly) return ['totals'=>$totals, 'tables'=>[]];
         $pageData = $post($url, ['dateRanges'=>[$dates], 'metrics'=>[['name'=>'sessions']], 'dimensions'=>[['name'=>'landingPage']],
             'orderBys'=>[['metric'=>['metricName'=>'sessions'], 'desc'=>true]], 'limit'=>'10'], $token);
         $pages = [];
@@ -202,13 +230,13 @@ final class GoogleSiteKitClient {
         return ['totals'=>$totals, 'tables'=>$tables];
     }
 
-    private static function post(string $url, array $body, string $token): array {
+    private static function post(string $url, array $body, string $token, int $timeoutMs = 6000): array {
         $json = $token !== '';
         $headers = ['Content-Type: '.($json ? 'application/json' : 'application/x-www-form-urlencoded')];
         if ($json) $headers[] = 'Authorization: Bearer '.$token;
         $ch = curl_init($url);
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_POST=>true, CURLOPT_FOLLOWLOCATION=>false, CURLOPT_CONNECTTIMEOUT=>3,
-            CURLOPT_TIMEOUT=>6, CURLOPT_HTTPHEADER=>$headers, CURLOPT_POSTFIELDS=>$json ? json_encode($body, JSON_THROW_ON_ERROR) : http_build_query($body)]);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_POST=>true, CURLOPT_FOLLOWLOCATION=>false, CURLOPT_CONNECTTIMEOUT_MS=>min(3000, $timeoutMs),
+            CURLOPT_TIMEOUT_MS=>$timeoutMs, CURLOPT_HTTPHEADER=>$headers, CURLOPT_POSTFIELDS=>$json ? json_encode($body, JSON_THROW_ON_ERROR) : http_build_query($body)]);
         $raw = curl_exec($ch);
         $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $data = is_string($raw) ? json_decode($raw, true) : null;

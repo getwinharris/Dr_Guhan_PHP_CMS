@@ -529,8 +529,16 @@ answer keeps Retry available without replacing a new draft in the composer.
 
 Use the published admin name in the shared header. Keep long names inside
 the navigation and leave the menu control reachable at phone widths.
-Place Dashboard and Enterprise Agent first. Agent activity includes recent
-runs, saved sessions and the support inbox. Enquiries groups customers,
+Place Dashboard and Enterprise Agent first. The dashboard leads with booking
+requests, other enquiries, upcoming confirmations and GA4 views. Distinguish
+work still waiting across all dates from intake for 7 or 28 days. Keep
+historical appointments separate. Identify generated blog drafts as drafts.
+Show setup, stale and failed reporting states without inventing counts.
+
+On Enterprise Agent, keep the centred composer below the scrollable transcript.
+Fit the conversation to the visible viewport at normal zoom. Retain shortcuts
+to reports and new chat. Agent activity groups analytics, Recent runs,
+Agent guide and saved sessions. Enquiries groups the support inbox, customers,
 contacts and therapy requests. Communications contains email. Services
 contains consultants and sessions, while Analytics contains the reporting
 tools. Group pages, blog, campaign pages and media under Content. Keep

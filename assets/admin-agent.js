@@ -1,5 +1,10 @@
 (function () {
     'use strict';
+    // Existing owner bookmarks used to open disclosures beneath this chat.
+    if (['#agent-guide', '#agent-traces-title', '#agent-health-title'].includes(location.hash)) {
+        location.replace('/admin/agent-activity' + location.hash);
+        return;
+    }
     const input = document.getElementById('agent-input');
     const form = document.getElementById('agent-form');
     const messages = document.getElementById('agent-messages');
@@ -14,17 +19,22 @@
     const attachment = document.getElementById('agent-attach-btn');
     const palette = document.getElementById('agent-palette');
     const shell = form.closest('.agent-shell');
-    const headers = document.querySelectorAll('.admin-topbar, .admin-page-nav');
-    // Account for wrapped navigation and device zoom without taking over page scrolling.
-    function sizeWorkspace() {
-        const inset = Array.from(headers).reduce((height, el) => height + el.offsetHeight, 0);
-        shell.style.setProperty('--agent-inset', inset + 'px');
+    // Some mobile browsers resize only the visual viewport for the keyboard.
+    // Leave pinch zoom alone and let flex layout account for the page headings.
+    const viewport = window.visualViewport;
+    const main = shell.closest('.admin-main');
+    if (viewport && main) {
+        const fitViewport = () => {
+            if (viewport.scale === 1) {
+                main.style.setProperty('--agent-visible-height', Math.floor(viewport.height + viewport.offsetTop) + 'px');
+            } else {
+                main.style.removeProperty('--agent-visible-height');
+            }
+        };
+        viewport.addEventListener('resize', fitViewport);
+        viewport.addEventListener('scroll', fitViewport);
+        fitViewport();
     }
-    if ('ResizeObserver' in window) {
-        const observer = new ResizeObserver(sizeWorkspace);
-        headers.forEach(el => observer.observe(el));
-    }
-    sizeWorkspace();
     function closePalette(restoreFocus = false) {
         palette.open = false;
         if (restoreFocus) palette.querySelector('summary').focus();
@@ -274,7 +284,6 @@
         row.appendChild(bubble);
         identifyRow(row, bubble, who);
         messages.insertBefore(row, before);
-        messages.scrollTop = messages.scrollHeight;
         return bubble;
     }
 
@@ -334,6 +343,10 @@
     // Keep long replies readable from the top without taking focus away from the composer.
     const resultJump = document.getElementById('agent-result-jump');
     let latestReply, deferredReveal = false;
+    function showRowStart(content) {
+        const rowTop = content.parentElement.getBoundingClientRect().top;
+        messages.scrollTop += rowTop - messages.getBoundingClientRect().top - 4;
+    }
     function revealReply(bubble) {
         latestReply = bubble;
         bubble.tabIndex = -1;
@@ -345,14 +358,13 @@
             deferredReveal = true;
             return;
         }
-        messages.scrollTop += bubble.parentElement.getBoundingClientRect().top - messages.getBoundingClientRect().top - 4;
+        showRowStart(bubble);
     }
     resultJump.addEventListener('click', () => {
         if (!latestReply?.isConnected) return;
         showDirectory(false);
         revealReply(latestReply);
         latestReply.focus({preventScroll: true});
-        latestReply.scrollIntoView({block: 'start'});
     });
 
     function appendTrace(target, traceId) {
@@ -588,6 +600,9 @@
             : null;
         const response = document.createElement('div');
         thinking.appendChild(response);
+        // Wait until the status control has a height. A retry can be in the middle of the log.
+        if (retryRow) showRowStart(thinking);
+        else messages.scrollTop = messages.scrollHeight;
         let failed = false, retry = false, mode, traceId;
         const abort = new AbortController();
         const timeout = setTimeout(() => abort.abort(), 35000);
@@ -689,6 +704,7 @@
                 latestReply = answer;
             }
             if (latestReply) revealReply(latestReply);
+            else messages.scrollTop = messages.scrollHeight;
             status.textContent = turns.length ? 'Conversation restored. Ask again for fresh records.' : '';
         }).catch(() => {
             status.textContent = 'Could not load your conversation. Reload this page to reconnect.';
