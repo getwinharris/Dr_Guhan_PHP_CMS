@@ -1,18 +1,42 @@
-<?php if (!empty($__practice)): ?>
+<?php if (!empty($__practice)): $surgeon = $__practiceConfig['surgeon']; ?>
 <article class="practice-bio">
     <header class="practice-bio__intro">
         <div>
             <p class="practice-caption">About the surgeon</p>
             <h1><?= e($__profile['name']) ?></h1>
-            <p class="practice-bio__lead">Dr. Guhan RJ is a general and laparoscopic surgeon in Coimbatore. His clinical interests include gastrointestinal surgery, hernia repair and proctology.</p>
+            <p class="practice-bio__lead"><?= e($surgeon['full_name']) ?> is a general and laparoscopic surgeon in Coimbatore. His work focuses on hernias, digestive surgery and minimally invasive treatment of anal and rectal conditions.</p>
             <dl>
-                <div><dt>Qualifications</dt><dd>MS, MRCS (Edin), FMAS, FIAGES, FALS (Proctology), PGDHCM</dd></div>
+                <div><dt>Qualifications</dt><dd><?= e($surgeon['qualifications']) ?></dd></div>
                 <div><dt>Languages</dt><dd>English and Tamil</dd></div>
             </dl>
             <a class="btn btn-primary" href="/contact#contact-form">Request a consultation <span class="action-arrow" aria-hidden="true"></span></a>
         </div>
         <img class="practice-bio__portrait" src="/assets/images/practice/dr-guhan-ramasamy.webp" alt="Dr. Guhan Ramasamy" width="1254" height="1254" fetchpriority="high">
     </header>
+
+    <nav class="bio-index" aria-label="On this page">
+        <a href="#experience">Surgical experience</a>
+        <a href="#training">Training &amp; teaching</a>
+        <a href="#research">Publications</a>
+        <a href="#saaga">Saaga Surgical Centre</a>
+    </nav>
+
+    <section class="practice-bio__row" id="experience" aria-labelledby="experience-title">
+        <div>
+            <p class="practice-caption">Clinical practice</p>
+            <h2 id="experience-title">Surgical experience</h2>
+            <p>Dr. Guhan has experience in both open and keyhole surgery. During a consultation, you can discuss which approaches may suit you and where a procedure can be arranged.</p>
+            <?php if ($__modules['campaigns']): ?><a class="practice-inline" href="/campaigns">View consultations <span class="action-arrow" aria-hidden="true"></span></a><?php endif; ?>
+        </div>
+        <div class="bio-topics">
+            <?php foreach ($surgeon['experience'] as $area=>$description): ?>
+            <details>
+                <summary><?= e($area) ?></summary>
+                <p><?= e($description) ?></p>
+            </details>
+            <?php endforeach; ?>
+        </div>
+    </section>
 
     <section class="practice-centre" id="saaga" aria-labelledby="saaga-title">
         <img src="/assets/images/editorial/operating-light.webp" alt="" width="1536" height="1024" loading="lazy">
@@ -53,15 +77,54 @@
         </div>
     </section>
 
+    <section class="practice-bio__row" id="training" aria-labelledby="training-title">
+        <div>
+            <p class="practice-caption">Professional background</p>
+            <h2 id="training-title">Training &amp; teaching</h2>
+            <p>After completing his surgical training at PSG Institute of Medical Sciences and Research in Coimbatore, Dr. Guhan worked in its Department of General and GI Surgery. He was a senior resident from 2016 to 2018, an assistant professor from 2018 to 2024 and an associate professor from January to May 2025.</p>
+            <p>From June to November 2025 he was an associate professor of general surgery at KMCH Institute of Health Sciences and Research in Coimbatore.</p>
+            <p>He started PSG Surgiquest in 2017 and organised six annual programmes to help postgraduate surgery students prepare for their examinations.</p>
+        </div>
+        <div>
+            <ol class="bio-timeline">
+                <?php foreach ($surgeon['training'] as [$year, $title, $description]): ?>
+                <li>
+                    <time datetime="<?= e($year) ?>"><?= e($year) ?></time>
+                    <div><h3><?= e($title) ?></h3><p><?= e($description) ?></p></div>
+                </li>
+                <?php endforeach; ?>
+            </ol>
+            <div class="bio-topics">
+                <details>
+                    <summary>Professional memberships</summary>
+                    <p>Dr. Guhan is a life member of the Association of Surgeons of India, the Association of Minimal Access Surgeons of India and the Indian Association of Gastrointestinal and Endoscopic Surgeons.</p>
+                </details>
+                <details>
+                    <summary>Workshops and conferences</summary>
+                    <p>He attended colorectal surgery and laparoscopic hernia workshops at PSG, a bariatric surgery workshop, and an oncology conference and surgical stapling course at Tata Memorial Hospital in Mumbai.</p>
+                    <p>He attended Laparosurg in Coimbatore in 2023, the Hernia Carnival in Chennai in 2024 and the AWR DI SURGE conference on abdominal wall reconstruction in Chennai in 2025.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+
     <section class="practice-bio__row" id="research" aria-labelledby="research-title">
         <div>
-            <p class="practice-caption">Research</p>
-            <h2 id="research-title">Diabetic wound care</h2>
+            <p class="practice-caption">Academic work</p>
+            <h2 id="research-title">Research &amp; publications</h2>
+            <p>Dr. Guhan has studied how wounds heal after abdominal surgery and how different operations compare for people with a groin hernia.</p>
+            <p>His presentation on valproate-induced pancreatitis won third place at ASICON 2020.</p>
         </div>
-        <div>
-            <p>In a 2019 study published in the <cite>New Indian Journal of Surgery</cite>, Dr. Guhan and his co-authors compared negative pressure wound therapy with conventional dressings.</p>
-            <a class="practice-inline" href="https://rfppl.co.in/subscription/upload_pdf/S%20Karthikeyan%207_9899.pdf">Read the study (PDF) <span class="action-arrow" aria-hidden="true"></span></a>
-        </div>
+        <ul class="bio-papers">
+            <?php foreach ($surgeon['publications'] as [$year, $topic, $journal, $url]): ?>
+            <li>
+                <a href="<?= e($url) ?>">
+                    <span><?= e($topic) ?><small><?= e($journal) ?> · <?= e($year) ?><?= str_ends_with($url,'.pdf') ? ' · PDF' : '' ?></small></span>
+                    <span class="action-arrow" aria-hidden="true"></span>
+                </a>
+            </li>
+            <?php endforeach; ?>
+        </ul>
     </section>
 </article>
 <?php elseif (!$__referenceSite): ?>

@@ -781,7 +781,10 @@ The enhanced Team rail follows the saved practitioner display order. Only the se
 
 Use warm ivory, deep green, copper accents and the published primary colour.
 Set titles in Playfair Display and controls and body text in Inter. Keep the
-Saaga Surgical Centre mark intact. Preserve the forehead and embroidery in
+four-line Saaga Surgical Centre logo intact in the header and drawer. Fit the
+entire horizontal mark without cropping. Use the short professional name on
+the homepage and the full name in the biography. Separate past appointments
+and surgical experience from consultations currently available to request. Preserve the forehead and embroidery in
 the responsive portrait. Pair the surgeon’s introduction with a clear visit
 request and a separate path to education.
 

@@ -5,6 +5,8 @@ $__referenceSite = \App\Services\SiteProfileService::referenceEnabled();
 $__practiceConfig = \App\Services\SiteProfileService::practice();
 $__practice = $__practiceConfig !== null;
 $__logo=$__profile['logo_url'];
+$__saagaLogo = $__practice && $__logo === $__practiceConfig['logo_url'];
+$__brandName = ($__saagaLogo ? 'Saaga Surgical Centre, ' : '') . $__profile['name'];
 $__favicon=$__profile['favicon_url'];
 $__faviconMime=\App\Services\SiteProfileService::faviconMime($__favicon);
 $__authPage=in_array($view ?? '', ['public/login','public/register','public/forgot-password','public/reset-password'],true);
@@ -145,8 +147,8 @@ if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/' && preg_matc
 </div>
 <?php endif; ?>
 <header class="site-header" id="site-header">
-    <a href="/" class="brand" aria-label="<?= e($__profile['name']) ?> home">
-        <?php if ($__logo!==''): ?><img src="<?= e($__logo) ?>" width="160" height="88" alt="<?= e($__profile['name']) ?>"><?php else: ?><span class="brand__text"><?= e($__profile['name']) ?></span><?php endif; ?>
+    <a href="/" class="brand" aria-label="<?= e($__brandName) ?> home">
+        <?php if ($__logo!==''): ?><img src="<?= e($__logo) ?>" width="<?= $__saagaLogo ? 960 : 160 ?>" height="<?= $__saagaLogo ? 410 : 88 ?>" alt="<?= e($__brandName) ?>"><?php else: ?><span class="brand__text"><?= e($__profile['name']) ?></span><?php endif; ?>
     </a>
 <?php
 $__navigation = (new \App\Services\SiteNavigationService())->published($__profile, $__modules);
@@ -207,8 +209,8 @@ if ($__practice) {
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
                 <span>Close</span>
             </button>
-            <a href="/" class="navigation-drawer__brand" aria-label="<?= e($__profile['name']) ?> home">
-                <?php if ($__logo!==''): ?><img src="<?= e($__logo) ?>" width="160" height="88" alt=""><?php else: ?><span class="brand__text"><?= e($__profile['name']) ?></span><?php endif; ?>
+            <a href="/" class="navigation-drawer__brand" aria-label="<?= e($__brandName) ?> home">
+                <?php if ($__logo!==''): ?><img src="<?= e($__logo) ?>" width="<?= $__saagaLogo ? 960 : 160 ?>" height="<?= $__saagaLogo ? 410 : 88 ?>" alt=""><?php else: ?><span class="brand__text"><?= e($__profile['name']) ?></span><?php endif; ?>
             </a>
         </div>
         <div class="navigation-drawer__panel"></div>

@@ -17,7 +17,7 @@ $practiceAreas = array_intersect_key([
         <div class="practice-hero__copy">
             <p class="practice-kicker">General &amp; laparoscopic surgeon</p>
             <h1 id="practice-name"><?php if ($__profile['name']==='Dr. Guhan Ramasamy'): ?>Dr. Guhan <em>Ramasamy</em><?php else: ?><?= e($__profile['name']) ?><?php endif; ?></h1>
-            <p class="practice-qualifications">MS, MRCS (Edin), FMAS, FIAGES, FALS (Proctology)</p>
+            <p class="practice-qualifications"><?= e($__practiceConfig['surgeon']['qualifications']) ?></p>
             <p class="practice-intro">I help patients in Coimbatore understand their symptoms, weigh treatment options and make decisions about surgery.</p>
             <div class="practice-hero__actions">
                 <a class="practice-button" href="/contact#contact-form">Request a visit <span class="action-arrow" aria-hidden="true"></span></a>
@@ -57,7 +57,7 @@ $practiceAreas = array_intersect_key([
     <div>
         <p class="practice-kicker">Meet your surgeon</p>
         <h2>Care starts with <em>a conversation.</em></h2>
-        <p>Whether you have a new symptom or a report you want to understand, we can start there. I consult in English and Tamil, with a focus on digestive health, hernias and minimally invasive surgery.</p>
+        <p>I trained in general surgery at PSG in Coimbatore and went on to specialise in keyhole surgery and proctology. In English or Tamil, we can talk through your symptoms, your options and what recovery could mean for your daily routine.</p>
         <a class="practice-text-link" href="/about">About Dr. Guhan <span class="action-arrow" aria-hidden="true"></span></a>
         <?php if (in_array('services', array_column($__navItems, 'key'), true)): ?><a class="practice-text-link" href="/campaigns">Consultation options <span class="action-arrow" aria-hidden="true"></span></a><?php endif; ?>
     </div>

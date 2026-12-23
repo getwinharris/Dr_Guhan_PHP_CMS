@@ -19,13 +19,31 @@ async function check(browser, pages, width, js) {
         const url = new URL(route.request().url());
         if (url.origin !== origin || route.request().method() !== 'GET') return route.abort();
         if (pages.has(url.pathname)) return route.fulfill({contentType:'text/html', body:pages.get(url.pathname)});
-        if (['/assets/css/band.css','/assets/navigation-drawer.js','/assets/practice-library.js'].includes(url.pathname)) {
+        if (['/assets/css/band.css','/assets/navigation-drawer.js','/assets/practice-library.js','/assets/images/practice/saaga-dr-guhan.webp'].includes(url.pathname)) {
             return route.fulfill({path:path.join(root,url.pathname)});
         }
         return route.abort();
     });
     const activate = link => mobile ? link.tap() : link.press('Enter');
     try {
+        await page.goto(origin+'/about');
+        const checkLogo = async selector => {
+            const logo = page.locator(selector);
+            assert.equal(await logo.getAttribute('src'), '/assets/images/practice/saaga-dr-guhan.webp');
+            assert.ok(await logo.evaluate(img => {
+                const bounds = img.getBoundingClientRect();
+                return img.naturalWidth > 0 && bounds.left >= 0 && bounds.right <= innerWidth &&
+                    bounds.width >= 160 && Math.abs(bounds.width/bounds.height - img.naturalWidth/img.naturalHeight) < .03;
+            }));
+        };
+        await checkLogo('.site-header .brand img');
+        assert.equal(await page.locator('.bio-papers a[href^="https://"]').count(), 7);
+        assert.equal(await page.locator('.bio-timeline li').count(), 6);
+        await activate(page.locator('.bio-index a[href="#experience"]'));
+        await page.waitForURL(origin+'/about#experience');
+        await activate(page.locator('#experience summary').first());
+        assert.ok(await page.locator('#experience details[open] p').isVisible());
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await page.goto(origin+'/blog');
         const hrefs = selector => page.locator(selector).evaluateAll(links => links.map(a => a.pathname));
         const filters = await hrefs('.blog-categories a[href^="/blog/category/"]');
@@ -48,6 +66,7 @@ async function check(browser, pages, width, js) {
             }
         }
         await activate(page.locator('.menu-toggle'));
+        if (js) await checkLogo('.navigation-drawer__brand img');
         await activate(page.locator(js ? 'button[aria-controls="menu-blog"]' : '.nav-branch:has(#menu-blog) summary'));
         assert.deepEqual(await hrefs('#menu-blog a[href^="/blog/category/"]'), filters);
         const link = page.locator('#menu-blog a[href="'+topic+'"]');
@@ -77,7 +96,7 @@ async function check(browser, pages, width, js) {
 
 (async()=>{
     if (!fs.existsSync(path.join(root,'config/practice.php'))) return;
-    const pages = new Map(['/blog', topic, guide, '/blog/surgical-atlas'].map(url => [url,execFileSync('php',
+    const pages = new Map(['/about', '/blog', topic, guide, '/blog/surgical-atlas'].map(url => [url,execFileSync('php',
         ['tests/fixtures/public-reading.php',url,'guides'], {cwd:root, encoding:'utf8',
             env:{...process.env, APP_URL:'https://drguhanramasamy.com'}})]));
     const browser = await chromium.launch({channel:'chrome', headless:true});

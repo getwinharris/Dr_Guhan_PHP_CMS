@@ -51,7 +51,8 @@ final class SiteNavigationService {
         $menus = [];
         if (isset($visible['about'])) {
             $links = ['/about'=>'Meet '.$profile['short_name'], '/about#saaga'=>'Saaga Surgical Centre',
-                '/about#research'=>'Research', '/about#consultation'=>'Your consultation'];
+                '/about#experience'=>'Surgical experience', '/about#training'=>'Training and teaching',
+                '/about#research'=>'Research and publications', '/about#consultation'=>'Your consultation'];
             if ($profile['youtube_url'] || $profile['instagram_url'] || $profile['facebook_url']) {
                 $links['/about#videos'] = 'Health videos';
             }

@@ -141,7 +141,19 @@ test('practice menus resolve published guides and respect hidden destinations',
     }
   }
   for (const src of Object.values(config.consultation_images)) assert.ok(fs.existsSync(path.join(cwd,src)),src);
-  assert.ok(menus.about.links['/about#research']);
+  for (const section of ['experience','training','research','saaga','consultation','videos']) {
+    assert.ok(menus.about.links['/about#'+section]);
+  }
+  assert.equal(config.logo_url,'/assets/images/practice/saaga-dr-guhan.webp');
+  assert.equal(config.surgeon.full_name,'Dr. Guhan Ramasamy Jeevanandam');
+  assert.doesNotMatch(JSON.stringify(config.surgeon), /@|\+91|date of birth|referees/i);
+  const [override,cleared]=php(String.raw`
+    require 'app/bootstrap.php';
+    $resolve=static fn($url)=>App\Services\SiteProfileService::resolve(['logo_url'=>$url])['logo_url'];
+    echo json_encode([$resolve('/assets/images/practice/saaga-surgical-centre.png'), $resolve('')]);
+  `);
+  assert.equal(override,'/assets/images/practice/saaga-surgical-centre.png');
+  assert.equal(cleared,'');
   assert.equal(menus.help.links['/campaigns'],'Consultation options');
   assert.equal(reduced.cases,undefined);
   assert.equal(reduced.about,undefined);
