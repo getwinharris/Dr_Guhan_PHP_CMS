@@ -3944,6 +3944,19 @@
         "a2ui-06"
       ],
       "summary": "AiClient and SecretService normalize Chat Completions URLs and retry a Gemma capacity error on the alternate model. SupportBotService and AdminController keep provider text separate from local state. PublicDiscoveryService, browserTools and McpReadService project NativeAbilityRegistry reads with session or explicit grant checks. See tests/agent-failover.test.cjs, tests/ai-probe.test.cjs, tests/public-webmcp.test.cjs and tests/browser/session-webmcp.cjs. No completion credit for native browser or live provider acceptance. Team order remains hosted and tests/browser/team-showcase.cjs checks active colour."
+    },
+    {
+      "id": "guhan-installation-dec23",
+      "date": "2026-12-23",
+      "issues": [
+        2
+      ],
+      "components": [
+        "cms-07",
+        "cms-13",
+        "service-08"
+      ],
+      "summary": "Guhan installation review using rea-blueprint. Isolate profile, guides, navigation, hosted configuration and deployment from the source clinic. Preserve the current CMS publishing contract. No change to feature coverage. See tests/guhan-installation.test.cjs and the deployment guide."
     }
   ]
 }

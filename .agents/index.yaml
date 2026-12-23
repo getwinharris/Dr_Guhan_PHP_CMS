@@ -4,7 +4,7 @@ generated_by: "cli/generate-okf-bundle.php"
 authoritative_sources:
   runtime_data: "/remotedb"
   schema: "storage/schema/collections.php"
-  blogs: "content/blog/posts/*.md"
+  blogs: "content/site/blog/posts/*.md"
   images: "assets/images/**/*"
   code_map: ".agents/map.mmd"
   knowledge_index: ".agents/index.yaml"
@@ -36,78 +36,96 @@ query_examples:
   - "sed -n '1,/^concepts:$/p' .agents/index.yaml"
   - "jq --arg path \"/contact\" '[.routes[] | select(.path == $path)]' docs/project-index.json"
   - "rg -n -B4 -A14 'id: \"<concept-id>\"' .agents/index.yaml"
-  - "rg -n -A10 'id: \"blog:gut-friendly-meals\"' .agents/index.yaml"
+  - "rg -n -A10 'type: \"blog\"' .agents/index.yaml"
   - "rg -n -B4 -A12 'filename: \"<name>\"' .agents/index.yaml"
   - "rg -n -B4 -A14 'path: \"/campaigns\"' .agents/index.yaml"
   - "rg -n -B4 -A12 'type: \"skill\"' .agents/index.yaml"
   - "rg -n '<term>' docs/project-index.json .agents/map.mmd .agents/index.yaml"
 summary:
-  concepts: 387
-  relationships: 383
+  concepts: 353
+  relationships: 384
   by_type:
-    blog: 6
+    blog: 8
     controller: 14
     doc: 59
-    image: 40
+    image: 3
     route: 131
     schema: 27
-    service: 78
+    service: 79
     skill: 32
 concepts:
-  - id: "blog:gut-friendly-meals"
+  - id: "blog:appendicitis"
     type: "blog"
-    title: "A practical guide to gut-friendly meals"
-    description: "Simple food choices can support consistency while leaving room for your symptoms, culture, and clinical needs."
-    resource: "content/blog/posts/gut-friendly-meals.md"
+    title: "Abdominal pain and appendicitis"
+    description: "How pain can change and when to seek an urgent assessment instead of booking a routine visit."
+    resource: "content/site/blog/posts/appendicitis.md"
     tags:
-      - "wellness"
-    filename: "gut-friendly-meals.md"
-    header_image: "/assets/images/blog/gut-health-food.webp"
-  - id: "blog:how-to-explore-nebo-programs"
+      - "digestive-health"
+    filename: "appendicitis.md"
+    header_image: ""
+  - id: "blog:gallstones"
     type: "blog"
-    title: "How to explore Nebo wellness programs"
-    description: "Browse each program, read its focus and duration, then send an enquiry for personalised guidance."
-    resource: "content/blog/posts/how-to-explore-nebo-programs.md"
+    title: "Gallstones on a scan. What happens next?"
+    description: "Why scan findings, pain patterns and blood tests all matter when discussing treatment."
+    resource: "content/site/blog/posts/gallstones.md"
     tags:
-      - "help"
-    filename: "how-to-explore-nebo-programs.md"
-    header_image: "/assets/images/blog/wellness-habits.webp"
-  - id: "blog:how-to-request-a-consultation"
+      - "digestive-health"
+    filename: "gallstones.md"
+    header_image: ""
+  - id: "blog:hernia-repair"
     type: "blog"
-    title: "How to request a Nebo consultation"
-    description: "Share your contact details and goals through the secure enquiry form, then wait for the clinic team to follow up."
-    resource: "content/blog/posts/how-to-request-a-consultation.md"
+    title: "When does a hernia need repair?"
+    description: "What to notice about a new lump and how a surgeon weighs up observation and repair."
+    resource: "content/site/blog/posts/hernia-repair.md"
     tags:
-      - "help"
-    filename: "how-to-request-a-consultation.md"
-    header_image: "/assets/images/blog/how-to-request-a-consultation.webp"
+      - "hernia"
+    filename: "hernia-repair.md"
+    header_image: ""
   - id: "blog:how-to-use-support"
     type: "blog"
-    title: "How to use Support and check an answer"
-    description: "Ask a question, follow the source link and keep personal details out of chat."
-    resource: "content/blog/posts/how-to-use-support.md"
+    title: "Using website support"
+    description: "Where to find appointment information, service requests and help with the website."
+    resource: "content/site/blog/posts/how-to-use-support.md"
     tags:
       - "help"
     filename: "how-to-use-support.md"
-    header_image: "/assets/images/blog/contact-form-guide.webp"
-  - id: "blog:sustainable-wellness-habits"
+    header_image: ""
+  - id: "blog:laparoscopic-surgery"
     type: "blog"
-    title: "Building wellness habits that fit your life"
-    description: "Small, repeatable changes in food, movement, rest, and stress care can be easier to maintain."
-    resource: "content/blog/posts/sustainable-wellness-habits.md"
+    title: "How does keyhole surgery work?"
+    description: "What laparoscopy involves and what to ask about preparation and recovery."
+    resource: "content/site/blog/posts/laparoscopic-surgery.md"
     tags:
-      - "wellness"
-    filename: "sustainable-wellness-habits.md"
-    header_image: "/assets/images/blog/wellness-habits.webp"
-  - id: "blog:your-first-nebo-consultation"
+      - "surgery"
+    filename: "laparoscopic-surgery.md"
+    header_image: ""
+  - id: "blog:piles-and-fissures"
     type: "blog"
-    title: "Your first Nebo consultation"
-    description: "A simple guide to discussing your health goals, questions, and next steps with our team."
-    resource: "content/blog/posts/your-first-nebo-consultation.md"
+    title: "Piles, fissures and rectal bleeding"
+    description: "How to describe pain or bleeding clearly and why an examination can help."
+    resource: "content/site/blog/posts/piles-and-fissures.md"
     tags:
-      - "wellness"
-    filename: "your-first-nebo-consultation.md"
-    header_image: "/assets/images/blog/how-to-request-a-consultation.webp"
+      - "digestive-health"
+    filename: "piles-and-fissures.md"
+    header_image: ""
+  - id: "blog:thyroid-nodules"
+    type: "blog"
+    title: "Does a thyroid lump mean surgery?"
+    description: "How ultrasound and a fine needle sample can help guide decisions about a thyroid nodule."
+    resource: "content/site/blog/posts/thyroid-nodules.md"
+    tags:
+      - "surgery"
+    filename: "thyroid-nodules.md"
+    header_image: ""
+  - id: "blog:your-surgical-consultation"
+    type: "blog"
+    title: "Preparing for a surgical consultation"
+    description: "A short checklist for your visit, from previous scans to questions about time off work."
+    resource: "content/site/blog/posts/your-surgical-consultation.md"
+    tags:
+      - "help"
+    filename: "your-surgical-consultation.md"
+    header_image: ""
   - id: "controller:AccountController"
     type: "controller"
     title: "AccountController"
@@ -736,511 +754,42 @@ concepts:
     tags: []
     filename: "webmcp-published-reads.md"
     header_image: ""
-  - id: "image:assets/images/bapXfavicon.png"
+  - id: "image:assets/images/editorial/operating-light.webp"
     type: "image"
-    title: "bapXfavicon.png"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/bapXfavicon.png"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "bapXfavicon.png"
-    mime: "image/png"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/blog/contact-form-guide.webp"
-    type: "image"
-    title: "contact-form-guide.webp"
+    title: "operating-light.webp"
     description: "Image referenced by 1 project resource(s)."
-    resource: "assets/images/blog/contact-form-guide.webp"
+    resource: "assets/images/editorial/operating-light.webp"
     tags:
       - "image"
       - "used"
-    filename: "contact-form-guide.webp"
+    filename: "operating-light.webp"
     mime: "image/webp"
     usage_count: 1
     used_in:
-      - "content/blog/posts/how-to-use-support.md"
-  - id: "image:assets/images/blog/gut-health-food.webp"
+      - "views/public/contact.php"
+  - id: "image:assets/images/practice/dr-guhan-ramasamy.webp"
     type: "image"
-    title: "gut-health-food.webp"
+    title: "dr-guhan-ramasamy.webp"
     description: "Image referenced by 2 project resource(s)."
-    resource: "assets/images/blog/gut-health-food.webp"
+    resource: "assets/images/practice/dr-guhan-ramasamy.webp"
     tags:
       - "image"
       - "used"
-    filename: "gut-health-food.webp"
+    filename: "dr-guhan-ramasamy.webp"
     mime: "image/webp"
     usage_count: 2
-    used_in:
-      - "app/Services/CampaignPageService.php"
-      - "content/blog/posts/gut-friendly-meals.md"
-  - id: "image:assets/images/blog/how-to-request-a-consultation.webp"
-    type: "image"
-    title: "how-to-request-a-consultation.webp"
-    description: "Image referenced by 2 project resource(s)."
-    resource: "assets/images/blog/how-to-request-a-consultation.webp"
-    tags:
-      - "image"
-      - "used"
-    filename: "how-to-request-a-consultation.webp"
-    mime: "image/webp"
-    usage_count: 2
-    used_in:
-      - "content/blog/posts/how-to-request-a-consultation.md"
-      - "content/blog/posts/your-first-nebo-consultation.md"
-  - id: "image:assets/images/blog/wellness-habits.webp"
-    type: "image"
-    title: "wellness-habits.webp"
-    description: "Image referenced by 2 project resource(s)."
-    resource: "assets/images/blog/wellness-habits.webp"
-    tags:
-      - "image"
-      - "used"
-    filename: "wellness-habits.webp"
-    mime: "image/webp"
-    usage_count: 2
-    used_in:
-      - "content/blog/posts/how-to-explore-nebo-programs.md"
-      - "content/blog/posts/sustainable-wellness-habits.md"
-  - id: "image:assets/images/consultants/default-female.webp"
-    type: "image"
-    title: "default-female.webp"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/consultants/default-female.webp"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "default-female.webp"
-    mime: "image/webp"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/consultants/default-male.webp"
-    type: "image"
-    title: "default-male.webp"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/consultants/default-male.webp"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "default-male.webp"
-    mime: "image/webp"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/editorial/nebo-arrival-small.webp"
-    type: "image"
-    title: "nebo-arrival-small.webp"
-    description: "Image referenced by 1 project resource(s)."
-    resource: "assets/images/editorial/nebo-arrival-small.webp"
-    tags:
-      - "image"
-      - "used"
-    filename: "nebo-arrival-small.webp"
-    mime: "image/webp"
-    usage_count: 1
-    used_in:
-      - "views/public/home.php"
-  - id: "image:assets/images/editorial/nebo-arrival.webp"
-    type: "image"
-    title: "nebo-arrival.webp"
-    description: "Image referenced by 1 project resource(s)."
-    resource: "assets/images/editorial/nebo-arrival.webp"
-    tags:
-      - "image"
-      - "used"
-    filename: "nebo-arrival.webp"
-    mime: "image/webp"
-    usage_count: 1
-    used_in:
-      - "views/public/home.php"
-  - id: "image:assets/images/editorial/nebo-daily-practice.webp"
-    type: "image"
-    title: "nebo-daily-practice.webp"
-    description: "Image referenced by 1 project resource(s)."
-    resource: "assets/images/editorial/nebo-daily-practice.webp"
-    tags:
-      - "image"
-      - "used"
-    filename: "nebo-daily-practice.webp"
-    mime: "image/webp"
-    usage_count: 1
-    used_in:
-      - "views/public/home.php"
-  - id: "image:assets/images/editorial/nebo-maternal-care.webp"
-    type: "image"
-    title: "nebo-maternal-care.webp"
-    description: "Image referenced by 1 project resource(s)."
-    resource: "assets/images/editorial/nebo-maternal-care.webp"
-    tags:
-      - "image"
-      - "used"
-    filename: "nebo-maternal-care.webp"
-    mime: "image/webp"
-    usage_count: 1
-    used_in:
-      - "app/Services/CampaignPageService.php"
-  - id: "image:assets/images/editorial/nebo-preconception.webp"
-    type: "image"
-    title: "nebo-preconception.webp"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/editorial/nebo-preconception.webp"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "nebo-preconception.webp"
-    mime: "image/webp"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/editorial/nebo-stories.webp"
-    type: "image"
-    title: "nebo-stories.webp"
-    description: "Image referenced by 1 project resource(s)."
-    resource: "assets/images/editorial/nebo-stories.webp"
-    tags:
-      - "image"
-      - "used"
-    filename: "nebo-stories.webp"
-    mime: "image/webp"
-    usage_count: 1
-    used_in:
-      - "views/public/home.php"
-  - id: "image:assets/images/editorial/nebo-workplace-sound-bath.webp"
-    type: "image"
-    title: "nebo-workplace-sound-bath.webp"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/editorial/nebo-workplace-sound-bath.webp"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "nebo-workplace-sound-bath.webp"
-    mime: "image/webp"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/editorial/nebo-workplace-sound-healing.webp"
-    type: "image"
-    title: "nebo-workplace-sound-healing.webp"
-    description: "Image referenced by 1 project resource(s)."
-    resource: "assets/images/editorial/nebo-workplace-sound-healing.webp"
-    tags:
-      - "image"
-      - "used"
-    filename: "nebo-workplace-sound-healing.webp"
-    mime: "image/webp"
-    usage_count: 1
-    used_in:
-      - "views/public/home.php"
-  - id: "image:assets/images/editorial/nebo-workplace-yoga.webp"
-    type: "image"
-    title: "nebo-workplace-yoga.webp"
-    description: "Image referenced by 1 project resource(s)."
-    resource: "assets/images/editorial/nebo-workplace-yoga.webp"
-    tags:
-      - "image"
-      - "used"
-    filename: "nebo-workplace-yoga.webp"
-    mime: "image/webp"
-    usage_count: 1
-    used_in:
-      - "views/public/home.php"
-  - id: "image:assets/images/logo-192.png"
-    type: "image"
-    title: "logo-192.png"
-    description: "Image referenced by 1 project resource(s)."
-    resource: "assets/images/logo-192.png"
-    tags:
-      - "image"
-      - "used"
-    filename: "logo-192.png"
-    mime: "image/png"
-    usage_count: 1
-    used_in:
-      - "app/Services/SiteProfileService.php"
-  - id: "image:assets/images/logo-512.png"
-    type: "image"
-    title: "logo-512.png"
-    description: "Image referenced by 1 project resource(s)."
-    resource: "assets/images/logo-512.png"
-    tags:
-      - "image"
-      - "used"
-    filename: "logo-512.png"
-    mime: "image/png"
-    usage_count: 1
-    used_in:
-      - "app/Services/SiteProfileService.php"
-  - id: "image:assets/images/logo-small.jpg"
-    type: "image"
-    title: "logo-small.jpg"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/logo-small.jpg"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "logo-small.jpg"
-    mime: "image/jpeg"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/logo-square.jpg"
-    type: "image"
-    title: "logo-square.jpg"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/logo-square.jpg"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "logo-square.jpg"
-    mime: "image/jpeg"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/logo.jpg"
-    type: "image"
-    title: "logo.jpg"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/logo.jpg"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "logo.jpg"
-    mime: "image/jpeg"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/media/2026/06/karuppasami-dollar-back-png-38db6232.png"
-    type: "image"
-    title: "karuppasami-dollar-back-png-38db6232.png"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/media/2026/06/karuppasami-dollar-back-png-38db6232.png"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "karuppasami-dollar-back-png-38db6232.png"
-    mime: "image/png"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/media/2026/06/karuppasami-dollar-back-png-38db6232.webp"
-    type: "image"
-    title: "karuppasami-dollar-back-png-38db6232.webp"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/media/2026/06/karuppasami-dollar-back-png-38db6232.webp"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "karuppasami-dollar-back-png-38db6232.webp"
-    mime: "image/webp"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/nebo-clinic-hero.png"
-    type: "image"
-    title: "nebo-clinic-hero.png"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/nebo-clinic-hero.png"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "nebo-clinic-hero.png"
-    mime: "image/png"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/nebo-clinic-hero.webp"
-    type: "image"
-    title: "nebo-clinic-hero.webp"
-    description: "Image referenced by 4 project resource(s)."
-    resource: "assets/images/nebo-clinic-hero.webp"
-    tags:
-      - "image"
-      - "used"
-    filename: "nebo-clinic-hero.webp"
-    mime: "image/webp"
-    usage_count: 4
     used_in:
       - "app/Services/SeoService.php"
-      - "views/layouts/app.php"
-      - "views/public/contact.php"
-      - "views/public/home.php"
-  - id: "image:assets/images/nebo-favicon.png"
+      - "views/partials/practice-introduction.php"
+  - id: "image:assets/images/practice/saaga-surgical-centre.png"
     type: "image"
-    title: "nebo-favicon.png"
+    title: "saaga-surgical-centre.png"
     description: "Image with no static repository reference detected."
-    resource: "assets/images/nebo-favicon.png"
+    resource: "assets/images/practice/saaga-surgical-centre.png"
     tags:
       - "image"
       - "unreferenced"
-    filename: "nebo-favicon.png"
-    mime: "image/png"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/nebo-garden.png"
-    type: "image"
-    title: "nebo-garden.png"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/nebo-garden.png"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "nebo-garden.png"
-    mime: "image/png"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/nebo-garden.webp"
-    type: "image"
-    title: "nebo-garden.webp"
-    description: "Image referenced by 2 project resource(s)."
-    resource: "assets/images/nebo-garden.webp"
-    tags:
-      - "image"
-      - "used"
-    filename: "nebo-garden.webp"
-    mime: "image/webp"
-    usage_count: 2
-    used_in:
-      - "views/public/about.php"
-      - "views/public/home.php"
-  - id: "image:assets/images/nebo-logo-small.jpg"
-    type: "image"
-    title: "nebo-logo-small.jpg"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/nebo-logo-small.jpg"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "nebo-logo-small.jpg"
-    mime: "image/jpeg"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/nebo-logo-square.jpg"
-    type: "image"
-    title: "nebo-logo-square.jpg"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/nebo-logo-square.jpg"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "nebo-logo-square.jpg"
-    mime: "image/jpeg"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/nebo-logo.jpg"
-    type: "image"
-    title: "nebo-logo.jpg"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/nebo-logo.jpg"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "nebo-logo.jpg"
-    mime: "image/jpeg"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/nebo-official-logo.jpg"
-    type: "image"
-    title: "nebo-official-logo.jpg"
-    description: "Image referenced by 1 project resource(s)."
-    resource: "assets/images/nebo-official-logo.jpg"
-    tags:
-      - "image"
-      - "used"
-    filename: "nebo-official-logo.jpg"
-    mime: "image/jpeg"
-    usage_count: 1
-    used_in:
-      - "app/Services/SiteProfileService.php"
-  - id: "image:assets/images/nebo-programs.png"
-    type: "image"
-    title: "nebo-programs.png"
-    description: "Image referenced by 1 project resource(s)."
-    resource: "assets/images/nebo-programs.png"
-    tags:
-      - "image"
-      - "used"
-    filename: "nebo-programs.png"
-    mime: "image/png"
-    usage_count: 1
-    used_in:
-      - "app/Services/CampaignPageService.php"
-  - id: "image:assets/images/nebo-programs.webp"
-    type: "image"
-    title: "nebo-programs.webp"
-    description: "Image referenced by 3 project resource(s)."
-    resource: "assets/images/nebo-programs.webp"
-    tags:
-      - "image"
-      - "used"
-    filename: "nebo-programs.webp"
-    mime: "image/webp"
-    usage_count: 3
-    used_in:
-      - "app/Services/CampaignPageService.php"
-      - "views/public/blog-post.php"
-      - "views/public/blog.php"
-  - id: "image:assets/images/nebo-symbol.png"
-    type: "image"
-    title: "nebo-symbol.png"
-    description: "Image referenced by 1 project resource(s)."
-    resource: "assets/images/nebo-symbol.png"
-    tags:
-      - "image"
-      - "used"
-    filename: "nebo-symbol.png"
-    mime: "image/png"
-    usage_count: 1
-    used_in:
-      - "app/Services/SiteProfileService.php"
-  - id: "image:assets/images/nebo-symbol.svg"
-    type: "image"
-    title: "nebo-symbol.svg"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/nebo-symbol.svg"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "nebo-symbol.svg"
-    mime: "image/svg+xml"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/pwa/icon-192-maskable.png"
-    type: "image"
-    title: "icon-192-maskable.png"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/pwa/icon-192-maskable.png"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "icon-192-maskable.png"
-    mime: "image/png"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/pwa/icon-192.png"
-    type: "image"
-    title: "icon-192.png"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/pwa/icon-192.png"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "icon-192.png"
-    mime: "image/png"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/pwa/icon-512-maskable.png"
-    type: "image"
-    title: "icon-512-maskable.png"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/pwa/icon-512-maskable.png"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "icon-512-maskable.png"
-    mime: "image/png"
-    usage_count: 0
-    used_in: []
-  - id: "image:assets/images/pwa/icon-512.png"
-    type: "image"
-    title: "icon-512.png"
-    description: "Image with no static repository reference detected."
-    resource: "assets/images/pwa/icon-512.png"
-    tags:
-      - "image"
-      - "unreferenced"
-    filename: "icon-512.png"
+    filename: "saaga-surgical-centre.png"
     mime: "image/png"
     usage_count: 0
     used_in: []
@@ -4028,6 +3577,14 @@ concepts:
     tags:
       - "code"
       - "service"
+  - id: "service:DeploymentDatabase"
+    type: "service"
+    title: "DeploymentDatabase"
+    description: "Service: DeploymentDatabase"
+    resource: "app/Services/DeploymentDatabase.php"
+    tags:
+      - "code"
+      - "service"
   - id: "service:DocsMapService"
     type: "service"
     title: "DocsMapService"
@@ -5598,6 +5155,9 @@ relationships:
     relation: "stores"
   - from: "service:DatabaseService"
     to: "service:AddressService"
+    relation: "uses"
+  - from: "service:DatabaseService"
+    to: "service:DeploymentDatabase"
     relation: "uses"
   - from: "service:DocsMapService"
     to: "service:ProjectMapService"

@@ -794,7 +794,11 @@ $tests['env defines site and direct database connectivity without application se
     // A source distribution has no private installation file. Validate a
     // supplied operator file as well as the mandatory, portable example.
     foreach (['.env.example'=>$exampleEnv] + (is_file($envPath) ? ['.env'=>EnvService::readFile($envPath)] : []) as $file=>$env) {
-        foreach (['BAPX_MYSQL_HOST', 'BAPX_MYSQL_DB', 'BAPX_MYSQL_USER', 'BAPX_MYSQL_PASS'] as $key) {
+        if (isset($env['BAPX_SEALED_DATABASE'])) {
+            assertSame(384, strlen((string)base64_decode($env['BAPX_SEALED_DATABASE'],true)), 'A sealed deployment uses one RSA-3072 envelope');
+            foreach (['BAPX_MYSQL_DB','BAPX_MYSQL_USER','BAPX_MYSQL_PASS','BAPX_REMOTE_DB_PASSWORD'] as $field) assertTrue(!isset($env[$field]), 'No plaintext database settings in the envelope file');
+        }
+        foreach (isset($env['BAPX_SEALED_DATABASE']) ? ['BAPX_MYSQL_HOST'] : ['BAPX_MYSQL_HOST', 'BAPX_MYSQL_DB', 'BAPX_MYSQL_USER', 'BAPX_MYSQL_PASS'] as $key) {
             assertTrue(($env[$key] ?? '') !== '', "$file should define {$key} for hosted MySQL");
         }
         foreach (['ADMIN_USERNAME', 'ADMIN_PASSWORD', 'RAZORPAY_KEY_SECRET', 'GOOGLE_CLIENT_SECRET', 'SMTP_PASSWORD'] as $key) {
@@ -2296,8 +2300,7 @@ $tests['remote database uses password auth via admin UI or env'] = function (): 
     $cli = file_get_contents(app_path('cli/bapXcms'));
     assertTrue(str_contains($controller, 'requirePassword'), 'Remote controller should have requirePassword');
     assertTrue(str_contains($controller, 'hash_equals'), 'Remote controller should verify password with timing-safe compare');
-    // Authentication uses the MySQL password from config, not a separate invented
-    // token that can drift out of sync with it.
+    assertTrue(str_contains($controller, "\$config['remote_pass']"), 'Controller must use the configured bridge credential');
     assertTrue(str_contains($controller, "config/database.php"), 'Remote controller should read the database password from config');
     assertTrue(str_contains($controller, 'http_response_code(503)'), 'Remote controller must fail closed when no password is configured');
     assertTrue(!str_contains($controller, "if (\$expected === '') return;"), 'An unset password must never allow the request');
@@ -2305,7 +2308,7 @@ $tests['remote database uses password auth via admin UI or env'] = function (): 
         assertTrue(str_contains($controller, $needle), "Remote controller should support {$needle}");
     }
     assertTrue(str_contains($database, 'remoteMutation'), 'Database service should use remote mutations when direct MySQL is unavailable');
-    assertTrue(str_contains($database, "'password' => \$this->cfg['pass']"), 'Database service should send the MySQL password in the payload');
+    assertTrue(str_contains($database, "'password' => \$this->cfg['remote_pass']"), 'Remote queries must use the bridge credential');
     foreach (['db upsert', 'db delete'] as $needle) assertTrue(str_contains($cli, $needle), "CLI should expose {$needle}");
 };
 

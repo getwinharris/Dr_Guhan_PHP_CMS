@@ -47,7 +47,7 @@ function singular_label(string $plural): string {
 
 function module_on(string $key): bool { return (new App\Services\SettingsService())->moduleEnabled($key); }
 function placeholder_img(string $label = ''): string {
-    $label = $label ?: 'Nebo Wellness';
+    $label = $label ?: 'Image unavailable';
     $label = htmlspecialchars($label, ENT_QUOTES | ENT_XML1, 'UTF-8');
     $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect fill="#f7f9fa" width="400" height="400"/><text x="200" y="180" text-anchor="middle" font-family="serif" font-size="28" fill="#4472C4">🌿</text><text x="200" y="230" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#5b6872">' . $label . '</text></svg>';
     return 'data:image/svg+xml,' . rawurlencode($svg);

@@ -47,7 +47,15 @@ final class SiteProfileService
     public static function contentPath(string $relative): string {
         return app_path((self::referenceEnabled() ? 'content/' : 'content/site/') . $relative);
     }
+    /** Installation defaults are selected from configuration, never from a request header. */
+    public static function practice(): ?array {
+        $file=app_path('config/practice.php');
+        if (!is_file($file) || !is_file(app_path('config/independent-site'))) return null;
+        $config=require $file;
+        return (require app_path('config/database.php'))['app_url']===$config['origin'] ? $config : null;
+    }
     private static function editorDefaults(): array {
+        if ($practice=self::practice()) return self::validate(array_replace(self::neutral(),$practice['profile']));
         return self::referenceEnabled()?self::reference():array_intersect_key(self::emptyProfile('unconfigured'),self::FIELDS);
     }
     public static function validate(array $input): array {
@@ -152,12 +160,14 @@ final class SiteProfileService
                     $published=self::validate($state['published']);
                 }
             }
-            if ($published===null&&!self::referenceEnabled()) {
+            $practice=self::practice();
+            if ($practice) $settings+=$practice['palette'];
+            if ($published===null && $practice===null && !self::referenceEnabled()) {
                 return array_replace(self::emptyProfile('unconfigured'),['palette'=>BrandAssetService::effectivePalette($settings)]);
             }
-            $profile=$published??self::reference();
-            $mode=$published===null?'reference':'published';
-            $logo=self::imagePath($settings['logo_url']??null);
+            $profile=$published??self::editorDefaults();
+            $mode=$published!==null?'published':($practice?'installation':'reference');
+            $logo=self::imagePath($settings['logo_url']??$practice['logo_url']??null);
             $favicon=self::imagePath($settings['favicon_url']??null);
             // Never resurrect known stale artwork from the retired deployment copy.
             if (str_contains(strtolower($logo),'logo-small.jpeg')||str_contains(strtolower($logo),'sripanchami')||str_contains($logo,'nebo-symbol.')) $logo='';
@@ -188,12 +198,12 @@ final class SiteProfileService
 
     public function published(): array {
         try {return self::resolve($this->settings->strictPublic());}
-        catch (\Throwable) {return self::unavailable();}
+        catch (\Throwable) {return self::practice() ? self::resolve([]) : self::unavailable();}
     }
     /** Keep transactional subjects independent of unpublished names and operator defaults. */
     public function mailSubject(string $subject): string {
         $profile = $this->published();
-        if (!in_array($profile['mode'], ['published', 'reference'], true)) return $subject;
+        if (!in_array($profile['mode'], ['published', 'reference', 'installation'], true)) return $subject;
         $name = trim((string)preg_replace('/[\r\n]+/', ' ', $profile['name']));
         return $name === '' ? $subject : $subject . ' - ' . $name;
     }

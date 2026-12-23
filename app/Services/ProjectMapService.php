@@ -9,6 +9,7 @@ final class ProjectMapService {
     public const SHARED_SERVICES = ['SeoService', 'SmtpMailer', 'ImageOptimizerService', 'DocsMapService', 'RateLimiter', 'KnowledgeGraphService'];
     /** Non-route dependencies shared by the flowchart and knowledge index. */
     public const SERVICE_LINKS = [
+        ['DatabaseService', 'uses', 'DeploymentDatabase'],
         ['DatabaseService', 'uses', 'AddressService'],
         ['MediaService', 'uses', 'ImageOptimizerService'],
         ['AgentToolRegistry', 'implements', 'ModelToolSet'],
@@ -18,7 +19,7 @@ final class ProjectMapService {
         ['DocsMapService', 'uses', 'ProjectMapService'],
         ['KnowledgeGraphService', 'uses', 'ProjectMapService'],
     ];
-    public const SHARED_VIEWS = ['admin/_site-navigation', 'partials/site-navigation', 'partials/chat-directory', 'partials/account-landscape', 'account/_nav', 'admin/_campaign-fields', 'admin/_campaign-details', 'admin/_cashfree', 'layouts/admin', 'layouts/app', 'partials/care-icon', 'partials/home-figures', 'partials/therapy-products', 'partials/campaign-overview', 'partials/campaign-enquiry', 'partials/cms-page-document', 'partials/cms-text-section', 'partials/cms-dynamic-section', 'public/404'];
+    public const SHARED_VIEWS = ['admin/_site-navigation', 'partials/site-navigation', 'partials/chat-directory', 'partials/account-landscape', 'account/_nav', 'admin/_campaign-fields', 'admin/_campaign-details', 'admin/_cashfree', 'layouts/admin', 'layouts/app', 'partials/care-icon', 'partials/home-figures', 'partials/practice-introduction', 'partials/therapy-products', 'partials/campaign-overview', 'partials/campaign-enquiry', 'partials/cms-page-document', 'partials/cms-text-section', 'partials/cms-dynamic-section', 'public/404'];
     public const KNOWN_UNWIRED_COLLECTIONS = ['wallet_transactions'];
 
     /** Public reads have fixed routes and handlers. An ability name is never taken from user input. */
@@ -489,7 +490,7 @@ final class ProjectMapService {
             }
         }
         foreach ([
-            'public/home' => ['home-figures', 'care-icon', 'therapy-products'],
+            'public/home' => ['practice-introduction', 'home-figures', 'care-icon', 'therapy-products'],
             'public/campaigns' => ['therapy-products'],
             'layouts/app' => ['care-icon'],
             'partials/site-navigation' => ['care-icon'],

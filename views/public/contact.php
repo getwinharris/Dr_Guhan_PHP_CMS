@@ -14,6 +14,10 @@ $contactSubjects = !$__referenceSite ? ['general' => 'General question'] : [
     'corporate' => 'Corporate Wellness',
     'general' => 'General Question',
 ];
+if (!empty($__practice)) {
+    $contactSubjects = ['appointment'=>'Consultation request','hernia'=>'Hernia evaluation','laparoscopy'=>'Laparoscopic surgery','digestive'=>'Digestive health','follow-up'=>'Follow-up visit','general'=>'General question'];
+    $contactValues['subject']=$formValues['subject'] ?? (is_string($subject) && isset($contactSubjects[$subject]) ? $subject : 'appointment');
+}
 if (!array_key_exists('subject', $contactValues) && is_string($subject ?? null) && isset($contactSubjects[$subject])) {
     $contactValues['subject'] = $subject;
 }
@@ -41,8 +45,15 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
         <header class="contact-intro">
             <div class="contact-intro__copy">
                 <span class="eyebrow"><?= e($contactProfile['name']) ?></span>
-                <h1 id="contact-title">Contact <em>us</em></h1>
-                <p class="lede"><?= $__referenceSite ? 'Talk to our team about consultations, wellness programs or a session for your workplace.' : 'Tell us what you need, ask about our services or request a consultation.' ?></p>
+                <h1 id="contact-title"><?= !empty($__practice) ? 'Get in touch' : 'Contact <em>us</em>' ?></h1>
+                <?php if (!empty($__practice)): ?>
+                <div class="practice-contacts">
+                    <?php foreach ($clinicChannels['phones'] as $phone): ?><a href="tel:<?= e($phone) ?>"><?= e($phone==='+919080484865' ? '+91 90804 84865' : $phone) ?></a><?php endforeach; ?>
+                    <?php if ($contactProfile['public_email']!==''): ?><a href="mailto:<?= e($contactProfile['public_email']) ?>"><?= e($contactProfile['public_email']) ?></a><?php endif; ?>
+                    <a href="mailto:<?= e($__practiceConfig['centre_email']) ?>"><?= e($__practiceConfig['centre_email']) ?></a>
+                </div>
+                <?php endif; ?>
+                <p class="lede"><?= $__referenceSite ? 'Talk to our team about consultations, wellness programs or a session for your workplace.' : (!empty($__practice) ? 'Request a visit or ask about availability. Please leave out medical records and sensitive details. For urgent care, go directly to the nearest emergency department.' : 'Tell us what you need, ask about our services or request a consultation.') ?></p>
                 <div class="contact-intro__actions">
                     <a class="btn btn-primary" href="#contact-form">Send an enquiry <span aria-hidden="true">↓</span></a>
                     <?php if (!empty($consultationCatalogue['fees'])): ?>
@@ -57,7 +68,9 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
                     <?php endif; ?>
                 </div>
             </div>
-            <?php if ($__referenceSite): ?>
+            <?php if (!empty($__practice)): ?>
+            <figure class="contact-intro__image"><img src="/assets/images/editorial/operating-light.webp" alt="" width="1536" height="1024"></figure>
+            <?php elseif ($__referenceSite): ?>
             <figure class="contact-intro__image">
                 <img src="/assets/images/nebo-clinic-hero.webp" alt="" width="1774" height="887" fetchpriority="high">
                 <figcaption>Illustrative scene</figcaption>
@@ -127,7 +140,7 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
                             <label for="contact-phone">Phone <span>(optional)</span></label>
                             <input id="contact-phone" type="tel" name="phone" autocomplete="tel" value="<?= e((string)($contactValues['phone'] ?? '')) ?>">
                         </div>
-                        <?php if ($__referenceSite): ?>
+                        <?php if ($__referenceSite || !empty($__practice)): ?>
                         <div class="form-group">
                             <label for="contact-subject">Subject</label>
                             <select id="contact-subject" name="subject" required>

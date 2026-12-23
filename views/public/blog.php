@@ -2,7 +2,7 @@
 <section class="blog-page blog-editorial">
   <div class="container">
     <header class="blog-editorial__header">
-      <h1 class="page-title"><?= e($categoryName ?? ($__referenceSite ? 'Nebo Wellness Journal' : 'Journal')) ?></h1>
+      <h1 class="page-title"><?= e($categoryName ?? ($__referenceSite ? 'Nebo Wellness Journal' : (!empty($__practice) ? 'Patient guides' : 'Journal'))) ?></h1>
       <p><?php if (!empty($posts)): ?><?= count($posts) ?> <?= count($posts) === 1 ? 'article' : 'articles' ?> from <?= e($__profile['name']) ?>.<?php else: ?>Articles and updates from <?= e($__profile['name']) ?>.<?php endif; ?></p>
     </header>
 

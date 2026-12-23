@@ -1,7 +1,7 @@
 <section class="campaign-index">
   <div class="container">
     <header class="campaign-index__intro">
-      <h1><?= $__referenceSite ? 'Therapy Services' : 'Services' ?></h1>
+      <h1><?= $__referenceSite ? 'Therapy Services' : (!empty($__practice) ? 'Surgical consultations' : 'Services') ?></h1>
       <?php if (!empty($pages)): ?>
         <div class="campaign-index__actions">
           <?php if (count($pages) > 1): ?>
@@ -23,7 +23,7 @@
     <?php if (empty($pages)): ?>
       <div class="campaign-empty">
         <h2>Ask us about services</h2>
-        <p>Contact our team to ask which programs are currently available.</p>
+        <p><?= !empty($__practice) ? 'Ask about a surgical consultation or a review of your existing reports.' : 'Contact our team to ask which programs are currently available.' ?></p>
         <a class="btn btn-primary" href="/contact#contact-form">Contact us</a>
       </div>
     <?php else: ?>

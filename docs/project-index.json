@@ -5,8 +5,8 @@
     "summary": {
         "routes": 131,
         "controllers": 14,
-        "services": 78,
-        "views": 73,
+        "services": 79,
+        "views": 74,
         "collections": 27
     },
     "routes": [
@@ -1804,6 +1804,7 @@
         "CourierService",
         "CustomerCrmService",
         "DatabaseService",
+        "DeploymentDatabase",
         "DocsMapService",
         "EmailOtpService",
         "EnvService",
@@ -1892,6 +1893,7 @@
         "partials/cms-page-document",
         "partials/cms-text-section",
         "partials/home-figures",
+        "partials/practice-introduction",
         "partials/site-navigation",
         "partials/therapy-products",
         "public/404",

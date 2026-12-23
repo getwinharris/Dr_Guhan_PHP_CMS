@@ -2,6 +2,8 @@
 $__settings=(new \App\Services\SettingsService())->public();
 $__profile=(new \App\Services\SiteProfileService())->published();
 $__referenceSite = \App\Services\SiteProfileService::referenceEnabled();
+$__practiceConfig = \App\Services\SiteProfileService::practice();
+$__practice = $__practiceConfig !== null;
 $__logo=$__profile['logo_url'];
 $__favicon=$__profile['favicon_url'];
 $__faviconMime=\App\Services\SiteProfileService::faviconMime($__favicon);
@@ -17,7 +19,7 @@ if ($__accountTitle !== '') {
 }
 ?>
 <!doctype html>
-<html lang="en" class="public-site<?= $__referenceSite ? ' reference-site' : '' ?>">
+<html lang="en" class="public-site<?= $__referenceSite ? ' reference-site' : ($__practice ? ' surgical-practice' : '') ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -181,6 +183,13 @@ if (in_array('blog', array_column($__navItems, 'key'), true)) {
         </div>
         <div class="navigation-drawer__panel"></div>
     </dialog>
+    <?php if ($__practice): ?>
+    <nav class="practice-nav" aria-label="Portfolio">
+        <?php foreach ($__navItems as $item): if (!in_array($item['key'],['about','blog','services'],true)) continue; ?>
+        <a href="<?= e($item['url']) ?>"<?= $currentPath===$item['url'] ? ' aria-current="page"' : '' ?>><?= e($item['key']==='about' ? 'About' : $item['label']) ?></a>
+        <?php endforeach; ?>
+    </nav>
+    <?php endif; ?>
     <div class="header-actions">
         <?php if ($__clinicChannels['phones']): ?>
         <details class="header-contact-details header-call-details" name="header-disclosures">
@@ -198,8 +207,12 @@ if (in_array('blog', array_column($__navItems, 'key'), true)) {
             </div>
         </details>
         <?php endif; ?>
-        <a href="/contact" class="header-contact">Contact</a>
-        <a href="/contact#contact-form" class="header-book">Enquire now</a>
+        <?php if ($__practice): ?>
+            <a href="/contact#contact-form" class="header-book">Request a consultation</a>
+        <?php else: ?>
+            <a href="/contact" class="header-contact">Contact</a>
+            <a href="/contact#contact-form" class="header-book">Enquire now</a>
+        <?php endif; ?>
     </div>
 </header>
 <main id="main-content" tabindex="-1" class="<?= $currentPath === '/' ? 'home-main' : '' ?>">
@@ -231,7 +244,7 @@ if ($__flash):
 $supportChat = new \App\Services\AgentConversation('support');
 $__handoff = (new \App\Services\ClinicContactService())->supportHandoff();
 ?>
-<section class="support-panel" id="support-panel" data-blog="<?= (int)$__modules['blog'] ?>" data-programmes="<?= (int)$__modules['campaigns'] ?>" data-conversation="<?= e($supportChat->id()) ?>" data-has-turns="<?= $supportChat->hasTurns() ? '1' : '0' ?>" aria-labelledby="support-title" data-support-key="nebo-support-chat-<?= !empty($_SESSION['user']['email']) ? hash('sha256', strtolower((string)$_SESSION['user']['email'])) : 'guest' ?>" hidden>
+<section class="support-panel" id="support-panel" data-blog="<?= (int)$__modules['blog'] ?>" data-programmes="<?= (int)$__modules['campaigns'] ?>" data-conversation="<?= e($supportChat->id()) ?>" data-has-turns="<?= $supportChat->hasTurns() ? '1' : '0' ?>" aria-labelledby="support-title" data-support-key="practice-support-chat-<?= !empty($_SESSION['user']['email']) ? hash('sha256', strtolower((string)$_SESSION['user']['email'])) : 'guest' ?>" hidden>
     <div class="support-panel__head">
         <div class="support-panel__identity">
             <span class="support-panel__mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 9h8m-8 4h5"/></svg></span>
@@ -364,6 +377,7 @@ $__handoff = (new \App\Services\ClinicContactService())->supportHandoff();
                 <ul class="footer-links">
                     <?php foreach (($__clinicChannels['phones']??[]) as $number): ?><li><?php $careIcon='phone'; require __DIR__.'/../partials/care-icon.php'; ?><a href="tel:<?= e($number) ?>"><?= e($number) ?></a></li><?php endforeach; ?>
                     <?php if ($__profile['public_email']!==''): ?><li><?php $careIcon='mail'; require __DIR__.'/../partials/care-icon.php'; ?><a href="mailto:<?= e($__profile['public_email']) ?>"><?= e($__profile['public_email']) ?></a></li><?php endif; ?>
+                    <?php if ($__practice): ?><li><?php $careIcon='mail'; require __DIR__.'/../partials/care-icon.php'; ?><a href="mailto:<?= e($__practiceConfig['centre_email']) ?>"><?= e($__practiceConfig['centre_email']) ?></a></li><?php endif; ?>
                     <?php if ($__profile['address']!==''): ?><li><?php $careIcon='pin'; require __DIR__.'/../partials/care-icon.php'; ?><span><?= e($__profile['address']) ?></span></li><?php endif; ?>
                 </ul>
             </div>

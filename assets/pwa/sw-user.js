@@ -1,6 +1,6 @@
 // Both scopes use the same cache, which contains only versioned application assets.
-const ASSET_CACHE = 'nebo-static-v1';
-const LEGACY_CACHE = /^(?:nebo-user-v\d+|nebo-cache-admin-v\d+)$/;
+const ASSET_CACHE = 'guhan-static-v1';
+const LEGACY_CACHE = /^(?:nebo-static-v\d+|nebo-user-v\d+|nebo-cache-admin-v\d+)$/;
 
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
 

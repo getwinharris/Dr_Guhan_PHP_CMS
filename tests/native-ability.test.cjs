@@ -76,7 +76,7 @@ test('public search contracts distinguish an empty result from unavailable knowl
  $disabled=new App\Services\NativeAbilityRegistry(new App\Services\DatabaseService(),'support',['shop'=>false,'blog'=>false,'campaigns'=>false]);
  echo json_encode([
   'names'=>array_column($r->discover(),'name'),
-  'empty'=>$r->invoke('search_articles',['query'=>'no-such-fixture-8dec9f']),
+  'empty'=>$r->invoke('search_articles',['query'=>'noSuchFixture8dec9f']),
   'unavailable'=>$r->invoke('search_clinic_knowledge',['query'=>'consultation']),
   'invalid'=>$r->invoke('search_clinic_knowledge',['query'=>[]]),
   'blank'=>$r->invoke('search_articles',['query'=>'   ']),

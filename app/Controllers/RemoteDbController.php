@@ -13,17 +13,10 @@ final class RemoteDbController {
         $this->store = new DatabaseService(true);
     }
 
-    /**
-     * The endpoint authenticates with the MySQL password from config, not a separate
-     * invented token. Anyone entitled to query the database already holds it, and it
-     * cannot drift out of sync with a second secret.
-     *
-     * Fails closed: an unset password rejects every request instead of allowing all of
-     * them, which is how the endpoint came to accept unauthenticated queries.
-     */
+    /** Only the configured bridge credential is accepted over HTTP. */
     private function requirePassword(array $input): void {
         $config = require app_path('config/database.php');
-        $expected = trim((string)($config['pass'] ?? ''));
+        $expected = trim((string)($config['remote_pass'] ?? ''));
         if ($expected === '') {
             http_response_code(503);
             echo json_encode(['error' => 'Remote database access is not configured.']);
@@ -34,7 +27,7 @@ final class RemoteDbController {
         if ($given === '' && preg_match('/^Bearer\s+(.+)$/i', $authHeader, $m)) {
             $given = trim($m[1]);
         }
-        if (!hash_equals($expected, $given)) {
+        if (!is_string($given) || !hash_equals($expected, $given)) {
             http_response_code(401);
             echo json_encode(['error' => 'Unauthorized: invalid or missing database password.']);
             exit;

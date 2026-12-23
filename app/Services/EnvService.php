@@ -6,6 +6,9 @@ final class EnvService {
 
     public static function load(?string $path = null, bool $overwrite = false): void {
         $values = self::readFile($path ?? app_path(self::PATH));
+        if ($path===null && in_array(PHP_SAPI,['cli','cli-server'],true) && getenv('BAPX_TEST_MODE')!=='1' && getenv('APP_URL')===false) {
+            $values=self::readFile(app_path('.env.local'))+$values;
+        }
         foreach ($values as $key => $value) {
             if ($overwrite || getenv($key) === false) {
                 putenv($key . '=' . $value);

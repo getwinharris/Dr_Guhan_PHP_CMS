@@ -41,7 +41,7 @@
 <section class="blog-post-page blog-article">
   <div class="container">
     <nav class="breadcrumbs blog-article__breadcrumbs" aria-label="Breadcrumb">
-      <a href="/blog">Journal</a><span aria-hidden="true">/</span>
+      <a href="/blog"><?= !empty($__practice) ? 'Patient guides' : 'Journal' ?></a><span aria-hidden="true">/</span>
       <?php if ($topicName !== ''): ?>
         <a href="/blog/category/<?= e(rawurlencode($topic)) ?>"><?= e($topicName) ?></a>
       <?php else: ?><span><?= e($topic ?: 'Article') ?></span><?php endif; ?>
@@ -75,7 +75,12 @@
       <?php endif; ?>
     </article>
 
-    <?php if ($__modules['campaigns']): ?>
+    <?php if (!empty($__practice)): ?>
+    <aside class="blog-post__cta">
+      <div><h2>Planning a consultation?</h2><p>Bring your reports and a list of current medicines. Seek urgent care directly for severe symptoms.</p></div>
+      <a class="btn btn-primary" href="/contact#contact-form">Request a consultation</a>
+    </aside>
+    <?php elseif ($__modules['campaigns']): ?>
     <aside class="blog-post__cta">
       <div><span class="eyebrow"><?= e($__profile['short_name']) ?> programs</span><h2>Explore your next step</h2><p>Explore our services and ask the team which option fits your goals.</p></div>
       <a href="/#programs" class="btn btn-primary">Explore programs</a>

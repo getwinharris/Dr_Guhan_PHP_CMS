@@ -7,11 +7,11 @@ flowchart LR
   classDef arch fill:#f1f5f9,stroke:#475569,color:#1e293b
   classDef nav fill:#fff7ed,stroke:#c2410c,color:#7c2d12
 
-  subgraph ARCH["Architecture Overview — 131 routes, 14 controllers, 78 services, 73 views, 0 data files, 22 tools"]
+  subgraph ARCH["Architecture Overview — 131 routes, 14 controllers, 79 services, 74 views, 0 data files, 22 tools"]
     arch_routes["> Routes: 131 (Public + Auth + Payment + Admin + Support)"]:::arch
     arch_ctrl["> Controllers: 14"]:::arch
-    arch_svc["> Services: 78"]:::arch
-    arch_views["> Views: 73"]:::arch
+    arch_svc["> Services: 79"]:::arch
+    arch_views["> Views: 74"]:::arch
     arch_data["> Collections: 27 schema | 0 files"]:::arch
     arch_tools["> Tools: 22"]:::arch
     arch_gaps["> Gaps: 17"]:::arch
@@ -262,6 +262,7 @@ flowchart LR
     service_courierservice["CourierService"]:::code
     service_customercrmservice["CustomerCrmService"]:::code
     service_databaseservice["DatabaseService"]:::code
+    service_deploymentdatabase["DeploymentDatabase"]:::code
     service_docsmapservice["DocsMapService"]:::code
     service_emailotpservice["EmailOtpService"]:::code
     service_envservice["EnvService"]:::code
@@ -351,6 +352,7 @@ flowchart LR
     view_partials_cms_page_document["partials/cms-page-document"]:::code
     view_partials_cms_text_section["partials/cms-text-section"]:::code
     view_partials_home_figures["partials/home-figures"]:::code
+    view_partials_practice_introduction["partials/practice-introduction"]:::code
     view_partials_site_navigation["partials/site-navigation"]:::code
     view_partials_therapy_products["partials/therapy-products"]:::code
     view_public_404["public/404"]:::code
@@ -802,6 +804,7 @@ flowchart LR
   route_get_api_v1_public_programmes_slug_form --> controller_apicontroller
   route_get_api_v1_public_practitioners --> controller_apicontroller
   route_get_api_v1_public_consultation_fees --> controller_apicontroller
+  view_public_home -. includes .-> view_partials_practice_introduction
   view_public_home -. includes .-> view_partials_home_figures
   view_public_home -. includes .-> view_partials_care_icon
   view_public_home -. includes .-> view_partials_therapy_products
@@ -932,6 +935,7 @@ flowchart LR
   controller_supportcontroller --> controller_basecontroller
   controller_therapycontroller --> controller_basecontroller
   controller_basecontroller --> service_seoservice
+  service_databaseservice -. uses .-> service_deploymentdatabase
   service_databaseservice -. uses .-> service_addressservice
   service_mediaservice -. uses .-> service_imageoptimizerservice
   service_agenttoolregistry -. implements .-> service_modeltoolset

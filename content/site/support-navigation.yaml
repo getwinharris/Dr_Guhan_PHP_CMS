@@ -1,0 +1,12 @@
+sections:
+  - section: Surgical consultations
+    links:
+      - /about: About Dr. Guhan
+      - /campaigns: Consultation options
+      - /contact: Request a consultation
+      - /blog: Patient guides
+  - section: Your account
+    links:
+      - /account/therapy: Service requests
+      - /account/dashboard/orders: Past receipts
+      - /account/dashboard/install: Install app

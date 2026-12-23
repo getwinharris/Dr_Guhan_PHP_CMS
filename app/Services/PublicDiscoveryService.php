@@ -106,7 +106,7 @@ final class PublicDiscoveryService {
             return;
         }
         $links = ['About' => '/about', 'Contact' => '/contact'];
-        if ($modules['campaigns']) $links += ['Programs' => '/#programs', 'Services' => '/campaigns'];
+        if ($modules['campaigns']) $links += SiteProfileService::practice() ? ['Consultations'=>'/campaigns'] : ['Programs' => '/#programs', 'Services' => '/campaigns'];
         if (SiteProfileService::referenceEnabled()) $links['Our Focus Areas'] = '/#focus-areas';
         if ($modules['blog']) $links['Journal'] = '/blog';
         $links += ['Assistant guide' => '/ai-assistants', 'Public directory' => '/llms.txt',

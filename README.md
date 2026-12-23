@@ -1,10 +1,19 @@
 ---
-title: bapXcms — service-first CMS and CRM
-description: Independent PHP/MySQL service-first white-label CMS and CRM, with Nebo Wellness as the reference deployment.
+title: Dr. Guhan Ramasamy | Saaga Surgical Centre
+description: Personal portfolio, patient guides and consultation enquiries for Dr. Guhan Ramasamy in Coimbatore.
 category: root
 ---
 
-# bapXcms — Nebo Wellness reference deployment
+# Dr. Guhan Ramasamy
+
+The portfolio uses the independent installation marker, the public defaults in
+`config/practice.php` and the journal in `content/site/blog`. Owner-published
+settings override the defaults. The portrait is an AI-assisted studio image
+based on supplied reference photos. The logo belongs to Saaga Surgical Centre.
+
+For this deployment, read [Guhan hosting](docs/deployment-hostinger.md#guhan-hosting)
+before running the CLI. Keep the tracked encrypted envelope intact. Plaintext
+developer configuration belongs only in the ignored `.env.local` file.
 
 PHP 8.2 web application for small PHP hosting with a `public_html` deployment. It uses
 server-rendered PHP templates, hosted MySQL as the primary runtime store, Markdown
@@ -244,7 +253,7 @@ flowchart LR
     Form --> Submit[Campaign submission and receipt]
 ```
 
-[Issue #125](https://github.com/getwinharris/nebowellness_php_cms/issues/125)
+[Issue #125](https://github.com/getwinharris/Dr_Guhan_PHP_CMS/issues/125)
 also tracks reusable FAQ and call-to-action definitions. Those remain planned.
 
 ```mermaid
@@ -411,11 +420,11 @@ settings and a disposable checkout. It does not deploy. Automatic branch PR
 creation is restricted to the canonical repository. Independent installations
 open their own PRs and explicitly configure their own hosting.
 
-## Nebo deployment
+## Guhan deployment
 
-`getwinharris/nebowellness_php_cms` is the deployment repository. The one-time Hostinger
+`getwinharris/Dr_Guhan_PHP_CMS` is the deployment repository. The one-time Hostinger
 Git integration tracks `main`; changes merged to `main` are pulled to the live site at
-https://nebowellness.com/. After merge, verify the deployed revision and live route health—merge
+https://drguhanramasamy.com/. After merge, verify the deployed revision and live route health—merge
 status alone is not deployment proof. See `docs/README.md`, `docs/deployment-hostinger.md`,
 `AGENTS.md`, and `docs/systematic-map.mmd` for the verified navigation and operating contracts.
 

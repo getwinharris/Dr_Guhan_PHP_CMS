@@ -16,6 +16,7 @@ final class SeoService {
         $this->defaultOgImage=$legacy
             ? ($configuredOgImage!==''&&!str_contains(strtolower($configuredOgImage),'sripanchami')?$configuredOgImage:self::publicUrl('/assets/images/nebo-clinic-hero.webp'))
             : ($this->profile['logo_url']!==''?self::publicUrl($this->profile['logo_url']):'');
+        if (SiteProfileService::practice()) $this->defaultOgImage=self::publicUrl('/assets/images/practice/dr-guhan-ramasamy.webp');
         $this->twitterHandle=$legacy?($secrets['seo_twitter_handle']??''):'';
         $this->telephone=(new ClinicContactService())->channels()['phones'];
     }
@@ -59,6 +60,7 @@ final class SeoService {
             $labels=['home'=>'','about'=>'About','contact'=>'Contact','campaigns'=>'Services','campaign'=>'Service',
                 'blog'=>'Blog & updates','blog.post'=>'Article','blog.category'=>'Articles','privacy'=>'Privacy policy','terms'=>'Terms & conditions',
                 'login'=>'Sign in','register'=>'Create account','forgot-password'=>'Forgot password','reset-password'=>'Reset password','account'=>'My account','admin'=>'Admin panel'];
+            if (SiteProfileService::practice()) $labels['blog']='Patient guides';
             $label=$labels[$key]??'';
             $private=in_array($key,['login','register','forgot-password','reset-password','account','admin'],true);
             return ['title'=>$label!==''?$label.' – '.$name:($this->profile['tagline']!==''?$name.' – '.$this->profile['tagline']:$name),

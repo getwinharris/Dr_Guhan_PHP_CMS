@@ -346,7 +346,7 @@
     try {
         for (let i = sessionStorage.length - 1; i >= 0; i--) {
             const key = sessionStorage.key(i);
-            if (/^nebo-support-chat-(?:guest|[a-f0-9]{64})(?::turns-v2)?$/.test(key)) sessionStorage.removeItem(key);
+            if (/^(?:nebo|practice)-support-chat-(?:guest|[a-f0-9]{64})(?::turns-v2)?$/.test(key)) sessionStorage.removeItem(key);
         }
     } catch {
         // The current conversation lives in the PHP session when local storage is blocked.
