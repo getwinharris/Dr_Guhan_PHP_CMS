@@ -4061,6 +4061,18 @@
         "cms-07"
       ],
       "summary": "Reviewed the homepage guide sequence with rea-wp-block-themes and rea-wpds. Use the published metadata inventory once, keep configured leads in order, and preserve accessible links, reduced motion and a no-script scrolling fallback. No change to publication permission, storage or coverage. See tests/guhan-installation.test.cjs and tests/browser/patient-guides.cjs."
+    },
+    {
+      "id": "19-home-questions-and-topic-guides",
+      "date": "2026-12-23",
+      "issues": [
+        19
+      ],
+      "components": [
+        "cms-01",
+        "cms-07"
+      ],
+      "summary": "Reviewed the shared BlogService topic art lookup, icon-only individual guide links, independent home rows and pointer and touch feedback with rea-wp-block-themes and rea-wpds. No change to publication permissions, writes or coverage. See tests/guhan-installation.test.cjs and tests/browser/patient-guides.cjs."
     }
   ]
 }

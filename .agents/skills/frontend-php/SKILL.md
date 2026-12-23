@@ -189,9 +189,11 @@ reduced motion. Decorations must ignore hit testing and disappear when the
 pointer leaves. On verification forms, check the disabled button contrast,
 live status text, wrong code, resend and changing email after verification.
 
-For the homepage guide loop, compare the ordered card URLs with published
-guide metadata. Test moving from last to first and back with no duplicates,
-swiping both ways, pausing, resuming and focusing a card during movement.
-Verify the visible links on both sides of 744px and 1000px. Reduced motion
-must leave manual controls usable. Without scripts, check native horizontal
-scrolling and that no card is inert.
+Compare homepage question URLs with published guide metadata and the topic
+links and artwork with /blog. Check opposite directions, wraparound, swipes,
+keyboard focus during movement and arrow controls for both rows. Hold a mouse
+or finger on one card for longer than a full step. Only that card should grow
+and the row should resume on release or exit. Verify the visible links on both
+sides of 744px and 1000px. Reduced motion must leave manual controls usable.
+Without scripts, check native horizontal scrolling and that no card is inert.
+Check the pointer tracks without lag and the droplets clear after each press.

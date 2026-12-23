@@ -44,8 +44,8 @@ query_examples:
   - "rg -n -B4 -A12 'type: \"skill\"' .agents/index.yaml"
   - "rg -n '<term>' docs/project-index.json .agents/map.mmd .agents/index.yaml"
 summary:
-  concepts: 482
-  relationships: 540
+  concepts: 483
+  relationships: 542
   by_type:
     blog: 50
     controller: 14
@@ -55,7 +55,7 @@ summary:
     schema: 27
     service: 80
     skill: 32
-    view: 76
+    view: 77
 concepts:
   - id: "blog:abdominal-wall-reconstruction"
     type: "blog"
@@ -5043,6 +5043,14 @@ concepts:
     tags:
       - "code"
       - "view"
+  - id: "view:partials/practice-reading"
+    type: "view"
+    title: "partials/practice-reading"
+    description: "PHP template: partials/practice-reading"
+    resource: "views/partials/practice-reading.php"
+    tags:
+      - "code"
+      - "view"
   - id: "view:partials/site-navigation"
     type: "view"
     title: "partials/site-navigation"
@@ -6848,6 +6856,12 @@ relationships:
     relation: "includes"
   - from: "view:partials/cms-page-document"
     to: "view:partials/cms-dynamic-section"
+    relation: "includes"
+  - from: "view:partials/practice-introduction"
+    to: "view:partials/practice-reading"
+    relation: "includes"
+  - from: "view:partials/practice-reading"
+    to: "view:partials/care-icon"
     relation: "includes"
   - from: "view:partials/site-navigation"
     to: "view:partials/care-icon"

@@ -73,94 +73,61 @@
             if (note.open && !note.contains(event.target)) note.open = false;
         });
     }
-
-    const paths = document.querySelector('.care-paths');
-    if (!paths) return;
-    const previews = [...paths.querySelectorAll('.care-path button')];
-    function show(selected) {
-        previews.forEach(button => {
-            button.setAttribute('aria-expanded', String(selected === button));
-            document.getElementById(button.getAttribute('aria-controls')).hidden = selected !== button;
-        });
-    }
-    previews.forEach(button => {
-        button.hidden = false;
-        button.addEventListener('click', event => {
-            const open = button.getAttribute('aria-expanded') === 'true';
-            show(open ? null : button);
-            if (open) return;
-            const panel = document.getElementById(button.getAttribute('aria-controls'));
-            // Keyboard users should reach the opened guides before the other preview buttons.
-            if (event.detail === 0) panel.querySelector('a')?.focus({preventScroll:true});
-            requestAnimationFrame(() => {
-                if (panel.hidden) return;
-                const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-                panel.scrollIntoView({block:'nearest', behavior:reduce ? 'instant' : 'smooth'});
-            });
-        });
-    });
-    paths.addEventListener('keydown', event => {
-        if (event.key !== 'Escape') return;
-        const open = paths.querySelector('[aria-expanded="true"]');
-        if (open) {
-            show(null);
-            open.focus();
-        }
-    });
 })();
 
-// The native cursor and touch gestures stay in control. Only the decoration follows the pointer.
+// A decorative bubble follows the native cursor without taking over hit testing.
 (() => {
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    const ring = document.createElement('span');
-    ring.className = 'practice-pointer';
-    ring.setAttribute('aria-hidden', 'true');
-    const editable = 'input, textarea, select, [contenteditable], [role="textbox"], iframe, video';
+    const quiet = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+    const bubble = document.createElement('span');
+    bubble.className = 'practice-pointer';
+    bubble.setAttribute('aria-hidden', 'true');
+    const editable = 'input, textarea, select, [contenteditable], [role="textbox"], iframe, video, dialog';
     const interactive = 'a, button, summary, label, [role="button"]';
-    let x = 0, y = 0, targetX = 0, targetY = 0, frame = 0;
+    const hide = () => bubble.remove();
 
-    function hide() {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        ring.remove();
-    }
-    function follow() {
-        x += (targetX - x) * .26;
-        y += (targetY - y) * .26;
-        ring.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
-        frame = Math.abs(x - targetX) + Math.abs(y - targetY) > .3 ? requestAnimationFrame(follow) : 0;
-    }
-    document.addEventListener('pointermove', event => {
-        if (reduce.matches || event.pointerType !== 'mouse' || event.buttons ||
-            event.target.closest(editable) || event.target.closest('dialog')) {
-            if (ring.isConnected) hide();
+    function follow(event) {
+        if (quiet.matches || event.pointerType !== 'mouse' || event.target.closest(editable)) {
+            hide();
             return;
         }
-        targetX = event.clientX;
-        targetY = event.clientY;
-        if (!ring.isConnected) {
-            x = targetX;
-            y = targetY;
-            document.body.append(ring);
-        }
-        ring.classList.toggle('is-link', !!event.target.closest(interactive));
-        if (!frame) follow();
+        bubble.style.transform = 'translate3d(' + event.clientX + 'px,' + event.clientY + 'px,0)';
+        bubble.classList.toggle('is-link', !!event.target.closest(interactive));
+        if (!bubble.isConnected) document.body.append(bubble);
+    }
+
+    document.addEventListener('pointermove', event => {
+        if (event.buttons) hide();
+        else follow(event);
     }, {passive:true});
     document.addEventListener('pointerdown', event => {
-        if (event.pointerType !== 'mouse') hide();
-        if (reduce.matches || !event.isPrimary || event.button !== 0 || event.target.closest(editable)) return;
-        const wave = document.createElement('span');
-        wave.className = 'practice-tap';
-        wave.setAttribute('aria-hidden', 'true');
-        wave.style.left = event.clientX + 'px';
-        wave.style.top = event.clientY + 'px';
-        document.body.append(wave);
-        wave.addEventListener('animationend', () => wave.remove(), {once:true});
-        setTimeout(() => wave.remove(), 750);
+        if (!event.isPrimary || event.button !== 0) return;
+        follow(event);
+        if (quiet.matches || event.target.closest(editable)) return;
+        if (bubble.isConnected && bubble.animate) {
+            bubble.getAnimations().forEach(animation => animation.cancel());
+            bubble.animate([
+                {scale:'1'}, {scale:'1.18', offset:.13}, {scale:'0', offset:.2},
+                {scale:'0', offset:.52}, {scale:'1.08', offset:.9}, {scale:'1'}
+            ], {duration:410, easing:'ease-out'});
+        }
+        const pop = document.createElement('span');
+        pop.className = 'practice-tap';
+        pop.setAttribute('aria-hidden', 'true');
+        pop.style.left = event.clientX + 'px';
+        pop.style.top = event.clientY + 'px';
+        for (let i = 0; i < 7; i++) {
+            const drop = document.createElement('i');
+            drop.style.setProperty('--angle', (i * 360 / 7 + 12) + 'deg');
+            pop.append(drop);
+        }
+        document.body.append(pop);
+        setTimeout(() => pop.remove(), 580);
     }, {passive:true});
     document.addEventListener('pointerleave', hide);
     document.addEventListener('pointercancel', hide);
     document.addEventListener('keydown', hide);
+    document.addEventListener('scroll', hide, {passive:true});
     window.addEventListener('blur', hide);
-    reduce.addEventListener('change', hide);
+    window.addEventListener('pagehide', hide);
+    quiet.addEventListener('change', hide);
 })();

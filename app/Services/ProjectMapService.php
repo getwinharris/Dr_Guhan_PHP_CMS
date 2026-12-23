@@ -44,10 +44,12 @@ final class ProjectMapService {
         'public/campaign' => ['visit-checklist', 'campaign-enquiry', 'campaign-overview'],
         'layouts/app' => ['care-icon'],
         'partials/site-navigation' => ['care-icon'],
+        'partials/practice-introduction' => ['practice-reading'],
+        'partials/practice-reading' => ['care-icon'],
         'partials/visit-checklist' => ['care-icon'],
         'partials/cms-page-document' => ['cms-dynamic-section'],
     ];
-    public const SHARED_VIEWS = ['admin/_site-navigation', 'partials/site-navigation', 'partials/chat-directory', 'partials/account-landscape', 'account/_nav', 'admin/_campaign-fields', 'admin/_campaign-details', 'admin/_cashfree', 'layouts/admin', 'layouts/app', 'partials/care-icon', 'partials/home-figures', 'partials/practice-introduction', 'partials/practice-email', 'partials/visit-checklist', 'partials/therapy-products', 'partials/campaign-overview', 'partials/campaign-enquiry', 'partials/cms-page-document', 'partials/cms-text-section', 'partials/cms-dynamic-section', 'public/404'];
+    public const SHARED_VIEWS = ['admin/_site-navigation', 'partials/site-navigation', 'partials/chat-directory', 'partials/account-landscape', 'account/_nav', 'admin/_campaign-fields', 'admin/_campaign-details', 'admin/_cashfree', 'layouts/admin', 'layouts/app', 'partials/care-icon', 'partials/home-figures', 'partials/practice-introduction', 'partials/practice-reading', 'partials/practice-email', 'partials/visit-checklist', 'partials/therapy-products', 'partials/campaign-overview', 'partials/campaign-enquiry', 'partials/cms-page-document', 'partials/cms-text-section', 'partials/cms-dynamic-section', 'public/404'];
     public const KNOWN_UNWIRED_COLLECTIONS = ['wallet_transactions'];
 
     /** Public reads have fixed routes and handlers. An ability name is never taken from user input. */

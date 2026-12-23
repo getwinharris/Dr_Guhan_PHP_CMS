@@ -7,11 +7,11 @@ flowchart LR
   classDef arch fill:#f1f5f9,stroke:#475569,color:#1e293b
   classDef nav fill:#fff7ed,stroke:#c2410c,color:#7c2d12
 
-  subgraph ARCH["Architecture Overview — 131 routes, 14 controllers, 80 services, 76 views, 0 data files, 22 tools"]
+  subgraph ARCH["Architecture Overview — 131 routes, 14 controllers, 80 services, 77 views, 0 data files, 22 tools"]
     arch_routes["> Routes: 131 (Public + Auth + Payment + Admin + Support)"]:::arch
     arch_ctrl["> Controllers: 14"]:::arch
     arch_svc["> Services: 80"]:::arch
-    arch_views["> Views: 76"]:::arch
+    arch_views["> Views: 77"]:::arch
     arch_data["> Collections: 27 schema | 0 files"]:::arch
     arch_tools["> Tools: 22"]:::arch
     arch_gaps["> Gaps: 17"]:::arch
@@ -355,6 +355,7 @@ flowchart LR
     view_partials_home_figures["partials/home-figures"]:::code
     view_partials_practice_email["partials/practice-email"]:::code
     view_partials_practice_introduction["partials/practice-introduction"]:::code
+    view_partials_practice_reading["partials/practice-reading"]:::code
     view_partials_site_navigation["partials/site-navigation"]:::code
     view_partials_therapy_products["partials/therapy-products"]:::code
     view_partials_visit_checklist["partials/visit-checklist"]:::code
@@ -824,6 +825,8 @@ flowchart LR
   view_public_campaign -. includes .-> view_partials_campaign_overview
   view_layouts_app -. includes .-> view_partials_care_icon
   view_partials_site_navigation -. includes .-> view_partials_care_icon
+  view_partials_practice_introduction -. includes .-> view_partials_practice_reading
+  view_partials_practice_reading -. includes .-> view_partials_care_icon
   view_partials_visit_checklist -. includes .-> view_partials_care_icon
   view_partials_cms_page_document -. includes .-> view_partials_cms_dynamic_section
   view_admin_integrations -. includes .-> view_admin_cashfree
