@@ -8393,7 +8393,7 @@ main:has(> :is(.campaign-index, .campaign-page)) { padding-block-start: 0; paddi
 .practice-bar__social .nebo-care-icon {width:18px;height:18px}
 .practice-bar a:hover {color:#c6e8dc;text-decoration:underline}
 .surgical-practice .site-header {background:#fff;min-height:78px;padding:7px var(--practice-gutter);color:var(--pine);border-color:#143a3717}
-.surgical-practice .site-header:has(.practice-dropdown[open]) {box-shadow:0 1px 0 #103b3726}
+.surgical-practice .site-header:has(.practice-dropdown[open]) {box-shadow:var(--shadow-sm)}
 .surgical-practice .site-header .menu-toggle {border-radius:50%}
 .surgical-practice .site-header .menu-toggle:is(:hover,:focus-visible) {background:#e7f2ec}
 .surgical-practice .site-header .header-book,.practice-button {display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:0 21px;min-height:46px;background:var(--color-primary);color:var(--primary-ink);border:0;font-size:.93rem;font-weight:550;letter-spacing:-.015em;border-radius:7px;text-decoration:none;text-transform:none}
@@ -8452,7 +8452,7 @@ html:has(#practice-finder[open]) {overflow:hidden}
 .practice-dropdown__panel {
     position:absolute;inset-inline:0;top:100%;margin:auto;display:grid;grid-template-columns:235px minmax(0,1fr);
     width:min(900px,90vw);padding:20px;gap:28px;max-height:calc(100dvh - 150px);overflow:auto;
-    background:#fff;box-shadow:0 26px 56px -18px #103b3745;border:1px solid #dbe3dd;
+    background:#fff;box-shadow:var(--shadow-xl);border:1px solid #dbe3dd;
     border-radius:0 0 20px 20px;white-space:normal;overscroll-behavior:contain
 }
 .practice-dropdown__art {display:flex;flex-direction:column;background:var(--paper);overflow:hidden;border-radius:12px}
@@ -8492,7 +8492,7 @@ html:has(#practice-finder[open]) {overflow:hidden}
 .practice-hero__visual {position:relative;isolation:isolate;width:100%;aspect-ratio:1.06}
 .practice-hero__visual::before {
     content:"";position:absolute;inset:7% 4% 0 13%;background:#076d64;border-radius:50% 50% 49% 8%;
-    transform:rotate(8deg);box-shadow:0 24px 65px #164c4224
+    transform:rotate(8deg);box-shadow:var(--shadow-lg)
 }
 .practice-hero__portrait {
     position:absolute;inset:2% 9% 2% 9%;overflow:hidden;background:#eef4e9;
@@ -8503,7 +8503,7 @@ html:has(#practice-finder[open]) {overflow:hidden}
 .practice-pulse {position:absolute;width:35%;left:-5%;top:45%;color:#0b766e;filter:drop-shadow(0 1px 1px white);pointer-events:none}
 .practice-visit-note {
     position:absolute;left:0;bottom:7%;max-width:90%;border:1px solid white;border-radius:18px;
-    color:var(--pine);background:#fffffff5;box-shadow:0 14px 32px #07393224;backdrop-filter:blur(12px)
+    color:var(--pine);background:#fffffff5;box-shadow:var(--shadow-md);backdrop-filter:blur(12px)
 }
 .practice-visit-note summary {display:flex;align-items:center;gap:15px;list-style:none;cursor:pointer;padding:17px 20px;font-size:1rem;font-weight:650}
 .practice-visit-note summary::-webkit-details-marker {display:none}
@@ -8523,7 +8523,7 @@ html:has(#practice-finder[open]) {overflow:hidden}
 .practice-intro,.practice-feature p:not(.practice-kicker),.practice-resources p:not(.practice-kicker) {color:#415e5a;font-size:clamp(1rem,1.24vw,1.22rem);line-height:1.64;max-width:46ch;margin:20px 0 0}
 .practice-hero__actions {display:flex;gap:20px 30px;align-items:center;flex-wrap:wrap;margin-top:32px}
 .practice-button {min-height:54px;gap:20px;padding-inline:23px;font-size:1rem}
-.practice-hero .practice-button,.practice-resources .practice-button {border-radius:100px;box-shadow:0 9px 18px #00676022}
+.practice-hero .practice-button,.practice-resources .practice-button {border-radius:100px;box-shadow:var(--shadow-md)}
 .practice-play {display:inline-flex;align-items:center;gap:11px;font-size:.97rem;color:var(--pine);font-weight:600;text-decoration:none}
 .practice-play span {border-radius:50%;display:grid;place-items:center;width:45px;height:45px;border:1px solid var(--color-primary);color:var(--color-primary)}
 .practice-play:hover span {color:#fff;background:var(--color-primary)}
@@ -8565,15 +8565,15 @@ html:has(#practice-finder[open]) {overflow:hidden}
     @keyframes practice-orbit {from {rotate:-13deg;opacity:.15} to {rotate:0deg;opacity:1}}
     .practice-orbits {transform-origin:50% 0;animation:practice-orbit 1.8s ease-out;transition:translate .6s ease-out}
     .practice-pulse path {stroke-dasharray:1;animation:practice-sign 1.7s .35s ease-in-out backwards}
-    .practice-hero__visual:is(:hover,:focus-within) .practice-pulse path {animation:practice-sign 1.4s ease-in-out 2}
+    .practice-hero__visual:hover:not(:focus-within) .practice-pulse path {animation:practice-sign 1.4s ease-in-out 2}
     .practice-visit-note[open]>div {animation:practice-enter .32s ease-out}
     .care-path,.care-path img,.practice-reading__grid>a,.practice-resources__links a {transition:transform .38s ease,background-color .3s ease}
-    .care-path:is(:hover,:focus-within),.practice-reading__grid>a:is(:hover,:focus-visible) {transform:translateY(-5px)}
-    .care-path:is(:hover,:focus-within) img {transform:scale(1.05)}
-    .practice-resources__links a:is(:hover,:focus-visible) {transform:translateX(6px)}
+    .care-path:hover:not(:focus-within),.practice-reading__grid>a:hover:not(:focus-within) {transform:translateY(-5px)}
+    .care-path:hover:not(:focus-within) img {transform:scale(1.05)}
+    .practice-resources__links a:hover:not(:focus-within) {transform:translateX(6px)}
     .practice-dropdown[open] .practice-dropdown__panel,#practice-finder[open],.care-preview:not([hidden]) {animation:practice-enter .25s ease-out}
     .care-path button::after,.practice-play span,.practice-nav summary::after {transition:transform .25s ease,background-color .25s ease,color .25s ease}
-    .practice-play:is(:hover,:focus-visible) span {transform:translateY(-3px) scale(1.08)}
+    .practice-play:hover:not(:focus-within) span {transform:translateY(-3px) scale(1.08)}
 }
 .practice-feature,.practice-resources,.practice-reading>div {width:var(--practice-container);margin:auto;padding-block:clamp(66px,7vw,122px)}
 .practice-feature,.practice-resources {display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center}
@@ -8588,7 +8588,7 @@ html:has(#practice-finder[open]) {overflow:hidden}
 .practice-reading {background:linear-gradient(125deg,#e2f1e9,#f4f6ed)}
 .practice-reading header {display:flex;align-items:end;justify-content:space-between;gap:22px;flex-wrap:wrap;margin-bottom:44px}
 .practice-reading__grid {display:grid;grid-template-columns:repeat(3,1fr);gap:3%}
-.practice-reading__grid>a {color:var(--pine);text-decoration:none;background:#fff;padding:12px 12px 26px;border-radius:18px;box-shadow:0 8px 30px #133f3409}
+.practice-reading__grid>a {color:var(--pine);text-decoration:none;background:#fff;padding:12px 12px 26px;border-radius:18px;box-shadow:var(--shadow-sm)}
 .practice-reading__grid>a>:is(span,h3,p) {padding-inline:10px}
 .practice-reading__grid>a>span {display:block;margin:24px 0 12px;text-transform:uppercase;color:var(--clay);font-size:.76rem;font-weight:650;letter-spacing:.1em}
 .surgical-practice .practice-reading h3 {font-size:clamp(1.55rem,2.1vw,2.4rem);line-height:1.25;letter-spacing:-.035em}
@@ -8660,7 +8660,7 @@ html:has(#practice-finder[open]) {overflow:hidden}
     .care-path a>img {aspect-ratio:1.22}
     .care-path a>span {padding:12px 10px 0}
     .care-path strong {font-size:clamp(1rem,4.4vw,1.28rem)}
-    .care-path button:not([hidden]) {top:6px;right:6px;background:#fffffff2;box-shadow:0 2px 10px #113c3821}
+    .care-path button:not([hidden]) {top:6px;right:6px;background:#fffffff2;box-shadow:var(--shadow-sm)}
     .care-path button:is(:hover,[aria-expanded="true"]) {background:var(--pine)}
     .care-preview:not([hidden]) {display:block;padding:22px 0 0;margin-top:22px}
     .care-preview img {width:72px;float:right;margin-left:12px}
@@ -8725,10 +8725,10 @@ html:has(#practice-finder[open]) {overflow:hidden}
     transform:rotate(-13deg);
 }
 .guide-plate::after {inset:-6% -4%;transform:rotate(12deg);border-color:#b26c4f99}
-.guide-plate .guide-illustration {border-radius:50%;box-shadow:0 12px 32px #174d3830,0 0 0 7px #fff9}
+.guide-plate .guide-illustration {border-radius:50%;outline:7px solid #fff9;box-shadow:var(--shadow-md)}
 .guide-caption {
     display:grid;align-content:center;background:var(--guide-ink);color:#fffdf6;position:relative;
-    margin:-8% 0 0;padding:20px 62px 20px 24px;border-radius:10px;box-shadow:0 12px 28px #173e321f;
+    margin:-8% 0 0;padding:20px 62px 20px 24px;border-radius:10px;box-shadow:var(--shadow-md);
     font:500 clamp(1.35rem,1.93vw,1.86rem)/1.17 var(--font-serif);letter-spacing:-.022em;
 }
 .guide-caption .guide-label {font:600 .67rem/1.4 var(--font-main);color:#f1c4a1;letter-spacing:.13em;margin-bottom:7px}
@@ -8754,7 +8754,7 @@ html:has(#practice-finder[open]) {overflow:hidden}
 .guide-search [role=status]:empty {display:none}
 .guide-library--topic .guide-mast h1 {font-size:clamp(3rem,5.4vw,5.2rem);margin-top:6px}
 .guide-search .guide-label {margin:0 0 10px}
-.guide-search__control {display:flex;align-items:center;gap:12px;padding-inline:18px 8px;border:1px solid #8ba59a;background:#fffefa;border-radius:8px;color:var(--guide-link);box-shadow:0 5px 16px #164b3c0d}
+.guide-search__control {display:flex;align-items:center;gap:12px;padding-inline:18px 8px;border:1px solid #8ba59a;background:#fffefa;border-radius:8px;color:var(--guide-link);box-shadow:var(--shadow-sm)}
 .guide-search__control:focus-within {outline:2px solid var(--guide-link);outline-offset:2px}
 .guide-search__control svg {flex:none}
 .guide-search__control input[type=search] {flex:1;min-width:0;width:100%;margin:0;padding:0;color:var(--guide-ink);font:inherit;font-size:1rem;height:56px;outline:none;box-shadow:none;border:none;background:none}
@@ -8824,8 +8824,8 @@ html:has(#practice-finder[open]) {overflow:hidden}
     .guide-slide:not([hidden]) .guide-plate,.guide-lead .guide-plate {animation:plate-reveal .65s cubic-bezier(.22,1,.36,1) backwards}
     .guide-slide:not([hidden]) .guide-caption {animation:guide-arrival .42s .08s cubic-bezier(.22,1,.36,1) backwards}
     .guide-plate::before,.guide-plate::after {transition:transform .8s cubic-bezier(.22,1,.36,1)}
-    .guide-slide:is(:hover,:focus-visible) .guide-plate::before {transform:rotate(-24deg)}
-    .guide-slide:is(:hover,:focus-visible) .guide-plate::after {transform:rotate(23deg)}
+    .guide-slide:hover:not(:focus-within) .guide-plate::before {transform:rotate(-24deg)}
+    .guide-slide:hover:not(:focus-within) .guide-plate::after {transform:rotate(23deg)}
     .guide-paging button {transition:color .22s,background-color .22s}
     @keyframes plate-reveal {from {opacity:.45;transform:translateY(9px) scale(.95) rotate(-3deg)}}
 }
@@ -9516,14 +9516,14 @@ body:has(.guide-viewer[open]) {overflow:hidden}
 .surgical-practice .visit-route a:hover {text-decoration:underline;text-underline-offset:6px}
 .surgical-practice .visit-route svg {width:24px;height:24px;color:#f1c6a7}
 @media (prefers-reduced-motion:no-preference) {
-    @keyframes bio-revolve {from {transform:rotate(10deg)} to {transform:rotate(65deg)}}
-    .surgical-practice .bio-orbit::after {animation:bio-revolve 14s ease-in-out infinite alternate}
+    @keyframes bio-revolve {from {transform:rotate(10deg)} to {transform:rotate(35deg)}}
+    .surgical-practice .bio-orbit::after {animation:bio-revolve 1.5s ease-out}
     .surgical-practice .visit-progress progress::-webkit-progress-value {transition:width .4s ease-out}
     .surgical-practice .visit-showcase:not(.is-compact) .visit-selected :is(img,.therapy-feature__body,.therapy-product__body),
     .surgical-practice .bio-timeline.is-chronological li {animation:visit-open .4s ease-out}
     .surgical-practice .visit-selector button {transition:background-color .24s,color .24s}
     .surgical-practice .visit-route svg {transition:transform .25s}
-    .surgical-practice .visit-route a:is(:hover,:focus-visible) svg {transform:translateY(-4px)}
+    .surgical-practice .visit-route a:hover:not(:focus-within) svg {transform:translateY(-4px)}
 }
 @media(max-width:900px) {
     .surgical-practice .bio-orbit {width:min(68%,340px);grid-row:1}

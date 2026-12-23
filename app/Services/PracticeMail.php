@@ -97,7 +97,14 @@ final class PracticeMail
     private static function fields(array $rows): string
     {
         $palette = (new SiteProfileService())->published()['palette'];
-        $html = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' . $palette['palette_canvas'] . ';border-left:3px solid ' . $palette['palette_primary'] . ';table-layout:fixed">';
+        $canvas = $palette['palette_canvas'];
+        // Inherited practice colours may differ from defaults used when the canvas was saved.
+        foreach (['palette_text', 'palette_link'] as $key) {
+            if (BrandAssetService::contrast($palette[$key], $canvas) < 4.5) {
+                $palette[$key] = BrandAssetService::contrast('#000000', $canvas) >= 4.5 ? '#000000' : '#FFFFFF';
+            }
+        }
+        $html = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="' . $canvas . '" style="background:' . $canvas . ';border-left:3px solid ' . $palette['palette_primary'] . ';table-layout:fixed">';
         foreach ($rows as $label => $value) {
             if (is_int($label)) [$label, $value] = $value;
             if (trim((string)$value) === '') continue;

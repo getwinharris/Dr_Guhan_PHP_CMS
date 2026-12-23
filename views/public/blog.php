@@ -58,7 +58,7 @@ if ($isLibrary) {
         <div aria-live="polite" aria-atomic="true">
           <?php foreach ($features as $index => $feature):
               $key = $feature['category'];
-              $art = ($feature['image'] ?? '') ?: $topicArt[$key];
+              $art = ($feature['image'] ?? '') ?: ($feature['og_image'] ?? '') ?: $topicArt[$key];
           ?>
           <a class="guide-slide" href="/blog/<?= e(rawurlencode($feature['slug'])) ?>"<?= $index ? ' hidden' : '' ?>>
             <span class="guide-plate"><img class="guide-illustration" src="<?= e($art) ?>" alt="" width="640" height="480" <?= $index ? 'loading="lazy"' : 'fetchpriority="high"' ?>></span>

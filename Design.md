@@ -807,13 +807,16 @@ leave restored and edited text intact.
 Practice pages pair forest headings and italic accents with a paper background,
 clay labels and the published primary action colour. Keep the surgeon's name
 legible against the dark profile cover. Visitors control the featured guide
-with buttons, arrow keys or a swipe. Keep the first feature and all article
+with buttons, arrow keys or a swipe. Prefer the guide image, then the saved
+editor cover, then the topic illustration. Keep the first feature and all article
 links available without scripts. Respect reduced motion and keep content
 usable before and after entrance animations.
 
 Practice emails use the same editorial colours from config/practice.php and
 the published action, link and text colours. Fall back to forest for text or
-links below 4.5:1 contrast on the white or paper panels. Centre the full horizontal logo
+links below 4.5:1 contrast on the white or paper panels. Check field labels and
+values separately against their published canvas, falling back to black or
+white if required. Centre the full horizontal logo
 at its natural aspect ratio on white, without a mask. Use a paper title panel,
 a single readable column and a clear next action. Include text identity and
 contact links even when images are blocked. The clinic receives the submitted

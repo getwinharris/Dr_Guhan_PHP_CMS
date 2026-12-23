@@ -226,3 +226,37 @@ test('practice mail separates clinic details, patient receipts and one-time code
   assert.match(reset,/https:\/\/example\.test\/reset\?token=fixture&a=1/);
   assert.doesNotMatch(disabled,/<img|tel:/);
 });
+
+test('featured guide respects explicit and editor-saved covers before topic artwork',
+  {skip:!fs.existsSync(path.join(cwd,'config/practice.php'))},()=>{
+  const covers=php(String.raw`
+    require 'app/bootstrap.php';
+    $__practice=true;
+    $activeCategory=null;
+    $categories=[['slug'=>'hernia','name'=>'Hernia']];
+    $topicArt=['hernia'=>'/topic.webp'];
+    $result=[];
+    foreach ([['image'=>'/custom.webp','og_image'=>'/editor.webp'],['image'=>'','og_image'=>'/editor.webp'],[]] as $cover) {
+      $posts=[$cover+['slug'=>'example','title'=>'Example','category'=>'hernia','summary'=>'Example']];
+      ob_start();
+      require 'views/public/blog.php';
+      preg_match('/class="guide-illustration" src="([^"]+)"/',ob_get_clean(),$match);
+      $result[]=$match[1]??null;
+    }
+    echo json_encode($result);
+  `);
+  assert.deepEqual(covers,['/custom.webp','/editor.webp','/topic.webp']);
+});
+
+test('receipt field text uses the contrast of the actual published canvas',
+  {skip:!fs.existsSync(path.join(cwd,'config/practice.php'))},()=>{
+  const receipt=php(String.raw`
+    require 'app/bootstrap.php';
+    (new ReflectionProperty(App\Services\SettingsService::class,'cache'))->setValue(null,
+      ['id'=>'app_settings','palette_canvas'=>'#888888','palette_link'=>'#121212']);
+    echo json_encode(App\Services\PracticeMail::receipt(['id'=>'example']));
+  `);
+  assert.match(receipt,/background:#888888/);
+  assert.match(receipt,/color:#000000"><span[^>]+>example/);
+  assert.match(receipt,/color:#121212;/);
+});
