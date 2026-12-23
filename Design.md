@@ -796,6 +796,14 @@ and surgical experience from consultations currently available to request. Prese
 the responsive portrait. Pair the surgeon’s introduction with a clear visit
 request and a separate path to education.
 
+On the practice About page, six chapter links lead to experience, the centre,
+visit preparation, educational resources, training and research. Keep the
+training years in the published order on first load. The reader can select a
+year, swipe, step through milestones, reverse their order or read the complete
+list. Keep the chosen year when changing views. Leave teaching appointments,
+memberships and workshops in native disclosures. Filter journal links by
+publication year. All years and papers remain readable without JavaScript.
+
 Desktop menus and the mobile drawer share published links. Group the library
 by topic and use the same topic illustrations for the corresponding articles
 unless an editor has supplied a cover. Keep article text, outlines and related
@@ -846,7 +854,9 @@ confirm the visit separately. Keep essential actions available as plain text.
 The practice homepage introduces the surgeon with a Visit profile link to
 /about. Keep the header and visit panel routes to the enquiry form. A translucent
 bubble stays centred on the mouse, grows over links and pops into droplets
-on press. Touch shows only the brief pop. Suppress effects over form fields.
+on press. Position the outer anchor at the event coordinates immediately.
+Scale and fade only the inner film. Leave each burst at its original press
+while the next bubble forms at the current pointer. Touch shows only the brief pop. Suppress effects over form fields.
 Keep the system pointer, keyboard focus, text entry and scrolling intact.
 Hide decorative feedback for reduced motion and forced colours.
 

@@ -78,8 +78,15 @@ async function check(browser, pages, width, js) {
                     [false,true,false]);
                 assert.equal(await page.locator('.practice-pointer.is-link').evaluate(el => getComputedStyle(el).pointerEvents), 'none');
                 await page.mouse.move(6, 500);
+                const centred = selector => page.locator(selector).evaluate(element => {
+                    const box = element.getBoundingClientRect();
+                    return Math.abs(box.x + box.width/2 - 6) < .5 && Math.abs(box.y + box.height/2 - 500) < .5;
+                });
+                assert.ok(await centred('.practice-pointer > span'));
                 await page.mouse.down();
                 assert.equal(await page.locator('.practice-tap i').count(), 7);
+                assert.ok(await centred('.practice-tap'));
+                assert.ok(await centred('.practice-pointer > span'));
                 await page.mouse.up();
                 await page.locator('.practice-tap').waitFor({state:'detached'});
                 await page.emulateMedia({reducedMotion:'reduce'});
@@ -116,6 +123,36 @@ async function check(browser, pages, width, js) {
         await checkLogo('.site-header .brand img');
         assert.equal(await page.locator('.bio-papers a[href^="https://"]').count(), 7);
         assert.equal(await page.locator('.bio-timeline li').count(), 6);
+        const shown = page.locator('.bio-timeline li:visible time');
+        const papers = page.locator('.bio-papers li:visible');
+        if (js) {
+            assert.equal(await shown.innerText(), '2025');
+            const year = page.locator('#bio-years button').nth(3);
+            await activate(year);
+            assert.equal(await shown.innerText(), '2019');
+            await year.press('ArrowRight');
+            assert.equal(await shown.innerText(), '2016');
+            await activate(page.locator('.bio-step button').last());
+            assert.equal(await shown.innerText(), '2012');
+            await activate(page.locator('.bio-chronology'));
+            assert.equal(await shown.innerText(), '2012');
+            assert.equal(await page.locator('#bio-years button').first().getAttribute('aria-pressed'), 'true');
+            await activate(page.locator('.bio-mode'));
+            assert.deepEqual(await shown.allTextContents(), ['2012','2016','2019','2021','2023','2025']);
+            await activate(page.locator('.bio-mode'));
+            assert.equal(await shown.innerText(), '2012');
+            await activate(page.locator('.bio-filter [data-year="2023"]'));
+            assert.equal(await papers.count(), 2);
+            assert.equal(await papers.locator('small').filter({hasText:'2023'}).count(), 2);
+            await activate(page.locator('.bio-filter button').first());
+        } else {
+            assert.equal(await shown.count(), 6);
+            assert.equal(await page.locator('#bio-years').isVisible(), false);
+            assert.equal(await page.locator('.bio-filter').isVisible(), false);
+        }
+        assert.equal(await papers.count(), 7);
+        await activate(page.locator('#training summary').first());
+        assert.ok(await page.locator('#training details[open] p').first().isVisible());
         await activate(page.locator('.bio-index a[href="#experience"]'));
         await page.waitForURL(origin+'/about#experience');
         await activate(page.locator('#experience summary').first());
