@@ -34,7 +34,9 @@ test('Guhan content is independent and publication remains owner controlled',{sk
     $record=['id'=>'app_settings','site_profile'=>['version'=>1,'published'=>$fields]];
     $blog=new App\Services\BlogService();
     $articles=$blog->all(false,['blog'=>true]);
-    echo json_encode([$p,App\Services\SiteProfileService::resolve($record)['name'],array_column($articles,'slug'),$blog->all(false,['blog'=>false])]);
+    $draft=App\Services\SiteProfileService::transition([], 'save_draft', $fields);
+    $identity=App\Services\SiteProfileService::publicIdentity(['id'=>'app_settings','site_profile'=>$draft]);
+    echo json_encode([$p,App\Services\SiteProfileService::resolve($record)['name'],array_column($articles,'slug'),$blog->all(false,['blog'=>false]),$identity]);
   `);
   assert.equal(result[0].name,'Dr. Guhan Ramasamy');
   assert.equal(result[0].public_email,'drguhanramasamy@gmail.com');
@@ -45,6 +47,8 @@ test('Guhan content is independent and publication remains owner controlled',{sk
   assert.ok(result[2].includes('hernia-repair') && result[2].includes('laparoscopic-surgery'));
   assert.doesNotMatch(JSON.stringify(result),/nebo|jankar/i);
   assert.deepEqual(result[3],[]);
+  assert.equal(result[4].name,result[0].name);
+  assert.deepEqual(result[4].phones,['+919080484865']);
 });
 
 test('the Guhan bridge fails closed without a distinct credential',()=>{
@@ -59,4 +63,32 @@ test('the Guhan bridge fails closed without a distinct credential',()=>{
     echo json_encode([$missing,$same,$read()===str_repeat('b',64)]);
   `);
   assert.deepEqual(values,['','',true]);
+});
+
+test('the hosted CLI resolves only the sealed bridge credential before a remote read',()=>{
+  const parent=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'guhan-cli-'));
+  const root=path.join(parent,'public_html');
+  try {
+    for(const file of ['cli/bapXcms','app/bootstrap.php','app/Services/DeploymentDatabase.php','app/Services/EnvService.php','config/database.php']) {
+      fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});
+      fs.copyFileSync(path.join(cwd,file),path.join(root,file));
+    }
+    execFileSync('php',['-r',String.raw`
+      $key=openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_RSA,'private_key_bits'=>3072]);
+      $data=['dbname'=>'fixture','user'=>'local','pass'=>'fixture#','remote_pass'=>str_repeat('b',64)];
+      openssl_public_encrypt(json_encode($data),$cipher,openssl_pkey_get_details($key)['key'],OPENSSL_PKCS1_OAEP_PADDING);
+      openssl_pkey_export_to_file($key,'../.guhan-database.pem');
+      chmod('../.guhan-database.pem',0600);
+      file_put_contents('.env',"APP_URL=https://drguhanramasamy.com\nBAPX_SEALED_DATABASE=".base64_encode($cipher)."\n");
+    `],{cwd:root,env:{PATH:process.env.PATH}});
+    fs.writeFileSync(path.join(parent,'curl'),`#!/usr/bin/env bash
+set -eu
+[[ "$1" == -H && "$2" == @/dev/fd/* ]] || exit 1
+read -r header < "\${2#@}"
+[[ "$header" == "Authorization: Bearer ${'b'.repeat(64)}" ]] || exit 1
+echo '{"data":[{"verified":true}]}'
+`,{mode:0o700});
+    const result=execFileSync('bash',['cli/bapXcms','db','raw','SELECT 1'],{cwd:root,env:{PATH:parent+':'+process.env.PATH},encoding:'utf8'});
+    assert.deepEqual(JSON.parse(result),{verified:true});
+  } finally {fs.rmSync(parent,{recursive:true,force:true});}
 });

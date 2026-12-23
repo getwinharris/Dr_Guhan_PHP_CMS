@@ -184,7 +184,7 @@ final class SiteProfileService
     public static function publicIdentity(array $record): array {
         if (($record['id']??null)!==SettingsService::SETTINGS_ID) throw new \DomainException('Canonical site identity unavailable.');
         $profile=self::resolve($record);
-        if (!in_array($profile['mode'],['reference','published'],true)) throw new \DomainException('Published site identity unavailable.');
+        if (!in_array($profile['mode'],['reference','published','installation'],true)) throw new \DomainException('Published site identity unavailable.');
         $channels=ClinicContactService::channelsFromSettings($record);
         $keys=['name','short_name','tagline','description','public_email','address','hours_weekday','hours_weekend','organization_type'];
         return array_intersect_key($profile,array_flip($keys))+
