@@ -8357,106 +8357,657 @@ main:has(> :is(.campaign-index, .campaign-page)) { padding-block-start: 0; paddi
     .agent-conversation-tools :is(#agent-report-open,#agent-clear) svg { display:none; }
 }
 
-/* Dr. Guhan Ramasamy — installation typography and patient reading paths */
-.surgical-practice .brand__text,.surgical-practice .navigation-drawer__brand .brand__text {color:var(--color-text-primary);font-weight:650;letter-spacing:-.045em;line-height:1.15}
-.surgical-practice .site-header {background:#fff}
+/* Dr. Guhan Ramasamy — the practice header, home and shared reading paths. */
+.surgical-practice {
+    --pine:#103b37;
+    --paper:#faf8f1;
+    --clay:#a84d30;
+    --practice-container:min(88%,1320px);
+    --practice-gutter:max(6vw,calc((100vw - 1320px)/2));
+    --brand-action:var(--color-primary);
+    --brand-deep-blue:var(--pine);
+    --brand-rule:#cbd8d1;
+}
 .surgical-practice .home-main {background:#fff}
-.practice-hero {display:grid;grid-template-columns:1fr 1fr;align-items:stretch;background:#e6f3f2;color:#103f45}
-.practice-hero__copy {align-self:center;padding:clamp(52px,7.25vw,132px) clamp(32px,4vw,90px) clamp(52px,7.25vw,132px) max(6vw,calc((100vw - 1340px)/2))}
-.practice-hero img {display:block;width:100%;height:100%;min-height:0;object-fit:cover}
-.practice-label {font-size:.79rem;letter-spacing:.105em;text-transform:uppercase;font-weight:650;color:var(--color-primary);margin:0 0 22px}
-.practice-hero h1,.practice-about h1,.practice-guides h2,.practice-visit h2,.practice-about h2 {font-family:Georgia,serif;font-weight:400;letter-spacing:-.046em;line-height:1.06;margin:0;text-wrap:balance;color:inherit}
-.practice-hero h1,.practice-about h1 {font-size:clamp(3rem,5.3vw,6.2rem)}
-.practice-lead,.practice-visit p:not(.practice-label),.practice-about p:not(.practice-label) {font-size:clamp(1rem,1.26vw,1.26rem);line-height:1.64;color:#37575a;max-width:54ch;margin:24px 0 0}
-.practice-actions,.practice-guides header {display:flex;align-items:center;gap:22px 30px;flex-wrap:wrap}
-.practice-actions {margin-top:32px}
-.practice-actions .btn,.practice-about .btn {background:var(--color-primary);color:var(--primary-ink);border:0;gap:15px;text-transform:none;letter-spacing:0;font-size:1rem;padding:16px 24px}
-.practice-actions a:not(.btn),.practice-guides header a,.practice-visit a {color:var(--color-link);font-size:1rem;font-weight:550;text-decoration:underline;text-underline-offset:5px}
-.practice-guides.container,.practice-visit .container {width:88%;max-width:1340px;padding:clamp(45px,5.2vw,90px) 0;margin:auto}
-.practice-guides header {justify-content:space-between;margin-bottom:32px}
-.practice-guides h2,.practice-about h2,.practice-visit h2 {font-size:clamp(2.35rem,3.7vw,4.1rem)}
-.practice-guides__list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6vw}
-.practice-guides__list a {position:relative;display:block;padding:28px 42px 30px 0;border-top:1px solid #c7dad9;color:var(--color-text-primary);text-decoration:none}
-.practice-guides__list a:hover h3,.practice-guides__list a:focus-visible h3 {text-decoration:underline;text-underline-offset:5px;color:var(--color-link)}
-.practice-guides__list h3 {font-size:clamp(1.19rem,1.6vw,1.65rem);font-weight:500;letter-spacing:-.035em;line-height:1.28;margin:0}
-.practice-guides__list p {color:#496668;margin:12px 0 0;line-height:1.55}
-.practice-guides__list .action-arrow {position:absolute;right:4px;top:21px;color:var(--color-link);font-size:1.55rem}
-.practice-visit {background:#eaf5f4}
-.practice-visit .container {display:grid;grid-template-columns:1fr 1fr;gap:30px}
-.practice-visit div p:first-child {margin-top:0}
-.practice-visit a,.practice-about .btn {display:inline-flex;margin-top:26px}
-.practice-about .container {max-width:860px;padding:clamp(52px,7vw,100px) 6vw;box-sizing:content-box;width:auto}
-.practice-about dl {display:flex;gap:24px 60px;flex-wrap:wrap;margin:35px 0 60px;border-block:1px solid #bed3d3;padding:24px 0}
-.practice-about dt {font-weight:600;color:var(--color-primary)}
-.practice-about dd {margin:6px 0 0}
-.surgical-practice .blog-card__link:not(:has(img)) {grid-template-columns:1fr}
-@media(max-width:900px){
-    .practice-hero {grid-template-columns:1fr}
-    .practice-hero__copy {padding:46px 6vw}
-    .practice-hero img {height:clamp(225px,58vw,410px);object-position:center 54%}
-    .practice-hero h1 {font-size:clamp(2.55rem,8.9vw,4.6rem)}
-    .practice-hero .practice-lead {margin-top:18px}
-    .practice-actions {margin-top:24px}
-    .practice-guides__list,.practice-visit .container {grid-template-columns:1fr}
-    .practice-guides header {gap:15px;margin-bottom:22px}
-    .practice-guides__list a {padding-block:22px}
-    .practice-label {margin-bottom:15px}
-}
-.surgical-practice .site-header .header-book {background:var(--color-primary);border-color:var(--color-primary);color:var(--primary-ink);text-transform:none;font-size:.94rem;letter-spacing:-.01em;border-radius:30px}
-.surgical-practice .support-fab {background:var(--color-primary)}
-.surgical-practice .brand__text {max-width:220px}
-.practice-nav {display:none}
-.practice-hero,.practice-hero img {background:#edf6f4}
-.practice-hero h1 {font-family:'Playfair Display',Georgia,serif;font-size:clamp(3.25rem,6.75vw,7.7rem);line-height:1.04;letter-spacing:-.055em}
-.practice-hero h1 em {display:block;font-weight:400;color:var(--color-primary)}
-.practice-label span {padding:0 .45em;color:#649493}
-.practice-actions .btn,.practice-about .btn {border-radius:40px}
-.practice-about h2 {margin-top:48px;font-size:clamp(2rem,3vw,3.4rem)}
-.practice-nav a {color:#184248;font-size:.96rem;letter-spacing:-.02em}
-.practice-nav a:hover,.practice-nav [aria-current] {text-decoration:underline;text-underline-offset:6px}
-.surgical-practice #guides {scroll-margin-top:72px}
-@media(min-width:1120px){
- .surgical-practice .site-header {display:flex;justify-content:space-between;gap:22px;padding-inline:6vw}
- .surgical-practice .site-header .brand {order:-2;margin:0}
- .surgical-practice .navigation-fallback {order:3}
- .surgical-practice .header-actions {margin:0}
- .surgical-practice .practice-nav {display:flex;gap:clamp(20px,2.7vw,52px);align-items:center;margin:auto}
- .surgical-practice .site-header .brand__text {font-size:1.26rem}
-}
-@media(max-width:900px){
- .practice-hero h1 {font-size:clamp(3.2rem,13.2vw,5.6rem)}
- .practice-actions {gap:20px}
- .practice-actions .btn {padding:14px 20px}
- .practice-actions a:not(.btn) {font-size:.94rem}
- .practice-label {font-size:.7rem}
-}
-.surgical-practice :is(.site-header,.navigation-drawer__header) :is(.brand,.navigation-drawer__brand):has(img[src$="/saaga-surgical-centre.png"]) {position:relative;display:block;width:144px;height:66px;max-width:none;overflow:hidden}
+.surgical-practice #main-content:has(> :is(.guide-page,.guide-library,.practice-bio,.practice-enquiries,.practice-catalogue,.campaign-page)) {padding:0}
+.surgical-practice :is(.brand__text,.navigation-drawer__brand .brand__text) {color:var(--pine);font-weight:650;letter-spacing:-.035em;line-height:1.15}
+.surgical-practice :is(.site-header,.navigation-drawer__header) :is(.brand,.navigation-drawer__brand):has(img[src$="/saaga-surgical-centre.png"]) {position:relative;display:block;width:134px;height:60px;max-width:none;overflow:hidden}
 .surgical-practice :is(.site-header,.navigation-drawer__header) :is(.brand,.navigation-drawer__brand):has(img[src$="/saaga-surgical-centre.png"]) img {position:absolute;inset:50% auto auto 50%;translate:-47.5% -48.6%;width:146%;height:auto;max-width:none;max-height:none;aspect-ratio:1}
-.practice-social {background:#0c4149;color:white}
-.practice-social .container {width:88%;max-width:1340px;margin:auto;padding:clamp(48px,6vw,94px) 0;display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center}
-.practice-social h2 {font:400 clamp(2.5rem,4vw,4.6rem)/1.06 Georgia,serif;letter-spacing:-.04em;margin:0;color:white}
-.practice-social .practice-label {color:#94dfd8}
-.practice-social p:not(.practice-label) {font-size:1.1rem;line-height:1.65;color:#dcf1f1;margin:20px 0 0;max-width:48ch}
-.practice-social__links a {display:flex;align-items:center;gap:18px;padding:22px 0;color:white;font-size:1.3rem;letter-spacing:-.025em;border-top:1px solid #538087}
-.practice-social__links a:hover {color:#94dfd8}
-.practice-social__links a:last-child {border-bottom:1px solid #538087}
-.practice-social__links svg {width:28px;height:28px}
-.practice-social__links span {margin-left:auto}
-.practice-contacts {display:grid;gap:10px;margin:24px 0;font-size:clamp(1rem,1.4vw,1.25rem);overflow-wrap:anywhere}
-.practice-contacts a {width:fit-content;color:var(--color-link);text-decoration:underline;text-underline-offset:4px}
-.surgical-practice .practice-hero img {object-position:50% 19%}
-@media(max-width:900px){
- .practice-social .container {grid-template-columns:1fr;gap:36px}
- .surgical-practice :is(.site-header,.navigation-drawer__header) :is(.brand,.navigation-drawer__brand):has(img[src$="/saaga-surgical-centre.png"]) {width:112px;height:55px}
- .surgical-practice .practice-hero img {height:auto;aspect-ratio:1;object-position:50% 10%}
+.practice-bar {color:#fff;background:var(--pine);font-size:.8rem;font-weight:450}
+.practice-bar>div,.practice-bar__place,.practice-bar a,.practice-bar__social {display:flex;align-items:center}
+.practice-bar>div {margin:auto;min-height:41px;width:var(--practice-container);gap:26px}
+.practice-bar__place {margin-right:auto;gap:8px}
+.practice-bar a {gap:9px;color:inherit;text-decoration:none;min-height:40px}
+.practice-bar .nebo-care-icon {width:16px;height:16px;stroke-width:1.65}
+.practice-bar__social {gap:5px}
+.practice-bar__social a {width:30px;justify-content:center}
+.practice-bar__social .nebo-care-icon {width:18px;height:18px}
+.practice-bar a:hover {color:#c6e8dc;text-decoration:underline}
+.surgical-practice .site-header {background:#fff;min-height:78px;padding:9px var(--practice-gutter);color:var(--pine);border-color:#143a3717}
+.surgical-practice .site-header .header-book,.practice-button {display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:0 21px;min-height:46px;background:var(--color-primary);color:var(--primary-ink);border:0;font-size:.93rem;font-weight:550;letter-spacing:-.015em;border-radius:7px;text-decoration:none;text-transform:none}
+.surgical-practice .site-header .header-book {white-space:nowrap}
+@media(min-width:1200px) and (max-width:1340px) {
+    .surgical-practice .site-header {padding-inline:3vw}
+    .surgical-practice .site-header .header-book {padding-inline:14px;gap:8px}
 }
-.practice-label .practice-city {white-space:nowrap;color:inherit;padding:0}
-.practice-city::before {content:"·";padding:0 .45em}
-@media(max-width:520px){
- .practice-label .practice-city {display:block;margin-top:5px}
- .practice-city::before {display:none}
- .practice-actions {gap:16px}
- .practice-actions .btn {padding:13px 16px;font-size:.91rem;gap:9px}
- .practice-actions a:not(.btn) {font-size:.88rem}
- .practice-hero__copy {padding-block:34px}
+.surgical-practice .site-header .header-book svg {width:19px;height:19px}
+.surgical-practice .site-header .header-book:hover,.practice-button:hover {background:var(--pine);color:#fff}
+.surgical-practice .site-header .menu-toggle {min-width:44px;justify-content:center;color:var(--pine)}
+.surgical-practice .site-header .menu-toggle span {display:none}
+.surgical-practice .site-header .menu-toggle svg {width:24px;height:24px}
+.surgical-practice .support-fab {background:var(--color-primary)}
+.practice-nav {display:none}
+@media(min-width:1200px){
+    .surgical-practice .site-header {display:flex;justify-content:space-between;gap:16px}
+    .surgical-practice .site-header :is(.navigation-fallback,.menu-toggle) {order:4}
+    .surgical-practice .site-header .header-actions {margin:0}
+    .surgical-practice .site-header .header-call-details {display:none}
+    .surgical-practice .practice-nav {display:flex;align-items:center;gap:clamp(13px,calc(4.3vw - 39px),30px);margin-inline:auto;white-space:nowrap}
+    .surgical-practice .navigation-fallback #primary-nav {left:auto;right:var(--practice-gutter)}
+}
+.practice-nav>a,.practice-nav summary {font-size:clamp(.87rem,1.02vw,1rem);font-weight:550;letter-spacing:-.02em;cursor:pointer;display:flex;align-items:center;gap:9px;min-height:46px;position:relative;color:var(--pine)}
+.practice-nav summary::-webkit-details-marker {display:none}
+.practice-nav summary::after {content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.4px 1.4px 0;transform:translateY(-2px) rotate(45deg)}
+.practice-nav details[open] summary::after {transform:translateY(2px) rotate(225deg)}
+.practice-nav :is(summary,a):hover,.practice-nav details[open] summary {color:var(--color-primary);text-decoration:underline;text-underline-offset:6px}
+.practice-nav a[aria-current="page"]::after {display:none}
+.practice-nav a[aria-current="page"] {color:var(--color-primary);text-decoration:underline;text-underline-offset:6px}
+.practice-dropdown {position:relative}
+.practice-dropdown__panel {position:absolute;top:calc(100% + 12px);left:-25px;min-width:285px;padding:24px 26px;background:#fff;border:1px solid #dbe3dd;border-radius:12px;box-shadow:0 15px 30px #103b371a;max-height:calc(100dvh - 155px);overflow:auto}
+.practice-dropdown:nth-last-of-type(-n+3) .practice-dropdown__panel {left:auto;right:-25px}
+.practice-dropdown__panel p {font:500 1.55rem/1.25 var(--font-serif);margin:0 0 12px;letter-spacing:-.035em}
+.practice-dropdown__links {display:grid;column-gap:28px}
+.practice-dropdown__links:has(a:nth-child(8)) {grid-template-columns:repeat(2,minmax(206px,auto))}
+.practice-dropdown__links a {color:var(--pine);display:flex;align-items:center;min-height:44px;font-size:.91rem;border-top:1px solid #e3e9e4}
+.surgical-practice .navigation-drawer {--menu-column:clamp(350px,32vw,490px)}
+.surgical-practice #primary-nav .nav-item {min-height:52px}
+.surgical-practice .navigation-drawer__primary,.surgical-practice .navigation-drawer__secondary {overscroll-behavior:contain}
+.surgical-practice .home-main :is(h1,h2,h3) {font-family:var(--font-serif);color:var(--pine);font-weight:500;line-height:1.1;letter-spacing:-.045em;margin:0}
+.surgical-practice .home-main em {color:var(--color-primary);font-weight:600}
+.practice-hero {background:var(--paper);isolation:isolate;position:relative;overflow:hidden}
+.practice-hero__inner {width:var(--practice-container);margin:auto;display:flex;align-items:center;min-height:clamp(560px,44.5vw,740px)}
+.practice-hero__copy {width:49%;padding:clamp(56px,5.2vw,95px) 0}
+.practice-hero__visual {position:absolute;inset:0 -4% 0 39%;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 35%)}
+.practice-hero__visual img {display:block;width:100%;height:100%;object-fit:cover;object-position:center 16%}
+.practice-kicker {color:var(--clay);display:flex;align-items:center;gap:13px;letter-spacing:.135em;font-size:clamp(.72rem,.9vw,.88rem);font-weight:650;text-transform:uppercase;margin:0 0 22px;line-height:1.45}
+.practice-kicker::before {content:"";width:33px;flex:none;height:1.5px;background:currentColor}
+.surgical-practice .practice-hero h1 {font-size:clamp(4.6rem,6.75vw,7.65rem);line-height:1;letter-spacing:-.054em}
+.practice-hero h1 em {display:block;padding-bottom:.08em}
+.practice-hero .practice-qualifications {font-size:clamp(.84rem,1.06vw,1.05rem);font-weight:600;color:var(--pine);letter-spacing:.005em;margin:22px 0 0;line-height:1.55}
+.practice-intro,.practice-feature p:not(.practice-kicker),.practice-resources p:not(.practice-kicker) {color:#415e5a;font-size:clamp(1rem,1.24vw,1.22rem);line-height:1.64;max-width:46ch;margin:20px 0 0}
+.practice-hero__actions {display:flex;gap:20px 30px;align-items:center;flex-wrap:wrap;margin-top:32px}
+.practice-button {min-height:54px;gap:20px;padding-inline:23px;font-size:1rem}
+.practice-play {display:inline-flex;align-items:center;gap:11px;font-size:.97rem;color:var(--pine);font-weight:600;text-decoration:none}
+.practice-play span {border-radius:50%;display:grid;place-items:center;width:45px;height:45px;border:1px solid var(--color-primary);color:var(--color-primary)}
+.practice-play:hover span {color:#fff;background:var(--color-primary)}
+.care-paths {background:var(--pine);color:#fff}
+.care-paths>div {display:grid;grid-template-columns:repeat(4,1fr);width:var(--practice-container);margin:auto;padding:clamp(30px,2.75vw,55px) 0}
+.care-paths a {display:flex;gap:clamp(14px,1.35vw,26px);align-items:center;min-height:62px;padding:0 clamp(18px,2vw,42px);color:inherit;position:relative;text-decoration:none}
+.care-paths a:first-child {padding-left:0}
+.care-paths a:last-child {padding-right:0}
+.care-paths a+a {border-left:1px solid #ffffff42}
+.care-paths a>svg {width:clamp(36px,3.2vw,58px);flex:none;color:#e1bd92;transition:transform .2s ease}
+.care-paths a strong {display:block;font:500 clamp(1.12rem,1.48vw,1.6rem)/1.23 var(--font-serif);letter-spacing:-.02em;color:#fff}
+.care-paths a small {display:block;font-size:clamp(.76rem,.92vw,.94rem);line-height:1.4;margin-top:6px;color:#d1e1da}
+.care-paths .action-arrow {font-size:.92rem;color:#e1bd92;margin-left:auto}
+.care-paths a:hover strong {text-decoration:underline;text-underline-offset:5px}
+.practice-feature,.practice-resources,.practice-reading>div {width:var(--practice-container);margin:auto;padding-block:clamp(66px,7vw,122px)}
+.practice-feature,.practice-resources {display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center}
+.practice-feature figure {margin:0}
+.practice-feature img,.practice-reading img {border-radius:10px;display:block;width:100%;height:auto;object-fit:cover}
+.practice-feature img {aspect-ratio:1.28}
+.surgical-practice .home-main :is(.practice-feature,.practice-reading,.practice-resources) h2 {font-size:clamp(2.4rem,4vw,4.6rem);text-wrap:balance}
+.practice-feature h2 em {display:block}
+.practice-text-link {display:inline-flex;align-items:center;gap:14px;font-size:1rem;font-weight:600;min-height:45px;color:var(--color-link);text-decoration:none;border-bottom:1px solid #8caaa3}
+.practice-feature .practice-text-link {margin:24px 26px 0 0}
+.practice-reading {background:var(--paper)}
+.practice-reading header {display:flex;align-items:end;justify-content:space-between;gap:22px;flex-wrap:wrap;margin-bottom:44px}
+.practice-reading__grid {display:grid;grid-template-columns:repeat(3,1fr);gap:3%}
+.practice-reading__grid>a {color:var(--pine);text-decoration:none}
+.practice-reading__grid>a>span {display:block;margin:24px 0 12px;text-transform:uppercase;color:var(--clay);font-size:.76rem;font-weight:650;letter-spacing:.1em}
+.surgical-practice .practice-reading h3 {font-size:clamp(1.55rem,2.1vw,2.4rem);line-height:1.25;letter-spacing:-.035em}
+.practice-reading h3 .action-arrow {font-size:.62em;vertical-align:middle}
+.practice-reading__grid>a p {color:#415e5a;line-height:1.6;margin:14px 0 0}
+.practice-resources__links a {display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:64px;padding:12px 0;border-bottom:1px solid var(--brand-rule);color:var(--pine);font-size:clamp(1rem,1.24vw,1.3rem);font-weight:500;text-decoration:none}
+.practice-resources__links a:first-child {border-top:1px solid var(--brand-rule)}
+.practice-reading__grid>a:hover h3,.practice-text-link:hover,.practice-resources__links a:hover {color:var(--color-primary);text-decoration:underline;text-underline-offset:5px}
+.practice-resources .practice-button {margin-top:26px}
+.surgical-practice .site-footer--contact {background:var(--pine);--brand-deep-blue:var(--pine)}
+.surgical-practice .site-footer--contact .footer-contact h2 {font-family:var(--font-serif);font-weight:500;letter-spacing:-.04em}
+.surgical-practice .site-footer--contact .footer-grid {grid-template-columns:1fr 1fr 1.22fr 1.5fr}
+.surgical-practice :is(#guides,#saaga,#videos,#research,#consultation) {scroll-margin-top:106px}
+@media(max-width:1199px){
+    .surgical-practice .site-header {display:flex;gap:16px;justify-content:space-between}
+    .surgical-practice .site-header .brand {margin-inline-end:auto}
+    .surgical-practice .site-header :is(.navigation-fallback,.menu-toggle) {order:3}
+    .surgical-practice .site-header .header-actions {margin:0}
+    .surgical-practice .navigation-fallback #primary-nav {right:4vw;left:auto}
+    .care-paths .action-arrow {display:none}
+    .practice-hero__copy {width:53%}
+    .practice-hero__actions {gap:20px}
+    .practice-hero__visual {left:43%;right:-7%}
+    .practice-hero .practice-button {font-size:.92rem;padding-inline:16px;gap:12px}
+}
+@media(max-width:1000px){
+    .practice-bar__mail,.practice-bar .practice-bar__mail {display:none}
+    .practice-hero__copy {width:55%;padding-block:48px}
+    .practice-hero__visual {left:43%;right:-11%;mask-image:linear-gradient(to right,transparent,#000 37%)}
+    .practice-hero__inner {min-height:480px}
+    .surgical-practice .practice-hero h1 {font-size:clamp(3.65rem,7.4vw,4.65rem)}
+    .practice-hero .practice-qualifications {max-width:36ch}
+    .practice-intro {max-width:36ch}
+    .care-paths>div {grid-template-columns:repeat(2,1fr);row-gap:24px}
+    .care-paths a:nth-child(odd) {padding-left:0;border-left:0}
+    .care-paths a:nth-child(even) {padding-left:30px;padding-right:0}
+    .care-paths .action-arrow {display:inline-block}
+    .practice-feature,.practice-resources {gap:5%}
+    .surgical-practice .site-footer--contact .footer-grid {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:743px){
+    .practice-bar {display:none}
+    .surgical-practice .site-header {gap:6px;padding:7px 4%;min-height:68px}
+    .surgical-practice .site-header .header-book {display:none}
+    .surgical-practice .site-header .header-actions {gap:2px}
+    .surgical-practice :is(.site-header,.navigation-drawer__header) :is(.brand,.navigation-drawer__brand):has(img[src$="/saaga-surgical-centre.png"]) {width:116px;height:55px}
+    .practice-hero {display:flex;flex-direction:column}
+    .practice-hero__inner {min-height:0;order:-1}
+    .practice-hero__copy {width:100%;padding:36px 0 0}
+    .practice-kicker {font-size:.68rem;letter-spacing:.105em;gap:10px;margin-bottom:15px}
+    .practice-kicker::before {width:24px}
+    .surgical-practice .practice-hero h1 {font-size:clamp(3.55rem,14.6vw,5.2rem);line-height:1.02}
+    .practice-hero .practice-qualifications {font-size:.8rem;margin-top:14px;max-width:none}
+    .practice-intro {max-width:48ch;font-size:.98rem;line-height:1.55;margin-top:13px}
+    .practice-hero__actions {margin:22px 0 5px;gap:12px;justify-content:flex-start}
+    .practice-play {font-size:.82rem;gap:6px;min-height:44px}
+    .practice-play span {width:32px;height:32px}
+    .practice-play svg {width:15px}
+    .practice-hero .practice-button {font-size:.84rem;min-height:48px;padding-inline:14px;gap:10px}
+    .practice-hero__visual {position:relative;inset:auto;width:100%;mask-image:linear-gradient(to bottom,transparent,#000 6%);height:clamp(325px,89vw,424px)}
+    .practice-hero__visual img {object-position:50% top}
+    .care-paths>div {padding:22px 0;row-gap:22px}
+    .care-paths a {gap:10px;min-height:44px;padding:0 8px}
+    .care-paths a:nth-child(even) {padding-left:14px}
+    .care-paths a>svg {width:32px;height:38px}
+    .care-paths a strong {font-size:1.02rem}
+    .care-paths .action-arrow,.care-paths a small {display:none}
+    .practice-feature,.practice-resources,.practice-reading__grid {grid-template-columns:1fr;gap:34px}
+    .practice-feature,.practice-resources,.practice-reading>div {padding-block:52px}
+    .practice-feature img {aspect-ratio:1.65}
+    .practice-feature .practice-text-link {margin:15px 15px 0 0;font-size:.9rem;gap:9px}
+    .practice-reading header {gap:12px;margin-bottom:25px}
+    .practice-reading__grid>a>span {margin:20px 0 8px}
+    .practice-resources__links a {min-height:57px}
+}
+@media(max-width:580px){
+    .surgical-practice .site-footer--contact .footer-grid {grid-template-columns:1fr 1fr;gap:30px 14px}
+    .surgical-practice .site-footer--contact .footer-details {grid-column:1/-1}
+}
+
+/* Dr. Guhan's patient library, topic indexes and individual guides. */
+.surgical-practice :is(.guide-library,.guide-page) {
+    --guide-ink:#103b37;
+    --guide-link:#006766;
+    --guide-muted:#445f5b;
+    --guide-rule:#c8d4cc;
+    --guide-rust:#a84d30;
+    background:#faf8f1;
+    color:var(--guide-ink);
+    padding-block:clamp(28px,4.8vw,76px) clamp(64px,8vw,120px);
+    overflow-wrap:anywhere;
+}
+.guide-wrap {width:min(88%,1320px);margin:auto}
+.guide-wrap [hidden] {display:none}
+.guide-wrap :is(a,button,summary):focus-visible {outline:3px solid var(--guide-link);outline-offset:4px}
+.guide-wrap :is(h1,h2,h3) {font-family:var(--font-serif);color:var(--guide-ink);font-weight:500;letter-spacing:-.035em;text-wrap:balance}
+.guide-wrap .guide-illustration {display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.guide-mast,.guide-lead {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:center;gap:24px 7%}
+.guide-label {display:block;color:var(--guide-rust);font-size:.73rem;font-weight:650;line-height:1.5;letter-spacing:.115em;text-transform:uppercase}
+.guide-wrap .guide-mast h1 {margin:12px 0 18px;font-size:clamp(3.4rem,6.3vw,6.2rem);line-height:1.08;letter-spacing:-.052em}
+.guide-mast h1 em {color:var(--guide-link);font-weight:600}
+.guide-mast>div:first-child>p,.guide-page .blog-post__dek {max-width:52ch;margin:0;color:var(--guide-muted);font-size:clamp(1.03rem,1.34vw,1.23rem);line-height:1.6}
+.guide-mast .guide-back {display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--guide-link);font-size:.92rem;font-weight:600;text-decoration:none}
+.guide-mast .guide-back:hover {text-decoration:underline;text-underline-offset:4px}
+.guide-mast .guide-illustration {grid-column:2;grid-row:1/3;max-width:480px;justify-self:end}
+.guide-search {position:relative;max-width:32rem;width:100%;align-self:end;min-width:0;margin-bottom:14px}
+.guide-library--topic .guide-search {grid-column:1;grid-row:2;align-self:start}
+.guide-library--topic .guide-mast {align-content:center;align-items:end}
+.guide-library--topic .guide-mast:has(.guide-illustration) {grid-template-rows:auto auto}
+.guide-library--topic .guide-illustration {align-self:center}
+.guide-library--topic .guide-mast h1 {font-size:clamp(3rem,5.4vw,5.2rem);margin-top:6px}
+.guide-search .guide-label {margin:0 0 10px}
+.guide-search__control {display:flex;align-items:center;gap:12px;padding-inline:18px 8px;border:1px solid #809890;background:#fffefa;border-radius:6px;color:var(--guide-link)}
+.guide-search__control:focus-within {outline:2px solid var(--guide-link);outline-offset:2px}
+.guide-search__control svg {flex:none}
+.guide-search__control input[type=search] {flex:1;min-width:0;width:100%;margin:0;padding:0;color:var(--guide-ink);font:inherit;font-size:1rem;height:56px;outline:none;box-shadow:none;border:none;background:none}
+.guide-search__control input::placeholder {color:#5e706d;opacity:1}
+.guide-search__control input::-webkit-search-cancel-button {display:none}
+.guide-search__control button,.guide-library .guide-more {min-height:44px;background:none;border:0;font:inherit;font-weight:600;font-size:.9rem;color:var(--guide-link);padding:6px 12px;cursor:pointer}
+.guide-search [role=status] {position:absolute;margin:6px 0 0;color:var(--guide-muted);font-size:.89rem}
+.guide-library .blog-categories {gap:0 clamp(13px,1.9vw,32px);align-items:center;margin:clamp(30px,3.2vw,50px) 0 clamp(25px,3.3vw,52px);border-block:1px solid var(--guide-rule);padding:5px 0}
+.guide-library .blog-categories .pill {display:inline-flex;align-items:center;min-height:48px;padding:0;background:transparent;border:none;border-radius:0;line-height:1.3;color:var(--guide-ink);font-size:clamp(.91rem,1.15vw,1rem);font-weight:500;letter-spacing:-.01em;text-decoration:none}
+.guide-library .blog-categories .pill:is(:hover,[aria-current]) {color:var(--guide-link);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+.guide-library .blog-categories .pill[aria-current] {font-weight:700}
+.guide-groups {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(40px,5vw,82px) clamp(24px,3vw,48px);align-items:start}
+.guide-group h2 {margin:0;font-size:clamp(1.65rem,2.35vw,2.22rem);line-height:1.2}
+.guide-group h2 a,.guide-library .blog-card__link,.guide-related a {color:inherit;text-decoration:none}
+.guide-group h2 a>span,.guide-related a {display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:20px}
+.guide-arrow {font:400 1.32rem/1 var(--font-main);color:var(--guide-link)}
+.guide-group h2 .action-arrow {font-size:.58em;vertical-align:middle}
+.guide-group h2 a:hover,.guide-related a:hover,.guide-list .blog-card__link:hover :is(h2,h3) {color:var(--guide-link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.guide-list article {border-block-start:1px solid var(--guide-rule)}
+.guide-list .blog-card__link {align-content:center;grid-template-columns:minmax(0,1fr) auto;column-gap:18px;padding-block:16px;min-height:56px}
+.guide-list h3 {font:500 1.02rem/1.5 var(--font-main);margin:0;letter-spacing:-.012em;text-wrap:pretty}
+.guide-list .guide-arrow {grid-column:2;grid-row:1;align-self:center}
+.guide-library .guide-more {padding:16px 0 0;text-decoration:underline;text-underline-offset:4px}
+.guide-library--topic .guide-groups {display:block}
+.guide-library--topic .guide-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6%}
+.guide-library--topic .guide-list .blog-card__link {align-content:start;padding-block:clamp(22px,2.5vw,38px)}
+.guide-library--topic .guide-list h2 {font-size:clamp(1.6rem,2.1vw,2.1rem);line-height:1.24;text-wrap:pretty}
+.guide-library--topic .guide-list p {grid-column:1;margin:12px 0 0;font-size:1rem;line-height:1.6;color:var(--guide-muted)}
+.guide-library--topic .guide-list article:nth-child(-n+2) {border-top:none}
+.guide-library--topic .blog-categories {margin-bottom:0}
+.guide-no-match {color:var(--guide-ink);margin-top:30px}
+.guide-no-match a {text-decoration:underline;color:var(--guide-link)}
+.surgical-practice .guide-page {padding-top:clamp(14px,2.3vw,36px)}
+.guide-page .blog-article__breadcrumbs {justify-content:flex-start;gap:12px;margin:0 0 clamp(14px,2.3vw,36px);font-size:.9rem;color:var(--guide-muted)}
+.guide-page .blog-article__breadcrumbs a {color:var(--guide-link);font-weight:550;text-decoration:none}
+.guide-page .blog-article__breadcrumbs a:hover {text-decoration:underline}
+.guide-lead {padding-bottom:clamp(32px,4vw,68px);border-bottom:1px solid var(--guide-rule)}
+.guide-lead:not(:has(:is(img,figure))) {grid-template-columns:minmax(0,56rem)}
+.guide-lead .blog-post__header {margin:0;padding:0;max-width:none;text-align:left}
+.guide-lead .blog-post__header h1 {margin:0 0 22px;font-size:clamp(2.6rem,4.5vw,4.65rem);line-height:1.1;letter-spacing:-.04em;text-wrap:pretty}
+.guide-lead .guide-label {margin:0 0 16px}
+.guide-lead .blog-post__meta {justify-content:flex-start;margin-top:20px;color:var(--guide-muted);font-size:.88rem}
+.guide-lead .blog-post__featured {margin:0;aspect-ratio:4/3;border-radius:8px}
+.guide-reading {padding-block:clamp(32px,4.7vw,74px)}
+.guide-reading .blog-post__content {max-width:44rem;padding:0;color:#254945;font-size:clamp(1.05rem,1.26vw,1.16rem);line-height:1.8}
+.guide-reading .blog-post__content :is(h2,h3) {scroll-margin-top:12px;margin:1.5em 0 .55em;font-size:clamp(1.5rem,2.15vw,2rem);line-height:1.22}
+.guide-reading .blog-post__content h3 {font-size:1.4rem}
+.guide-reading .blog-post__content>:first-child {margin-top:0}
+.guide-reading .blog-post__content>:last-child {margin-bottom:0}
+.guide-reading .blog-post__content>p:last-child:has(a[href^="https://"]) {border-top:1px solid var(--guide-rule);margin-top:32px;padding-top:22px;font-size:.94rem;color:var(--guide-muted)}
+.guide-reading .blog-post__content :is(ul,ol) {padding-inline-start:1.25em}
+.guide-reading .blog-post__content li::marker {color:var(--guide-rust)}
+.guide-page .reading-outline {border-color:var(--guide-rule);color:var(--guide-ink);margin:0 0 24px}
+.guide-reading .reading-outline summary {font-size:.78rem;text-transform:uppercase;letter-spacing:.095em;color:var(--guide-rust);font-weight:650}
+.guide-reading .reading-outline ul {grid-template-columns:1fr}
+.guide-page .reading-outline a:not(.btn) {font-size:.95rem;color:var(--guide-muted);line-height:1.45;text-decoration:none}
+.guide-page .reading-outline a:is([aria-current],:hover):not(.btn) {color:var(--guide-link);text-decoration:underline;text-underline-offset:4px}
+.guide-related {padding-block:clamp(26px,3vw,48px);border-top:1px solid var(--guide-rule)}
+.guide-related h2 {font-size:clamp(1.9rem,2.7vw,2.65rem);margin:0 0 16px}
+.guide-related ul {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 4%;list-style:none;padding:0;margin:0}
+.guide-related li {border-top:1px solid var(--guide-rule)}
+.guide-related a {font-size:1.08rem;font-weight:550}
+.guide-page .blog-post__cta {border:none;border-radius:8px;padding:clamp(24px,4vw,64px);background:var(--guide-ink);gap:24px}
+.guide-page .blog-post__cta h2 {color:#fffdf5;font-size:clamp(1.86rem,3.2vw,3rem);line-height:1.16;margin:0 0 14px}
+.guide-page .blog-post__cta p {color:#ddece6;max-width:50ch;line-height:1.6}
+.guide-page .blog-post__cta .btn {background:#faf8f1;border-color:#faf8f1;color:var(--guide-ink);text-transform:none;letter-spacing:0;flex:none;font-size:.98rem;white-space:normal}
+.guide-page .blog-post__cta .btn:hover {background:#e3efe8;border-color:#e3efe8}
+@media(min-width:960px) {
+    .guide-reading:has([data-guide-outline]:not([hidden])) {display:grid;grid-template-columns:minmax(0,24%) minmax(0,44rem);align-items:start;gap:0 9%}
+    .guide-reading .reading-outline {position:sticky;top:calc(var(--site-header-height,88px) + 28px);max-height:calc(100dvh - var(--site-header-height,88px) - 52px);overflow:auto;border:0}
+    .guide-reading .reading-outline summary {padding-top:5px}
+    .guide-reading .reading-outline ul {padding-left:20px;border-left:1px solid #b5cbc1}
+    .guide-reading .blog-post__source {grid-column:2}
+}
+@media(max-width:1060px) {
+    .guide-groups {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .guide-mast,.guide-lead {column-gap:5%}
+}
+@media(max-width:743px) {
+    .guide-mast,.guide-lead,.guide-groups,.guide-library--topic .guide-list,.guide-related ul {grid-template-columns:minmax(0,1fr)}
+    .guide-wrap .guide-mast h1 {margin:8px 0 14px;font-size:clamp(2.6rem,11.4vw,3.5rem)}
+    .guide-search {margin-bottom:8px;max-width:none}
+    .guide-search__control input[type=search] {height:50px}
+    .guide-library .blog-categories {gap:0 17px;padding:2px 0}
+    .guide-library .blog-categories .pill {min-height:44px;font-size:.9rem}
+    .guide-library--topic .guide-mast .guide-illustration {grid-column:1;grid-row:2;width:100%;max-width:none;max-height:240px}
+    .guide-library--topic .guide-search {grid-row:auto}
+    .guide-library--topic .guide-list article:nth-child(2) {border-top:1px solid var(--guide-rule)}
+    .guide-group h2 {font-size:1.85rem}
+    .guide-page .blog-post__cta {flex-direction:column;align-items:stretch}
+    .guide-page .blog-post__cta .btn {width:100%}
+    .guide-lead .blog-post__header h1 {font-size:clamp(2.1rem,8.8vw,3.2rem);margin-bottom:16px}
+    .guide-lead .blog-post__meta {margin-top:14px}
+    .guide-reading .blog-post__source {flex-direction:column;align-items:start}
+}
+.guide-reading .guide-atlas {counter-reset:plate}
+.guide-atlas h2 {counter-increment:plate;border-top:1px solid var(--guide-rule);padding-top:1em}
+.guide-atlas h2::before {content:"Fig. " counter(plate,decimal-leading-zero);display:block;font:600 .76rem/1.5 var(--font-main);color:var(--guide-rust);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.guide-atlas img {width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;border-radius:8px}
+.guide-enlarge {position:relative;width:100%;display:block;border:none;background:transparent;padding:0;cursor:zoom-in}
+.guide-enlarge::after {content:"+";position:absolute;bottom:14px;right:14px;width:44px;height:44px;background:#fffdf5;color:var(--guide-ink);border-radius:50%;font:400 1.55rem/44px var(--font-main)}
+.guide-enlarge:hover::after {background:var(--guide-ink);color:white}
+body:has(.guide-viewer[open]) {overflow:hidden}
+.guide-viewer {background:#faf8f1;color:var(--guide-ink);width:min(94vw,1000px);max-width:94vw;max-height:94dvh;padding:8px clamp(14px,2.4vw,32px);border:0;border-radius:8px;margin:auto}
+.guide-viewer::backdrop {background:rgba(8,32,30,.8)}
+.guide-viewer img {width:100%;height:auto;max-height:calc(94dvh - 154px);object-fit:contain}
+.guide-viewer__bar {display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:62px;font-size:.88rem}
+.guide-viewer__bar h2 {font-size:clamp(1.25rem,2.2vw,2rem);margin:0;line-height:1.15}
+.guide-viewer__bar button {padding:0;min-height:44px;border:0;background:none;color:var(--guide-link);font:600 .9rem/1.5 var(--font-main);cursor:pointer;white-space:nowrap}
+.guide-viewer__bar button:hover {text-decoration:underline}
+
+/* Practice profile, contact and published consultations */
+.surgical-practice :is(.practice-bio,.practice-enquiries,.practice-catalogue,.campaign-page) {
+    --practice-paper:#faf8f1;
+    --practice-ink:#103b37;
+    --practice-muted:#455f5a;
+    --practice-rule:#cad7ce;
+    --practice-gap:clamp(36px,6vw,94px);
+    --brand-deep-blue:var(--practice-ink);
+    --brand-action:var(--color-primary);
+    --brand-rule:var(--practice-rule);
+    --color-text-muted:var(--practice-muted);
+    --campaign-dark:var(--practice-ink);
+    --campaign-paper:#e8f0e9;
+    background:var(--practice-paper);
+    color:var(--practice-ink);
+}
+.surgical-practice :is(.practice-bio > *, .practice-enquiries > .container, .practice-catalogue > .container,
+    .campaign-page .container, .campaign-hero) {
+    width:min(88%,1320px);
+    max-width:none;
+    padding-inline:0;
+    margin-inline:auto;
+}
+.surgical-practice :is(.practice-bio, .practice-catalogue, .practice-enquiries, .campaign-page) .practice-caption {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:0 0 20px;
+    color:#a84d30;
+    font:600 .74rem/1.5 var(--font-main);
+    letter-spacing:.13em;
+    text-transform:uppercase;
+}
+.surgical-practice .practice-caption::before {
+    content:"";
+    width:32px;
+    height:1px;
+    background:currentColor;
+    flex:none;
+}
+.surgical-practice :is(.practice-bio, .practice-enquiries .contact-intro, .practice-catalogue .campaign-index__intro, .campaign-hero) h1 {
+    font:400 clamp(3rem,5.7vw,5.8rem)/1.06 var(--font-serif);
+    color:var(--practice-ink);
+    letter-spacing:-.046em;
+    margin:0;
+    overflow-wrap:anywhere;
+    text-wrap:balance;
+}
+.surgical-practice :is(.practice-bio,.practice-assistance,.practice-enquiries,.campaign-page__aside,.campaign-enquiry__intro) h2 {
+    margin:0;
+    font:400 clamp(2rem,3.2vw,3.25rem)/1.14 var(--font-serif);
+    letter-spacing:-.035em;
+    text-wrap:balance;
+    overflow-wrap:anywhere;
+}
+.surgical-practice :is(.practice-bio,.practice-enquiries,.practice-catalogue,.campaign-page) .btn-primary {
+    min-height:50px;
+    padding:14px 23px;
+    gap:14px;
+    max-width:100%;
+    font:600 .94rem/1.4 var(--font-main);
+    text-transform:none;
+    white-space:normal;
+    letter-spacing:0;
+    color:var(--primary-ink);
+    background:var(--color-primary);
+    border:0;
+    box-shadow:none;
+    border-radius:8px;
+}
+.surgical-practice :is(.practice-bio,.practice-enquiries,.practice-catalogue,.campaign-page) .btn-primary:hover {background:var(--practice-ink);color:white}
+.surgical-practice :is(.practice-bio,.practice-enquiries,.practice-catalogue,.campaign-page) a:focus-visible {
+    outline:2px solid currentColor;
+    outline-offset:4px;
+}
+.surgical-practice :is(.practice-bio,.practice-enquiries,.practice-catalogue,.campaign-page) .btn:focus-visible {
+    outline:3px solid #a84d30;
+    outline-offset:4px;
+}
+.surgical-practice .practice-inline {
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    min-height:44px;
+    margin-top:18px;
+    color:var(--color-link);
+    text-decoration:underline;
+    text-underline-offset:5px;
+    text-decoration-thickness:1px;
+    font-weight:600;
+}
+
+/* The profile pairs a full portrait with the published practice and teaching channels. */
+.surgical-practice main:has(> .practice-bio) {padding:0}
+.surgical-practice .practice-bio__intro,
+.surgical-practice .practice-bio__row,
+.surgical-practice .practice-centre {
+    display:grid;
+    grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+    align-items:center;
+    gap:var(--practice-gap);
+    padding-block:var(--practice-gap);
+}
+.surgical-practice .practice-bio__portrait {
+    width:100%;
+    aspect-ratio:1;
+    height:auto;
+    border-radius:46% 46% 12px 12px;
+    background:#dcece9;
+}
+.surgical-practice .practice-bio :is(p:not(.practice-caption),address),
+.surgical-practice .practice-enquiries .contact-intro .lede,
+.surgical-practice .practice-catalogue .practice-summary,
+.surgical-practice .campaign-page .campaign-hero__summary {
+    color:var(--practice-muted);
+    font:400 clamp(1rem,1.19vw,1.18rem)/1.68 var(--font-main);
+    max-width:56ch;
+    margin:20px 0 0;
+}
+.surgical-practice .practice-bio dl {margin:26px 0;border-bottom:1px solid var(--practice-rule)}
+.surgical-practice .practice-bio dl div {
+    display:grid;
+    gap:12px;
+    grid-template-columns:minmax(108px,28%) minmax(0,1fr);
+    padding-block:15px;
+    border-top:1px solid var(--practice-rule);
+    font-size:.96rem;
+    line-height:1.55;
+}
+.surgical-practice .practice-bio dt {font-weight:600}
+.surgical-practice .practice-bio dd {margin:0;color:var(--practice-muted)}
+.surgical-practice .practice-bio .practice-centre {
+    padding:0;
+    background:var(--practice-ink);
+    color:white;
+    border-radius:14px;
+    overflow:hidden;
+    gap:0;
+    grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+    margin-bottom:var(--practice-gap);
+}
+.surgical-practice .practice-centre > img {width:100%;height:100%;object-fit:cover}
+.surgical-practice .practice-centre > div {padding:clamp(32px,5vw,80px)}
+.surgical-practice .practice-centre :is(h2,.practice-inline) {color:white}
+.surgical-practice .practice-bio .practice-centre :is(p:not(.practice-caption),address) {color:#e4eee9}
+.surgical-practice .practice-bio .practice-centre .practice-caption {color:#f1b9a0}
+.surgical-practice .practice-bio .practice-centre address {font-size:.93rem;color:#add1c8}
+.surgical-practice .practice-bio__row {
+    align-items:start;
+    grid-template-columns:minmax(0,.84fr) minmax(0,1fr);
+    border-top:1px solid var(--practice-rule);
+    padding-block:clamp(42px,5vw,72px);
+}
+.surgical-practice .practice-bio__row > div > p:first-child {margin-top:0}
+.surgical-practice .practice-media__links a {
+    display:flex;
+    align-items:center;
+    gap:16px;
+    min-height:64px;
+    font-size:clamp(1rem,1.3vw,1.22rem);
+    letter-spacing:-.02em;
+    font-weight:500;
+    border-block-end:1px solid var(--practice-rule);
+    color:var(--practice-ink);
+}
+.surgical-practice .practice-media__links svg {width:24px;height:24px;color:var(--color-link)}
+.surgical-practice .practice-media__links .action-arrow {margin-left:auto}
+.surgical-practice .practice-media__links a:hover {color:var(--color-link);text-decoration:underline;text-underline-offset:4px}
+
+/* Contact methods and enquiry form */
+.surgical-practice .practice-enquiries {padding-block:var(--practice-gap)}
+.surgical-practice .practice-enquiries > .container {
+    display:grid;
+    align-items:start;
+    grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+    gap:var(--practice-gap);
+}
+.surgical-practice .practice-enquiries .contact-intro {display:block;background:none}
+.surgical-practice .practice-enquiries .contact-intro__copy {padding:0}
+.surgical-practice .practice-enquiries .contact-intro .contact-intro__copy::before,
+.surgical-practice .practice-catalogue .container .campaign-index__intro::before {display:none}
+.surgical-practice .practice-direct {
+    display:grid;
+    margin:26px 0 18px;
+    border-block-start:1px solid var(--practice-rule);
+}
+.surgical-practice .practice-direct > :is(a,div) {
+    display:flex;
+    gap:17px;
+    align-items:center;
+    min-height:72px;
+    padding-block:14px;
+    border-block-end:1px solid var(--practice-rule);
+    font-size:clamp(1rem,1.28vw,1.22rem);
+    line-height:1.4;
+    font-weight:500;
+    letter-spacing:-.015em;
+    overflow-wrap:anywhere;
+    color:var(--practice-ink);
+}
+.surgical-practice .practice-direct a:hover {color:var(--color-link);text-decoration:underline;text-underline-offset:4px}
+.surgical-practice .practice-direct svg {width:24px;height:24px;flex:none;color:var(--color-link)}
+.surgical-practice .practice-direct small {display:block;color:var(--practice-muted);font-size:.82rem;font-weight:400;margin-bottom:3px}
+.surgical-practice .practice-urgent {margin:0;color:#934027;font-size:.94rem;line-height:1.5}
+.surgical-practice .practice-enquiries .contact-layout {display:block;min-width:0;grid-area:1 / 2;margin:0}
+.surgical-practice .practice-enquiries :is(.consultation-fees,.consultation-fees__notice) {grid-column:1/-1;margin-top:0}
+.surgical-practice .practice-enquiries .contact-form-card,
+.surgical-practice .campaign-page .campaign-enquiry__card {
+    background:white;
+    border:1px solid var(--practice-rule);
+    border-radius:14px;
+    padding:clamp(22px,3.2vw,48px);
+}
+.surgical-practice .practice-enquiries .contact-form-card__lede {margin:12px 0 24px}
+.surgical-practice :is(.practice-enquiries,.campaign-page) .contact-form :is(input:not([type="hidden"],[type="checkbox"],[type="radio"]),select,textarea) {
+    font-size:1rem;
+    border-radius:7px;
+    border-color:#a7bdb5;
+    background-color:#fff;
+    color:var(--practice-ink);
+}
+.surgical-practice :is(.practice-enquiries,.campaign-page) .contact-form label {font-weight:500;color:var(--practice-ink)}
+.surgical-practice :is(.practice-enquiries,.campaign-page) .contact-form .btn-primary {justify-self:start}
+
+/* Consultation directory and service detail */
+.surgical-practice .practice-catalogue {padding-block:clamp(42px,5vw,76px) var(--practice-gap)}
+.surgical-practice .practice-catalogue .campaign-index__intro {max-width:none;margin-bottom:32px}
+.surgical-practice .practice-catalogue .practice-summary {max-width:65ch}
+.surgical-practice .practice-catalogue .campaign-index__actions {gap:0 28px}
+.surgical-practice .practice-catalogue .therapy-feature {
+    grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);
+    align-items:stretch;
+    overflow:hidden;
+    border-radius:14px;
+}
+.surgical-practice .practice-catalogue .therapy-feature > img:not([hidden]) {aspect-ratio:4/3;min-height:0;height:100%;object-fit:cover}
+.surgical-practice .practice-catalogue .therapy-feature__label {
+    color:#944228;
+    text-transform:uppercase;
+    font-size:.73rem;
+    letter-spacing:.12em;
+}
+.surgical-practice .practice-catalogue .therapy-grid h2 {
+    font:400 clamp(1.55rem,2.16vw,2.1rem)/1.16 var(--font-serif);
+    letter-spacing:-.025em;
+    color:var(--practice-ink);
+}
+.surgical-practice .practice-catalogue .therapy-feature h2 {font-size:clamp(2rem,3.4vw,3.6rem);margin:12px 0 16px}
+.surgical-practice .practice-catalogue .therapy-feature__body {padding:clamp(24px,3.8vw,60px)}
+.surgical-practice .practice-catalogue .therapy-grid p {line-height:1.55}
+.surgical-practice .practice-catalogue .therapy-product__link {margin-top:10px;color:var(--color-link);gap:12px;font-size:.94rem}
+.surgical-practice .practice-catalogue .therapy-product {
+    gap:clamp(16px,2vw,32px);
+    padding-block:28px;
+    grid-template-columns:minmax(0,33%) minmax(0,1fr);
+}
+.surgical-practice .practice-catalogue .therapy-product__media {border-radius:10px;aspect-ratio:1}
+.surgical-practice .practice-catalogue :is(.therapy-feature,.therapy-product):not(:has(img:not([hidden]))) {grid-template-columns:minmax(0,1fr)}
+.surgical-practice .practice-assistance {
+    display:flex;
+    gap:28px;
+    justify-content:space-between;
+    align-items:center;
+    border-top:1px solid var(--practice-rule);
+    padding-top:clamp(36px,5vw,68px);
+    margin-top:28px;
+}
+.surgical-practice .practice-assistance p {max-width:62ch;color:var(--practice-muted);margin:14px 0 0}
+.surgical-practice .practice-assistance .btn {flex:none}
+.surgical-practice .campaign-page .campaign-hero {
+    grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);
+    gap:var(--practice-gap);
+    align-items:center;
+    background:transparent;
+    padding-block:clamp(32px,4.8vw,76px);
+    border-bottom:1px solid var(--practice-rule);
+}
+.surgical-practice .campaign-page .campaign-hero:not(:has(img:not([hidden]))) {grid-template-columns:minmax(0,1fr)}
+.surgical-practice .campaign-page .campaign-hero__inner {padding:0;gap:22px;min-width:0}
+.surgical-practice .campaign-page .campaign-hero__back {color:var(--color-link)}
+.surgical-practice .campaign-page .campaign-hero h1 {font-size:clamp(2.6rem,5vw,5.1rem)}
+.surgical-practice .campaign-page .campaign-hero__summary {margin:0}
+.surgical-practice .campaign-page .campaign-hero__media {min-height:0;aspect-ratio:4/3;border-radius:14px;overflow:hidden;width:100%}
+.surgical-practice .campaign-page .campaign-page__body {font-size:clamp(1rem,1.28vw,1.2rem);color:var(--practice-muted)}
+.surgical-practice .campaign-page .campaign-page__aside {padding:clamp(20px,2.4vw,38px);border:0;border-radius:12px}
+.surgical-practice .campaign-page__aside h2 {font-size:clamp(1.65rem,2.2vw,2.3rem)}
+.surgical-practice .campaign-page .campaign-steps {gap:18px;margin-block:26px}
+.surgical-practice .campaign-page .campaign-steps span {color:var(--practice-muted)}
+.surgical-practice .campaign-page .campaign-page__actions {gap:10px 22px}
+.surgical-practice .campaign-page .campaign-enquiry__intro h2 {color:white}
+.surgical-practice .campaign-page .campaign-enquiry__intro p {color:#deebe6}
+@media (max-width:1050px) {
+    .surgical-practice .practice-catalogue .therapy-grid__older {grid-template-columns:minmax(0,1fr)}
+    .surgical-practice .practice-catalogue .therapy-product__media {aspect-ratio:4/3}
+    .surgical-practice .practice-enquiries .contact-form__row:not(.contact-form__verification) {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:900px) {
+    .surgical-practice :is(.practice-bio__intro,.practice-enquiries > .container,.campaign-page .campaign-hero) {grid-template-columns:minmax(0,1fr)}
+    .surgical-practice .practice-bio__intro {gap:28px}
+    .surgical-practice .practice-bio__portrait {width:min(100%,460px);justify-self:center}
+    .surgical-practice .practice-enquiries .contact-layout {grid-area:auto}
+    .surgical-practice .campaign-page .campaign-hero {grid-template-columns:minmax(0,1fr);padding-top:18px;gap:28px}
+    .surgical-practice .campaign-page .campaign-hero__inner {gap:14px}
+    .surgical-practice .practice-assistance {flex-direction:column;align-items:start}
+}
+@media (max-width:743px) {
+    .surgical-practice .practice-bio .practice-centre,
+    .surgical-practice .practice-bio__row,
+    .surgical-practice .practice-catalogue .therapy-feature {grid-template-columns:minmax(0,1fr)}
+    .surgical-practice .practice-bio__row {gap:22px}
+    .surgical-practice .practice-bio dl div {grid-template-columns:1fr;gap:5px}
+    .surgical-practice .practice-centre > div {padding:26px}
+    .surgical-practice .practice-bio .practice-centre > img {height:auto;aspect-ratio:16/9}
+    .surgical-practice .practice-direct > :is(a,div) {gap:12px}
+    .surgical-practice .practice-enquiries .contact-form-card {padding:22px 18px}
+    .surgical-practice .practice-catalogue .campaign-index__actions {gap:0 18px;justify-content:flex-start}
+    .surgical-practice .practice-catalogue .therapy-feature > img:not([hidden]) {height:auto;aspect-ratio:16/10}
+    .surgical-practice .practice-catalogue .therapy-product {grid-template-columns:minmax(0,1fr);gap:16px}
+    .surgical-practice .practice-catalogue .therapy-product__media {aspect-ratio:16/10}
+    .surgical-practice .practice-catalogue .therapy-product h2 {font-size:1.8rem}
+    .surgical-practice .practice-catalogue .therapy-product__link {margin-top:4px}
+    .surgical-practice :is(.practice-bio, .practice-enquiries .contact-intro, .practice-catalogue .campaign-index__intro, .campaign-page .campaign-hero) h1 {font-size:clamp(2.18rem,10.5vw,3.5rem)}
+    .surgical-practice .practice-bio__intro .btn {width:100%}
 }

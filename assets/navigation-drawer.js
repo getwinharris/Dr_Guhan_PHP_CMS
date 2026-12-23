@@ -121,3 +121,25 @@
     panel.append(nav, footer);
     fallback.replaceWith(trigger);
 })();
+
+// The practice's desktop menus use native disclosures even without enhancement.
+(() => {
+    const nav = document.querySelector('.practice-nav');
+    if (!nav) return;
+    const close = (restore = false) => {
+        const current = nav.querySelector('details[open]');
+        if (!current) return;
+        current.open = false;
+        if (restore) current.querySelector('summary').focus();
+    };
+    document.addEventListener('click', event => {
+        if (!nav.contains(event.target) || event.target.closest('a')) close();
+    });
+    document.addEventListener('focusin', event => {
+        if (!nav.contains(event.target)) close();
+    });
+    nav.addEventListener('keydown', event => {
+        if (event.key === 'Escape') close(true);
+    });
+    window.matchMedia('(min-width: 1200px)').addEventListener('change', () => close());
+})();

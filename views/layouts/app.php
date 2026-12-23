@@ -127,6 +127,23 @@ if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/' && preg_matc
 <a class="skip-content" href="#main-content">Skip to content</a>
 <?php $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/'; ?>
 <?php $_SESSION['csrf_token'] ??= bin2hex(random_bytes(16)); ?>
+<?php if ($__practice && !$__authPage): ?>
+<div class="practice-bar">
+    <div>
+        <div class="practice-bar__place"><?php $careIcon='pin'; require __DIR__.'/../partials/care-icon.php'; ?><?= e($__profile['address']) ?></div>
+        <?php if ($__clinicChannels['phones']): $primaryPhone=$__clinicChannels['phones'][0]; ?>
+        <a href="tel:<?= e($primaryPhone) ?>"><?php $careIcon='phone'; require __DIR__.'/../partials/care-icon.php'; ?><?= e(preg_replace('/^([+]91)([0-9]{5})([0-9]{5})$/','$1 $2 $3',$primaryPhone)) ?></a>
+        <?php endif; ?>
+        <?php if ($__profile['public_email']): ?><a class="practice-bar__mail" href="mailto:<?= e($__profile['public_email']) ?>"><?php $careIcon='mail'; require __DIR__.'/../partials/care-icon.php'; ?><?= e($__profile['public_email']) ?></a><?php endif; ?>
+        <div class="practice-bar__social">
+            <?php foreach (['instagram'=>'Instagram','youtube'=>'YouTube','facebook'=>'Facebook'] as $careIcon=>$channel):
+                if (!$__profile[$careIcon.'_url']) continue; ?>
+                <a href="<?= e($__profile[$careIcon.'_url']) ?>" aria-label="<?= e($channel) ?>"><?php require __DIR__.'/../partials/care-icon.php'; ?></a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
 <header class="site-header" id="site-header">
     <a href="/" class="brand" aria-label="<?= e($__profile['name']) ?> home">
         <?php if ($__logo!==''): ?><img src="<?= e($__logo) ?>" width="160" height="88" alt="<?= e($__profile['name']) ?>"><?php else: ?><span class="brand__text"><?= e($__profile['name']) ?></span><?php endif; ?>
@@ -136,9 +153,22 @@ $__navigation = (new \App\Services\SiteNavigationService())->published($__profil
 $__navItems = $__navigation['items'];
 $__footerItems = array_filter($__navItems, static fn(array $item): bool => $item['footer']);
 $__blogCats = [];
+$__practiceArticles = [];
+$__practiceMenus = [];
 if (in_array('blog', array_column($__navItems, 'key'), true)) {
-    try { $__blogCats = (new \App\Services\BlogService())->categories(); }
+    try {
+        $__blog = new \App\Services\BlogService();
+        $__blogCats = $__blog->categories();
+        if ($__practice && $__modules['blog']) {
+            $__practiceArticles = $practiceArticles ?? $__blog->navigationArticles($__modules);
+        }
+    }
     catch (\Throwable) { error_log('Blog navigation unavailable.'); }
+}
+if ($__practice) {
+    $__practiceMenus = \App\Services\SiteNavigationService::practiceMenus(
+        $__navItems, $__blogCats, $__practiceArticles, $__practiceConfig, $__profile
+    );
 }
 ?>
     <details class="navigation-fallback" id="navigation-fallback" name="header-disclosures">
@@ -185,9 +215,27 @@ if (in_array('blog', array_column($__navItems, 'key'), true)) {
     </dialog>
     <?php if ($__practice): ?>
     <nav class="practice-nav" aria-label="Portfolio">
-        <?php foreach ($__navItems as $item): if (!in_array($item['key'],['about','blog','services'],true)) continue; ?>
-        <a href="<?= e($item['url']) ?>"<?= $currentPath===$item['url'] ? ' aria-current="page"' : '' ?>><?= e($item['key']==='about' ? 'About' : $item['label']) ?></a>
+        <?php foreach ($__practiceMenus as $menuKey=>$menu): ?>
+        <details name="header-disclosures" class="practice-dropdown">
+            <summary><?= e(['colorectal'=>'Colorectal', 'laparoscopy'=>'Laparoscopy', 'hernia'=>'Hernia', 'cases'=>'Cases'][$menuKey] ?? $menu['label']) ?></summary>
+            <div class="practice-dropdown__panel">
+                <p><?= e($menu['label']) ?></p>
+                <div class="practice-dropdown__links">
+                    <?php foreach ($menu['links'] as $href=>$label): ?>
+                    <a href="<?= e($href) ?>"<?= $currentPath === $href ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </details>
         <?php endforeach; ?>
+        <?php if (isset($__practiceMenus['help'])): ?>
+            <a href="/blog"<?= $currentPath === '/blog' ? ' aria-current="page"' : '' ?>>Guides</a>
+        <?php else: ?>
+            <?php foreach ($__navItems as $item): if (!in_array($item['key'],['blog','services'],true)) continue; ?>
+                <a href="<?= e($item['url']) ?>"><?= e($item['label']) ?></a>
+            <?php endforeach; ?>
+        <?php endif; ?>
+        <a href="/contact"<?= $currentPath === '/contact' ? ' aria-current="page"' : '' ?>>Contact</a>
     </nav>
     <?php endif; ?>
     <div class="header-actions">
@@ -208,7 +256,7 @@ if (in_array('blog', array_column($__navItems, 'key'), true)) {
         </details>
         <?php endif; ?>
         <?php if ($__practice): ?>
-            <a href="/contact#contact-form" class="header-book">Request a consultation</a>
+            <a href="/contact#contact-form" class="header-book"><?php $careIcon='calendar'; require __DIR__.'/../partials/care-icon.php'; ?>Request a visit</a>
         <?php else: ?>
             <a href="/contact" class="header-contact">Contact</a>
             <a href="/contact#contact-form" class="header-book">Enquire now</a>

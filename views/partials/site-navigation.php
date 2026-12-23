@@ -18,7 +18,21 @@ if ($__navigation['unavailable']): ?>
             <summary class="nav-item"><span class="nav-item__label"><?php $careIcon='program'; require __DIR__.'/care-icon.php'; ?> <?= e($__group) ?></span> <span aria-hidden="true">›</span></summary>
             <div class="nav-branch__links" id="menu-group-<?= (int)$__index ?>">
     <?php endif; ?>
-    <?php if ($__branch): ?>
+    <?php if (in_array($__key, ['about', 'blog'], true) && !empty($__practiceMenus)): ?>
+        <?php foreach ($__practiceMenus as $menuKey=>$menu): if (($__key === 'about') !== ($menuKey === 'about')) continue; ?>
+        <details class="nav-branch">
+            <summary class="nav-item"><span class="nav-item__label"><?= e($menu['label']) ?></span><span aria-hidden="true">›</span></summary>
+            <div class="nav-branch__links" id="menu-practice-<?= e($menuKey) ?>">
+                <?php foreach ($menu['links'] as $href=>$label): ?>
+                <a class="nav-item" href="<?= e($href) ?>"<?= $currentPath === $href ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+                <?php endforeach; ?>
+            </div>
+        </details>
+        <?php endforeach; ?>
+    <?php endif; ?>
+    <?php if ($__key === 'about' && isset($__practiceMenus['about'])): ?>
+        <?php /* The About disclosure includes the profile link. */ ?>
+    <?php elseif ($__branch): ?>
         <details class="nav-branch">
             <summary class="nav-item<?= $__key === 'blog' && ($currentPath === '/blog' || str_starts_with($currentPath, '/blog/')) ? ' nav-item--current' : '' ?>"><span class="nav-item__label"><?php $careIcon=$__icon; require __DIR__.'/care-icon.php'; ?> <?= e($__item['label']) ?></span> <span aria-hidden="true">›</span></summary>
             <div class="nav-branch__links" id="menu-<?= e($__key) ?>">

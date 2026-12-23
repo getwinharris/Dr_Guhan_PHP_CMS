@@ -1,51 +1,101 @@
-<section class="practice-hero">
-    <div class="practice-hero__copy">
-        <p class="practice-label">General &amp; laparoscopic surgeon <span class="practice-city">Coimbatore</span></p>
-        <h1><?php if ($__profile['name']==='Dr. Guhan Ramasamy'): ?>Dr. Guhan <em>Ramasamy</em><?php else: ?><?= e($__profile['name']) ?><?php endif; ?></h1>
-        <p class="practice-lead">I explain what a new lump, abdominal pain or a change in bowel habits could mean, when to seek help and what to ask before surgery.</p>
-        <div class="practice-actions">
-            <a class="btn btn-primary" href="<?= !empty($practiceGuides) ? '#guides' : '/contact#contact-form' ?>"><?= !empty($practiceGuides) ? 'Read my guides' : 'Request a consultation' ?> <span class="action-arrow" aria-hidden="true"></span></a>
-            <a href="/about">About Dr. Guhan</a>
+<?php
+$practiceTopics = array_column($__blogCats, null, 'slug');
+$practiceReading = array_column($__practiceArticles, null, 'slug');
+$practiceHasVideos = !empty($__practiceMenus['about']['links']['/about#videos']);
+$practiceAreas = array_intersect_key([
+    'colorectal'=>['Colorectal care','Bowel and rectal health'],
+    'laparoscopy'=>['Laparoscopy','Keyhole procedures'],
+    'hernia'=>['Hernia surgery','Types and repair options'],
+    'digestive-health'=>['Digestive health','Symptoms and tests'],
+], $practiceTopics, array_flip(array_column($__practiceArticles, 'category')));
+?>
+<section class="practice-hero" aria-labelledby="practice-name">
+    <div class="practice-hero__visual">
+        <img src="/assets/images/practice/guhan-portrait-clinic.webp" alt="Dr. Guhan Ramasamy" width="1536" height="1024" fetchpriority="high">
+    </div>
+    <div class="practice-hero__inner">
+        <div class="practice-hero__copy">
+            <p class="practice-kicker">General &amp; laparoscopic surgeon</p>
+            <h1 id="practice-name"><?php if ($__profile['name']==='Dr. Guhan Ramasamy'): ?>Dr. Guhan <em>Ramasamy</em><?php else: ?><?= e($__profile['name']) ?><?php endif; ?></h1>
+            <p class="practice-qualifications">MS, MRCS (Edin), FMAS, FIAGES, FALS (Proctology)</p>
+            <p class="practice-intro">I help patients in Coimbatore understand their symptoms, weigh treatment options and make decisions about surgery.</p>
+            <div class="practice-hero__actions">
+                <a class="practice-button" href="/contact#contact-form">Request a visit <span class="action-arrow" aria-hidden="true"></span></a>
+                <?php if ($practiceHasVideos): ?>
+                <a class="practice-play" href="/about#videos"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></span>Health videos</a>
+                <?php elseif (isset($__practiceMenus['about'])): ?><a class="practice-play" href="/about">Meet Dr. Guhan</a><?php endif; ?>
+            </div>
         </div>
     </div>
-    <img src="/assets/images/practice/dr-guhan-ramasamy.webp" alt="Portrait of Dr. Guhan Ramasamy" width="1254" height="1254" fetchpriority="high">
 </section>
-<?php if (!empty($practiceGuides)): ?>
-<section class="practice-guides container" aria-labelledby="guide-heading" id="guides">
-    <header><div><p class="practice-label">Surgical care</p><h2 id="guide-heading">Patient guides</h2></div><a href="/blog">All guides <span class="action-arrow" aria-hidden="true"></span></a></header>
-    <div class="practice-guides__list">
-    <?php foreach ($practiceGuides as $guide): ?>
-        <a href="/blog/<?= e($guide['slug']) ?>">
-            <h3><?= e($guide['title']) ?></h3>
-            <p><?= e($guide['summary']) ?></p>
+<?php if ($practiceAreas): ?>
+<nav class="care-paths" aria-label="Explore surgical care">
+    <div>
+        <?php foreach ($practiceAreas as $area=>[$name,$hint]): ?>
+        <a href="/blog/category/<?= e($area) ?>">
+            <svg width="52" height="52" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <?php if ($area==='colorectal'): ?>
+                <path d="M11 38c-3 1-6-1-6-5 0-2 0-3 1-4-2-2-2-6 0-8-1-2-1-4 0-6-1-6 4-10 9-8 3-2 7-2 9 0 3-2 6-2 9 0 6-2 11 3 9 8 1 2 1 4 0 6 2 3 1 6-1 8 1 5-2 9-7 9h-5c-2 0-2 2-2 4h-7v-3c0-5 3-9 9-9h5V15c-3 1-6 1-9 0-3 2-7 1-10 0v16c0 3-1 6-4 7Zm-2 0-1 4m7-35 1 3m8-3v3m9-3-1 3m-26 5 3 1m-3 5 3 1m-3 7 3-1m33-13-3 1m3 5-3 1m2 7-3-1m-6 10v-3"/>
+            <?php elseif ($area==='laparoscopy'): ?>
+                <path d="m14 35 19-19m-16 22 19-19M8 41l4-4 3 3-4 4M32 15l5 5 4-4-5-5zM37 12l4-4m-2-2 4 4M28 21l-5-5m0 0-5-5-4 4 5 5zM15 13l-4-4m11 21 6 6m-3-9 6 6m-3 3 3-3 6 6-3 3z"/><circle cx="8" cy="6" r="4"/>
+            <?php elseif ($area==='hernia'): ?>
+                <path d="M12 4c4 9 2 13 0 20-3 8-3 13-2 19M36 4c-4 9-2 13 0 20 3 8 3 13 2 19M16 11c6 3 10 3 16 0M10 32c6 1 11 5 14 11 3-6 8-10 14-11M24 21v2"/><circle cx="30" cy="29" r="4"/><circle cx="30" cy="29" r="7" stroke-dasharray="2 4"/>
+            <?php else: ?>
+                <path d="M19 4v10c0 4 3 7 3 10 0 4-3 5-7 4-7-2-11 2-11 8v6h6v-5c0-3 1-4 4-4 5 0 7 6 15 6 9 0 15-8 15-18 0-8-4-13-11-13-5 0-7 4-7 7-1-1-1-2-1-4V4M38 22c0 6-3 10-8 11"/>
+            <?php endif; ?>
+            </svg>
+            <span><strong><?= e($name) ?></strong><small><?= e($hint) ?></small></span>
             <span class="action-arrow" aria-hidden="true"></span>
         </a>
-    <?php endforeach; ?>
+        <?php endforeach; ?>
+    </div>
+</nav>
+<?php endif; ?>
+<?php if (isset($__practiceMenus['about'])): ?>
+<section class="practice-feature">
+    <figure><img src="/assets/images/editorial/operating-light.webp" width="1536" height="1024" alt="Surgical light in an operating theatre" loading="lazy"></figure>
+    <div>
+        <p class="practice-kicker">Meet your surgeon</p>
+        <h2>Care starts with <em>a conversation.</em></h2>
+        <p>Whether you have a new symptom or a report you want to understand, we can start there. I consult in English and Tamil, with a focus on digestive health, hernias and minimally invasive surgery.</p>
+        <a class="practice-text-link" href="/about">About Dr. Guhan <span class="action-arrow" aria-hidden="true"></span></a>
+        <?php if (in_array('services', array_column($__navItems, 'key'), true)): ?><a class="practice-text-link" href="/campaigns">Consultation options <span class="action-arrow" aria-hidden="true"></span></a><?php endif; ?>
     </div>
 </section>
 <?php endif; ?>
-<?php if ($__profile['youtube_url'] || $__profile['instagram_url'] || $__profile['facebook_url']): ?>
-<section class="practice-social" aria-labelledby="practice-social-title">
-    <div class="container">
-        <div><p class="practice-label">Saaga Surgical Centre</p><h2 id="practice-social-title">Health in focus</h2>
-            <p>Watch my short videos on thyroid lumps, surgical care and everyday health. I take one question at a time, from what a needle test can tell you to when a surgeon might recommend an operation.</p>
-        </div>
-        <div class="practice-social__links">
-            <?php foreach (['youtube'=>'YouTube','instagram'=>'Instagram','facebook'=>'Facebook'] as $careIcon=>$network):
-                $socialUrl=$__profile[$careIcon.'_url']; if (!$socialUrl) continue; ?>
-                <a href="<?= e($socialUrl) ?>"><?php require __DIR__.'/care-icon.php'; ?><?= e($network) ?><span class="action-arrow" aria-hidden="true"></span></a>
-            <?php endforeach; ?>
+<?php if (!empty($practiceGuides) && $__practiceArticles): ?>
+<section class="practice-reading" id="guides" aria-labelledby="guide-heading">
+    <div>
+        <p class="practice-kicker">Patient guides</p>
+        <header><h2 id="guide-heading">Questions patients ask</h2><a class="practice-text-link" href="/blog">All guides <span class="action-arrow" aria-hidden="true"></span></a></header>
+        <div class="practice-reading__grid">
+        <?php foreach (array_slice(array_filter($practiceGuides, static fn($guide)=>isset($practiceReading[$guide['slug']])), 0, 3) as $guide):
+            $topic=$guide['category']??'';
+            $art=in_array($topic,['colorectal','laparoscopy','digestive-health','hernia','surgery','cases','help'],true) ? $topic : 'help'; ?>
+            <a href="/blog/<?= e($guide['slug']) ?>">
+                <img src="/assets/images/practice/<?= e($art) ?>.webp" width="712" height="534" loading="lazy" alt="">
+                <span><?= e($practiceTopics[$topic]['name'] ?? 'Guide') ?></span>
+                <h3><?= e($guide['title']) ?> <span class="action-arrow" aria-hidden="true"></span></h3>
+                <p><?= e($guide['summary']) ?></p>
+            </a>
+        <?php endforeach; ?>
         </div>
     </div>
 </section>
 <?php endif; ?>
-<section class="practice-visit">
-    <div class="container">
-        <div><p class="practice-label">Your appointment</p><h2>Before your visit</h2></div>
-        <div>
-            <p>Bring your scans, previous surgical records and a list of medicines. Write down when your symptoms began and what you want to ask.</p>
-            <p>For severe pain, heavy bleeding or a suspected emergency, seek immediate medical care. Please don’t wait for an online reply.</p>
-            <a href="/contact#contact-form">Request a consultation <span class="action-arrow" aria-hidden="true"></span></a>
-        </div>
+<section class="practice-resources" aria-labelledby="practice-visit-title">
+    <div>
+        <p class="practice-kicker">Patient corner</p>
+        <h2 id="practice-visit-title">Before your visit</h2>
+        <p>Bring your reports, scans and a list of medicines. Note when your symptoms began and what you would like to ask.</p>
+        <a class="practice-button" href="/contact#contact-form">Request a consultation <span class="action-arrow" aria-hidden="true"></span></a>
+    </div>
+    <div class="practice-resources__links">
+        <?php foreach (['patient-questions'=>'Frequently asked questions','surgical-atlas'=>'Illustration gallery','your-surgical-consultation'=>'Consultation checklist'] as $slug=>$label): if (!isset($practiceReading[$slug])) continue; ?>
+        <a href="/blog/<?= e($slug) ?>"><?= e($label) ?> <span class="action-arrow" aria-hidden="true"></span></a>
+        <?php endforeach; ?>
+        <?php if (isset($__practiceMenus['cases'])): ?><a href="/blog/category/cases">Case discussions <span class="action-arrow" aria-hidden="true"></span></a><?php endif; ?>
+        <?php if ($practiceHasVideos): ?><a href="/about#videos">Videos from Saaga Surgical Centre <span class="action-arrow" aria-hidden="true"></span></a><?php endif; ?>
+        <a href="/contact">Contact the practice <span class="action-arrow" aria-hidden="true"></span></a>
     </div>
 </section>

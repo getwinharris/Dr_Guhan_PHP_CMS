@@ -117,3 +117,35 @@ test('patient guide topics and related reading lead to published practice articl
   }
   assert.match(guides.get('gallstones').html,/href="\/blog\/gallbladder-removal"/);
 });
+
+test('practice menus resolve published guides and respect hidden destinations',
+  {skip:!fs.existsSync(path.join(cwd,'config/practice.php'))},()=>{
+  const [config,menus,reduced,hidden,inventory,full]=php(String.raw`
+    require 'app/bootstrap.php';
+    $config=App\Services\SiteProfileService::practice();
+    $profile=App\Services\SiteProfileService::resolve([]);
+    $blog=new App\Services\BlogService();
+    $items=[['key'=>'blog','url'=>'/blog'],['key'=>'about','url'=>'/about'],['key'=>'services','url'=>'/campaigns']];
+    $articles=$blog->navigationArticles(['blog'=>true]);
+    $menus=static fn($items,$posts)=>App\Services\SiteNavigationService::practiceMenus($items,$blog->categories(),$posts,$config,$profile);
+    $subset=array_filter($articles,fn($row)=>$row['category']!=='cases' && $row['slug']!=='piles');
+    echo json_encode([$config,$menus($items,$articles),$menus([$items[0]],$subset),
+        $menus([],$articles),$articles,array_column($blog->all(false,['blog'=>true]),'slug')],JSON_THROW_ON_ERROR);
+  `);
+  assert.deepEqual(inventory.map(a=>a.slug),full);
+  assert.ok(inventory.every(a=>!('content' in a || 'html' in a)));
+  for (const [category,items] of Object.entries(config.guide_menus)) {
+    for (const [slug,label] of Object.entries(items)) {
+      assert.ok(full.includes(slug),slug);
+      assert.equal(menus[category].links['/blog/'+slug],label);
+    }
+  }
+  for (const src of Object.values(config.consultation_images)) assert.ok(fs.existsSync(path.join(cwd,src)),src);
+  assert.ok(menus.about.links['/about#research']);
+  assert.equal(menus.help.links['/campaigns'],'Consultation options');
+  assert.equal(reduced.cases,undefined);
+  assert.equal(reduced.about,undefined);
+  assert.equal(reduced.colorectal.links['/blog/piles'],undefined);
+  assert.equal(reduced.help.links['/campaigns'],undefined);
+  assert.deepEqual(hidden,[]);
+});

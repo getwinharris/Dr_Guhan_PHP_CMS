@@ -1727,6 +1727,7 @@
             "/account/therapy",
             "/admin",
             "/ai-assistants",
+            "/blog",
             "/contact",
             "/login",
             "/logout",

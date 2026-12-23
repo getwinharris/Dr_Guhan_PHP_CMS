@@ -43,6 +43,43 @@ final class SiteNavigationService {
         return $links;
     }
 
+    /** Expand only published menu destinations with this installation's reading links. */
+    public static function practiceMenus(array $items, array $categories, array $articles, array $config, array $profile): array {
+        $visible = array_column($items, 'url', 'key');
+        $topics = array_column($categories, 'name', 'slug');
+        $published = array_column($articles, 'category', 'slug');
+        $menus = [];
+        if (isset($visible['about'])) {
+            $links = ['/about'=>'Meet '.$profile['short_name'], '/about#saaga'=>'Saaga Surgical Centre',
+                '/about#research'=>'Research', '/about#consultation'=>'Your consultation'];
+            if ($profile['youtube_url'] || $profile['instagram_url'] || $profile['facebook_url']) {
+                $links['/about#videos'] = 'Health videos';
+            }
+            $menus['about'] = ['label'=>'About', 'links'=>$links];
+        }
+        if (!isset($visible['blog'])) return $menus;
+        foreach ($config['guide_menus'] as $key=>$entries) {
+            if (!isset($topics[$key]) || !in_array($key, $published, true)) continue;
+            $links = ['/blog/category/'.$key=>'All '.mb_strtolower($topics[$key])];
+            foreach ($entries as $slug=>$label) {
+                if (isset($published[$slug])) $links['/blog/'.$slug] = $label;
+            }
+            if ($key === 'help') {
+                $links = ['/blog'=>'All patient guides'] + $links;
+                foreach (['digestive-health','surgery'] as $topic) {
+                    if (isset($topics[$topic]) && in_array($topic, $published, true)) {
+                        $links['/blog/category/'.$topic] = $topics[$topic];
+                    }
+                }
+                if (isset($menus['about']['links']['/about#videos'])) $links['/about#videos'] = 'Health videos';
+                if (isset($visible['services'])) $links[$visible['services']] = 'Consultation options';
+                $links['/contact'] = 'Contact the practice';
+            }
+            $menus[$key] = ['label'=>$topics[$key], 'links'=>$links];
+        }
+        return $menus;
+    }
+
     public static function defaults(array $catalogue): array {
         $rows = [];
         $practice=SiteProfileService::practice()!==null;

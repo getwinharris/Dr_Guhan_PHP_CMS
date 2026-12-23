@@ -1,13 +1,22 @@
 categories:
   - slug: colorectal
     name: Colorectal care
+    description: Understand bowel symptoms, rectal bleeding and the different reasons a surgeon may recommend an examination or procedure.
   - slug: laparoscopy
     name: Laparoscopic surgery
+    description: Explore how keyhole and robotic techniques work, what changes during an operation and how to plan for recovery.
   - slug: hernia
     name: Hernia surgery
+    description: Find a guide by the location of a lump, recognise urgent symptoms and compare approaches to repair.
   - slug: digestive-health
     name: Digestive health
+    description: Follow a symptom or a scan finding from the first questions through tests and treatment decisions.
   - slug: surgery
     name: General surgery
+    description: Learn what an examination, a scan or a tissue sample can tell you before deciding about surgery.
+  - slug: cases
+    name: Case discussions
+    description: Explore fictional examples of decisions patients and surgeons may face. These examples describe no individual patient or outcome.
   - slug: help
     name: Patient corner
+    description: Prepare for a visit, explore the illustrated guide to surgery and find answers to common questions.

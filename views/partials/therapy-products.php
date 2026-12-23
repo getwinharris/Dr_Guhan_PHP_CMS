@@ -6,6 +6,11 @@ $serviceFacts = static function (array $service): string {
     $price = $fee ? \App\Services\ConsultationFeeService::price(['amount_minor'=>$fee, 'currency'=>'INR'], currencyCode: true) : '';
     return implode(' · ', array_filter([$duration, $price]));
 };
+$practiceArtwork = $__practiceConfig['consultation_images'] ?? [];
+$serviceImageUrl = static function (array $service) use ($practiceArtwork): string {
+    $chosen = CampaignPageService::editorialImage($service);
+    return $chosen !== '' ? $chosen : ($practiceArtwork[$service['slug']] ?? '');
+};
 $featuredProduct = $therapyProducts[0];
 $isCatalog = !empty($therapyCatalogPage);
 $cardTag = $isCatalog ? 'a' : 'article';
@@ -14,11 +19,11 @@ $featuredUrl = '/campaigns/' . rawurlencode($featuredProduct['slug']);
 ?>
 <div class="therapy-grid<?= count($therapyProducts) === 1 ? ' therapy-grid--single' : '' ?>">
     <<?= $cardTag ?> class="therapy-feature"<?php if ($isCatalog): ?> href="<?= e($featuredUrl) ?>" aria-label="View service: <?= e($featuredProduct['title']) ?>"<?php endif; ?>>
-        <?php $featuredImage = CampaignPageService::editorialImage($featuredProduct); if ($featuredImage !== ''): ?>
+        <?php $featuredImage = $serviceImageUrl($featuredProduct); if ($featuredImage !== ''): ?>
         <img src="<?= e($featuredImage) ?>" alt="" loading="<?= $isCatalog ? 'eager' : 'lazy' ?>"<?= $isCatalog ? ' fetchpriority="high"' : '' ?> data-therapy-image>
         <?php endif; ?>
         <div class="therapy-feature__body">
-            <span class="therapy-feature__label">Featured service</span>
+            <span class="therapy-feature__label"><?= !empty($__practice) ? 'Featured consultation' : 'Featured service' ?></span>
             <?php if ($isCatalog): ?>
                 <h2><?= e($featuredProduct['title']) ?></h2>
             <?php else: ?>
@@ -27,7 +32,7 @@ $featuredUrl = '/campaigns/' . rawurlencode($featuredProduct['slug']);
             <p><?= e($featuredProduct['summary'] ?? '') ?></p>
             <?php if (($facts = $serviceFacts($featuredProduct)) !== ''): ?><p class="therapy-facts"><?= e($facts) ?></p><?php endif; ?>
             <?php if ($isCatalog): ?>
-                <span class="therapy-product__link">View service <span class="action-arrow" aria-hidden="true"></span></span>
+                <span class="therapy-product__link"><?= !empty($__practice) ? 'View consultation' : 'View service' ?> <span class="action-arrow" aria-hidden="true"></span></span>
             <?php else: ?>
                 <a class="therapy-product__link" href="<?= e($featuredUrl) ?>#campaign-enquiry" aria-label="Request a session for <?= e($featuredProduct['title']) ?>">Request a session <span class="action-arrow" aria-hidden="true"></span></a>
             <?php endif; ?>
@@ -47,7 +52,7 @@ $featuredUrl = '/campaigns/' . rawurlencode($featuredProduct['slug']);
             <div class="therapy-grid__older"<?= !$isCatalog ? ' id="service-rail" role="region" aria-label="More services" data-editorial-rail data-overflow-controls' : '' ?>>
                 <?php foreach ($otherServices as $product): $serviceUrl = '/campaigns/' . rawurlencode($product['slug']); ?>
                     <<?= $cardTag ?> class="therapy-product"<?php if ($isCatalog): ?> href="<?= e($serviceUrl) ?>" aria-label="View service: <?= e($product['title']) ?>"<?php endif; ?>>
-                        <?php $serviceImage = CampaignPageService::editorialImage($product); if ($serviceImage !== ''): ?>
+                        <?php $serviceImage = $serviceImageUrl($product); if ($serviceImage !== ''): ?>
                         <div class="therapy-product__media">
                             <img src="<?= e($serviceImage) ?>" alt="" loading="lazy" decoding="async" data-therapy-image>
                         </div>
@@ -61,7 +66,7 @@ $featuredUrl = '/campaigns/' . rawurlencode($featuredProduct['slug']);
                             <p><?= e($product['summary'] ?? '') ?></p>
                             <?php if (($facts = $serviceFacts($product)) !== ''): ?><p class="therapy-facts"><?= e($facts) ?></p><?php endif; ?>
                             <?php if ($isCatalog): ?>
-                                <span class="therapy-product__link">View service <span class="action-arrow" aria-hidden="true"></span></span>
+                                <span class="therapy-product__link"><?= !empty($__practice) ? 'View consultation' : 'View service' ?> <span class="action-arrow" aria-hidden="true"></span></span>
                             <?php else: ?>
                                 <a class="therapy-product__link" href="<?= e($serviceUrl) ?>" aria-label="View service: <?= e($product['title']) ?>">View service <span class="action-arrow" aria-hidden="true"></span></a>
                             <?php endif; ?>

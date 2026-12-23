@@ -192,6 +192,7 @@ flowchart LR
     nav_logout["/logout"]:::nav
     nav_account_therapy["/account/therapy"]:::nav
     nav_ai_assistants["/ai-assistants"]:::nav
+    nav_blog["/blog"]:::nav
     nav_contact["/contact"]:::nav
     nav_login["/login"]:::nav
     nav_privacy["/privacy"]:::nav
@@ -199,7 +200,6 @@ flowchart LR
     nav_account_dashboard_install["/account/dashboard/install"]:::nav
     nav_account_dashboard_orders["/account/dashboard/orders"]:::nav
     nav_about["/about"]:::nav
-    nav_blog["/blog"]:::nav
     nav_blog_category_slug["/blog/category/{slug}"]:::nav
     nav_campaigns["/campaigns"]:::nav
     nav_pages_slug["/pages/{slug}"]:::nav
@@ -869,6 +869,7 @@ flowchart LR
   view_layouts_app -. links .-> nav_account_therapy
   view_layouts_app -. links .-> nav_admin
   view_layouts_app -. links .-> nav_ai_assistants
+  view_layouts_app -. links .-> nav_blog
   view_layouts_app -. links .-> nav_contact
   view_layouts_app -. links .-> nav_login
   view_layouts_app -. links .-> nav_logout
@@ -911,6 +912,7 @@ flowchart LR
   nav_logout --> route_get_logout
   nav_account_therapy --> route_get_account_therapy
   nav_ai_assistants --> route_get_ai_assistants
+  nav_blog --> route_get_blog
   nav_contact --> route_get_contact
   nav_login --> route_get_login
   nav_privacy --> route_get_privacy
@@ -918,7 +920,6 @@ flowchart LR
   nav_account_dashboard_install --> route_get_account_dashboard_install
   nav_account_dashboard_orders --> route_get_account_dashboard_orders
   nav_about --> route_get_about
-  nav_blog --> route_get_blog
   nav_blog_category_slug --> route_get_blog_category_slug
   nav_campaigns --> route_get_campaigns
   nav_pages_slug --> route_get_pages_slug
