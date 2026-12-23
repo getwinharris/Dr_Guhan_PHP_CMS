@@ -6,7 +6,7 @@
     <dl><div><dt>Qualifications</dt><dd>MS, MRCS (Edin), FMAS, FIAGES, FALS (Proctology), PGDHCM</dd></div><div><dt>Languages</dt><dd>English and Tamil</dd></div></dl>
     <h2>Health education</h2>
     <?php if ($__profile['youtube_url']): ?><p>On the <a href="<?= e($__profile['youtube_url']) ?>">Saaga Surgical Centre channel</a>, I answer questions about thyroid health, tests and when surgery may be needed.</p><?php endif; ?>
-    <p>Dr. Guhan writes about common questions that come up before a surgical consultation. His guides explain medical terms, describe what a procedure involves and point out symptoms that need urgent attention.</p>
+    <p>Does a hernia always need repair? What happens if a scan shows gallstones? Dr. Guhan’s patient guides start with questions people bring to a consultation. They explain when to seek urgent care and how to weigh up treatment options.</p>
     <?php if ($__modules['blog']): ?><p><a href="/blog">Read the patient guides</a></p><?php endif; ?>
     <h2>Research</h2>
     <p>Dr. Guhan co-authored a <a href="https://rfppl.co.in/subscription/upload_pdf/S%20Karthikeyan%207_9899.pdf">2019 study on diabetic wound care</a> in the New Indian Journal of Surgery. The study compared negative pressure wound therapy with conventional dressings.</p>

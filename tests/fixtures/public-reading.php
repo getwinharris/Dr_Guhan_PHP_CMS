@@ -43,7 +43,8 @@ if (in_array($path, ['/support', '/blog/missing'], true)) {
     $settings['site_profile'] = App\Services\SiteProfileService::transition($settings, 'publish');
 }
 (new ReflectionProperty(App\Services\SettingsService::class, 'cache'))->setValue(null, $settings);
-if (in_array($path, ['/privacy', '/terms', '/ai-assistants', '/about'], true)) {
+if ((($argv[2] ?? '') === 'guides' && ($path === '/blog' || str_starts_with($path, '/blog/')))
+    || in_array($path, ['/privacy', '/terms', '/ai-assistants', '/about'], true)) {
     (new App\Router(require app_path('app/routes.php')))->dispatch('GET', $path);
     exit;
 }

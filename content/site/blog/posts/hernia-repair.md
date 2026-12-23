@@ -21,6 +21,14 @@ Seek urgent medical care for a painful hernia, particularly if the lump becomes 
 
 Note when the swelling first appeared and whether it changes when you stand, cough or lie down. Mention previous operations and any discomfort during work or exercise.
 
+## Where is the swelling?
+
+- A [groin or upper thigh lump](/blog/groin-hernia) may be an inguinal or femoral hernia.
+- A [bulge at the belly button](/blog/umbilical-hernia) can be an umbilical hernia.
+- A swelling [along an old operation scar](/blog/incisional-hernia) may be an incisional hernia.
+
+A [hiatus hernia](/blog/hiatus-hernia) is inside the body and can cause heartburn.
+
 ## Questions about repair
 
 Some hernias can be monitored. Others need surgery. Ask how the location, your symptoms and your health affect that decision. If repair is advised, ask about the differences between open and keyhole approaches, whether mesh is recommended and how long to avoid heavy lifting.

@@ -42,10 +42,10 @@ query_examples:
   - "rg -n -B4 -A12 'type: \"skill\"' .agents/index.yaml"
   - "rg -n '<term>' docs/project-index.json .agents/map.mmd .agents/index.yaml"
 summary:
-  concepts: 353
+  concepts: 365
   relationships: 384
   by_type:
-    blog: 8
+    blog: 20
     controller: 14
     doc: 59
     image: 3
@@ -54,6 +54,24 @@ summary:
     service: 79
     skill: 32
 concepts:
+  - id: "blog:anal-fistula"
+    type: "blog"
+    title: "Why does an anal abscess keep draining?"
+    description: "How a fistula can form after an infection and why a surgeon asks about previous drainage."
+    resource: "content/site/blog/posts/anal-fistula.md"
+    tags:
+      - "colorectal"
+    filename: "anal-fistula.md"
+    header_image: ""
+  - id: "blog:appendectomy"
+    type: "blog"
+    title: "How is the appendix removed?"
+    description: "What an emergency appendectomy involves and why recovery can differ if the appendix has burst."
+    resource: "content/site/blog/posts/appendectomy.md"
+    tags:
+      - "laparoscopy"
+    filename: "appendectomy.md"
+    header_image: ""
   - id: "blog:appendicitis"
     type: "blog"
     title: "Abdominal pain and appendicitis"
@@ -62,6 +80,51 @@ concepts:
     tags:
       - "digestive-health"
     filename: "appendicitis.md"
+    header_image: ""
+  - id: "blog:bowel-control"
+    type: "blog"
+    title: "Talking about bowel leakage"
+    description: "What to tell a doctor about urgency, staining or difficulty controlling bowel movements."
+    resource: "content/site/blog/posts/bowel-control.md"
+    tags:
+      - "colorectal"
+    filename: "bowel-control.md"
+    header_image: ""
+  - id: "blog:bowel-polyps"
+    type: "blog"
+    title: "A polyp on a colonoscopy report"
+    description: "Why the laboratory result matters and what to ask about follow-up after a polyp is removed."
+    resource: "content/site/blog/posts/bowel-polyps.md"
+    tags:
+      - "colorectal"
+    filename: "bowel-polyps.md"
+    header_image: ""
+  - id: "blog:constipation"
+    type: "blog"
+    title: "Constipation even with daily bowel movements?"
+    description: "Hard stools, straining and a sense of incomplete emptying can matter as much as frequency."
+    resource: "content/site/blog/posts/constipation.md"
+    tags:
+      - "digestive-health"
+    filename: "constipation.md"
+    header_image: ""
+  - id: "blog:difficulty-swallowing"
+    type: "blog"
+    title: "When food feels stuck on the way down"
+    description: "What swallowing difficulty can feel like and why it needs prompt assessment."
+    resource: "content/site/blog/posts/difficulty-swallowing.md"
+    tags:
+      - "digestive-health"
+    filename: "difficulty-swallowing.md"
+    header_image: ""
+  - id: "blog:gallbladder-removal"
+    type: "blog"
+    title: "What happens during gallbladder removal?"
+    description: "What a cholecystectomy involves, why the surgical plan can change and how to prepare for home."
+    resource: "content/site/blog/posts/gallbladder-removal.md"
+    tags:
+      - "laparoscopy"
+    filename: "gallbladder-removal.md"
     header_image: ""
   - id: "blog:gallstones"
     type: "blog"
@@ -72,6 +135,15 @@ concepts:
       - "digestive-health"
     filename: "gallstones.md"
     header_image: ""
+  - id: "blog:groin-hernia"
+    type: "blog"
+    title: "Is my groin lump an inguinal or femoral hernia?"
+    description: "Why the position of a lump matters and when a small swelling can need urgent attention."
+    resource: "content/site/blog/posts/groin-hernia.md"
+    tags:
+      - "hernia"
+    filename: "groin-hernia.md"
+    header_image: ""
   - id: "blog:hernia-repair"
     type: "blog"
     title: "When does a hernia need repair?"
@@ -80,6 +152,15 @@ concepts:
     tags:
       - "hernia"
     filename: "hernia-repair.md"
+    header_image: ""
+  - id: "blog:hiatus-hernia"
+    type: "blog"
+    title: "How a hiatus hernia can cause reflux"
+    description: "Why this hernia rarely produces a visible lump and when a specialist might discuss surgery."
+    resource: "content/site/blog/posts/hiatus-hernia.md"
+    tags:
+      - "hernia"
+    filename: "hiatus-hernia.md"
     header_image: ""
   - id: "blog:how-to-use-support"
     type: "blog"
@@ -90,13 +171,22 @@ concepts:
       - "help"
     filename: "how-to-use-support.md"
     header_image: ""
+  - id: "blog:incisional-hernia"
+    type: "blog"
+    title: "A bulge along an old operation scar"
+    description: "How an incisional hernia can appear after healing and which records help when planning a repair."
+    resource: "content/site/blog/posts/incisional-hernia.md"
+    tags:
+      - "hernia"
+    filename: "incisional-hernia.md"
+    header_image: ""
   - id: "blog:laparoscopic-surgery"
     type: "blog"
     title: "How does keyhole surgery work?"
     description: "What laparoscopy involves and what to ask about preparation and recovery."
     resource: "content/site/blog/posts/laparoscopic-surgery.md"
     tags:
-      - "surgery"
+      - "laparoscopy"
     filename: "laparoscopic-surgery.md"
     header_image: ""
   - id: "blog:piles-and-fissures"
@@ -105,8 +195,17 @@ concepts:
     description: "How to describe pain or bleeding clearly and why an examination can help."
     resource: "content/site/blog/posts/piles-and-fissures.md"
     tags:
-      - "digestive-health"
+      - "colorectal"
     filename: "piles-and-fissures.md"
+    header_image: ""
+  - id: "blog:pilonidal-sinus"
+    type: "blog"
+    title: "A painful lump near the tailbone"
+    description: "How to recognise an infected pilonidal sinus and what to ask if the swelling keeps returning."
+    resource: "content/site/blog/posts/pilonidal-sinus.md"
+    tags:
+      - "colorectal"
+    filename: "pilonidal-sinus.md"
     header_image: ""
   - id: "blog:thyroid-nodules"
     type: "blog"
@@ -116,6 +215,15 @@ concepts:
     tags:
       - "surgery"
     filename: "thyroid-nodules.md"
+    header_image: ""
+  - id: "blog:umbilical-hernia"
+    type: "blog"
+    title: "A bulge at the belly button in adults"
+    description: "What makes an umbilical hernia different in adults and how doctors decide whether to repair it."
+    resource: "content/site/blog/posts/umbilical-hernia.md"
+    tags:
+      - "hernia"
+    filename: "umbilical-hernia.md"
     header_image: ""
   - id: "blog:your-surgical-consultation"
     type: "blog"

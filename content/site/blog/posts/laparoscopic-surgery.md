@@ -2,7 +2,7 @@
 title: How does keyhole surgery work?
 slug: laparoscopic-surgery
 type: blog
-category: surgery
+category: laparoscopy
 published: true
 published_at: 2026-12-23
 summary: What laparoscopy involves and what to ask about preparation and recovery.
@@ -11,7 +11,7 @@ seo_title: How does keyhole surgery work? | Dr. Guhan Ramasamy
 seo_description: What laparoscopy involves and what to ask about preparation and recovery.
 ---
 
-Laparoscopy lets a surgeon see inside the abdomen or pelvis using a small camera. It can help investigate symptoms or be part of an operation, such as repairing a hernia or removing a gallbladder.
+Laparoscopy lets a surgeon see inside the abdomen or pelvis using a small camera. It can help investigate symptoms or be part of an operation, such as [repairing a hernia](/blog/hernia-repair), [removing a gallbladder](/blog/gallbladder-removal) or [taking out an inflamed appendix](/blog/appendectomy).
 
 ## Before the operation
 

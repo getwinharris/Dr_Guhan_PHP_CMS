@@ -92,3 +92,28 @@ echo '{"data":[{"verified":true}]}'
     assert.deepEqual(JSON.parse(result),{verified:true});
   } finally {fs.rmSync(parent,{recursive:true,force:true});}
 });
+
+test('patient guide topics and related reading lead to published practice articles',
+  {skip:!fs.existsSync(path.join(cwd,'config/practice.php'))},()=>{
+  const [categories,articles]=php(String.raw`
+    require 'app/bootstrap.php';
+    $blog=new App\Services\BlogService();
+    echo json_encode([$blog->categories(),$blog->all(false,['blog'=>true])],JSON_THROW_ON_ERROR);
+  `);
+  const topics=categories.map(c=>c.slug);
+  assert.equal(new Set(topics).size,topics.length);
+  assert.deepEqual(new Set(articles.map(a=>a.category)),new Set(topics));
+  const guides=new Map(articles.map(a=>[a.slug,a]));
+  for (const [slug,category] of Object.entries({
+    'anal-fistula':'colorectal','piles-and-fissures':'colorectal','appendectomy':'laparoscopy',
+    'gallbladder-removal':'laparoscopy','groin-hernia':'hernia','hiatus-hernia':'hernia',
+    'difficulty-swallowing':'digestive-health','thyroid-nodules':'surgery','your-surgical-consultation':'help'
+  })) assert.equal(guides.get(slug)?.category,category,slug);
+  for (const article of articles) {
+    assert.doesNotMatch(article.html,/jankar|kaizen gastro|nebowellness/i);
+    for (const [,slug] of article.html.matchAll(/href="\/blog\/([\w-]+)"/g)) {
+      assert.ok(guides.has(slug),article.slug+' links to missing guide '+slug);
+    }
+  }
+  assert.match(guides.get('gallstones').html,/href="\/blog\/gallbladder-removal"/);
+});

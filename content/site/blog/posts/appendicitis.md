@@ -23,6 +23,6 @@ Get urgent medical attention for abdominal pain that is worsening or does not se
 
 ## What a hospital may check
 
-The team may examine your abdomen and arrange blood tests, a urine test or imaging. Treatment depends on the findings and may involve an operation to remove the appendix.
+The team may examine your abdomen and arrange blood tests, a urine test or imaging. Treatment depends on the findings and may involve an [operation to remove the appendix](/blog/appendectomy).
 
 Further reading from the [NHS on appendicitis](https://www.nhs.uk/conditions/appendicitis/).

@@ -2,7 +2,7 @@
     <div class="practice-hero__copy">
         <p class="practice-label">General &amp; laparoscopic surgeon <span class="practice-city">Coimbatore</span></p>
         <h1><?php if ($__profile['name']==='Dr. Guhan Ramasamy'): ?>Dr. Guhan <em>Ramasamy</em><?php else: ?><?= e($__profile['name']) ?><?php endif; ?></h1>
-        <p class="practice-lead">I share practical guides and videos about digestive health, thyroid conditions and surgery to help you prepare for your next consultation.</p>
+        <p class="practice-lead">I explain what a new lump, abdominal pain or a change in bowel habits could mean, when to seek help and what to ask before surgery.</p>
         <div class="practice-actions">
             <a class="btn btn-primary" href="<?= !empty($practiceGuides) ? '#guides' : '/contact#contact-form' ?>"><?= !empty($practiceGuides) ? 'Read my guides' : 'Request a consultation' ?> <span class="action-arrow" aria-hidden="true"></span></a>
             <a href="/about">About Dr. Guhan</a>
@@ -12,7 +12,7 @@
 </section>
 <?php if (!empty($practiceGuides)): ?>
 <section class="practice-guides container" aria-labelledby="guide-heading" id="guides">
-    <header><div><p class="practice-label">Health writing</p><h2 id="guide-heading">Patient guides</h2></div><a href="/blog">All guides <span class="action-arrow" aria-hidden="true"></span></a></header>
+    <header><div><p class="practice-label">Surgical care</p><h2 id="guide-heading">Patient guides</h2></div><a href="/blog">All guides <span class="action-arrow" aria-hidden="true"></span></a></header>
     <div class="practice-guides__list">
     <?php foreach ($practiceGuides as $guide): ?>
         <a href="/blog/<?= e($guide['slug']) ?>">

@@ -21,6 +21,6 @@ Seek urgent assessment for abdominal pain lasting more than 30 minutes. Go to em
 
 ## At your appointment
 
-Bring the ultrasound report and recent blood tests. Write down when each episode started and how long it lasted. If symptoms keep returning, ask whether gallbladder removal would help and whether the bile ducts need further investigation.
+Bring the ultrasound report and recent blood tests. Write down when each episode started and how long it lasted. If symptoms keep returning, ask whether [gallbladder removal](/blog/gallbladder-removal) would help and whether the bile ducts need further investigation.
 
 Further reading from the [NHS on gallstones](https://www.nhs.uk/conditions/gallstones/).
