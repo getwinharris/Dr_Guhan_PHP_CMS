@@ -44,13 +44,13 @@ query_examples:
   - "rg -n -B4 -A12 'type: \"skill\"' .agents/index.yaml"
   - "rg -n '<term>' docs/project-index.json .agents/map.mmd .agents/index.yaml"
 summary:
-  concepts: 487
+  concepts: 491
   relationships: 550
   by_type:
     blog: 50
     controller: 14
     doc: 60
-    image: 13
+    image: 17
     route: 132
     schema: 27
     service: 81
@@ -1248,6 +1248,58 @@ concepts:
     usage_count: 1
     used_in:
       - "content/site/blog/posts/surgical-atlas.md"
+  - id: "image:assets/images/practice/journals/academicmed.png"
+    type: "image"
+    title: "academicmed.png"
+    description: "Image referenced by 1 project resource(s)."
+    resource: "assets/images/practice/journals/academicmed.png"
+    tags:
+      - "image"
+      - "used"
+    filename: "academicmed.png"
+    mime: "image/png"
+    usage_count: 1
+    used_in:
+      - "views/public/about.php"
+  - id: "image:assets/images/practice/journals/international-medicine.png"
+    type: "image"
+    title: "international-medicine.png"
+    description: "Image referenced by 1 project resource(s)."
+    resource: "assets/images/practice/journals/international-medicine.png"
+    tags:
+      - "image"
+      - "used"
+    filename: "international-medicine.png"
+    mime: "image/png"
+    usage_count: 1
+    used_in:
+      - "views/public/about.php"
+  - id: "image:assets/images/practice/journals/jcdr.png"
+    type: "image"
+    title: "jcdr.png"
+    description: "Image referenced by 1 project resource(s)."
+    resource: "assets/images/practice/journals/jcdr.png"
+    tags:
+      - "image"
+      - "used"
+    filename: "jcdr.png"
+    mime: "image/png"
+    usage_count: 1
+    used_in:
+      - "views/public/about.php"
+  - id: "image:assets/images/practice/journals/rfppl.svg"
+    type: "image"
+    title: "rfppl.svg"
+    description: "Image referenced by 1 project resource(s)."
+    resource: "assets/images/practice/journals/rfppl.svg"
+    tags:
+      - "image"
+      - "used"
+    filename: "rfppl.svg"
+    mime: "image/svg+xml"
+    usage_count: 1
+    used_in:
+      - "views/public/about.php"
   - id: "image:assets/images/practice/laparoscopy.webp"
     type: "image"
     title: "laparoscopy.webp"

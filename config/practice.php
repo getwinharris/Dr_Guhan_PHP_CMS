@@ -30,7 +30,7 @@ return [
             ['2023','Comparing two keyhole techniques for inguinal hernia repair','International Journal of Academic Medicine and Pharmacy','https://academicmed.org/Uploads/Volume5Issue5/250.%20%5B1667.%20JAMP_Muthuraman%20Muthukaruppan%5D%201264-1269.pdf'],
             ['2023','Wound healing after open abdominal surgery','International Journal of Academic Medicine and Pharmacy','https://academicmed.org/Uploads/Volume5Issue5/249.%20%5B1614.%20JAMP_Muthuraman%20Muthukaruppan%5D%201259-1263.pdf'],
             ['2022','Leg blood flow in people with diabetes, with and without foot ulcers','Journal of Cardiovascular Disease Research','https://jcdronline.org/index.php/JCDR/article/view/8254'],
-            ['2019','Vacuum-assisted closure and conventional dressings for diabetic wounds','New Indian Journal of Surgery','https://rfppl.co.in/subscription/upload_pdf/S%20Karthikeyan%207_9899.pdf'],
+            ['2019','Vacuum-assisted closure and conventional dressings for diabetic wounds','New Indian Journal of Surgery','https://rfppl.co.in/article/vacuum-assisted-closure-versus-conventional-wound-therapy-in-the-management-of-diabetic-wounds/16948'],
         ],
     ],
     'centre_email'=>'saagasurgicalcentre@gmail.com',

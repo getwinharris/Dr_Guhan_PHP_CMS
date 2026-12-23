@@ -9240,8 +9240,7 @@ body:has(.guide-viewer[open]) {overflow:hidden}
     .surgical-practice #bio-specialties p {padding:0 16px 18px;font-size:.96rem}
 }
 .surgical-practice .bio-topics details {border-bottom:1px solid var(--practice-rule)}
-.surgical-practice .bio-topics summary,
-.surgical-practice .bio-papers a {display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px 0;font:600 clamp(1rem,1.2vw,1.18rem)/1.5 var(--font-main);color:var(--practice-ink);cursor:pointer}
+.surgical-practice .bio-topics summary {display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px 0;font:600 clamp(1rem,1.2vw,1.18rem)/1.5 var(--font-main);color:var(--practice-ink);cursor:pointer}
 .surgical-practice .bio-topics summary::-webkit-details-marker {display:none}
 .surgical-practice .bio-topics summary::after {content:"+";color:var(--color-link);font:400 1.5rem/1 var(--font-main)}
 .surgical-practice .bio-topics details[open] summary::after {content:"−"}
@@ -9322,8 +9321,7 @@ body:has(.guide-viewer[open]) {overflow:hidden}
     .surgical-practice .bio-filter button {font-size:.82rem;padding:0 9px}
 }
 @media(prefers-reduced-motion:no-preference) {
-    .surgical-practice .is-featured .bio-timeline li[aria-hidden=false],
-    .surgical-practice .bio-papers li:not([hidden]) {animation:visit-open .36s ease-out}
+    .surgical-practice .is-featured .bio-timeline li[aria-hidden=false] {animation:visit-open .36s ease-out}
     .surgical-practice #bio-years button::before {transition:box-shadow .24s ease,background-color .24s}
     .surgical-practice :is(.bio-options,.bio-filter,.bio-step) button {transition:color .2s,background-color .2s}
 }
@@ -9331,10 +9329,80 @@ body:has(.guide-viewer[open]) {overflow:hidden}
     .surgical-practice :is(.bio-engraving,.bio-step,.bio-options,#bio-years,.bio-filter) {display:none!important}
     .surgical-practice .bio-papers li[hidden] {display:block!important}
 }
-.surgical-practice .bio-papers a {border-bottom:1px solid var(--practice-rule);text-decoration:none}
-.surgical-practice .bio-papers small {display:block;font-size:.88rem;color:var(--practice-muted);margin-top:5px;font-weight:400}
-.surgical-practice .bio-papers .action-arrow {flex:none;color:var(--color-link)}
-.surgical-practice .bio-papers a:hover,.surgical-practice .bio-topics summary:hover {color:var(--color-link);text-decoration:underline;text-underline-offset:4px}
+/* Practice research. The award recognises the presentation, independently of the journal year. */
+.surgical-practice .bio-award {
+    position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:clamp(84px,8vw,116px) 1fr;
+    align-items:center;gap:clamp(18px,2vw,28px);margin-top:32px;padding:clamp(24px,2.2vw,34px);
+    background:radial-gradient(ellipse at 5% 115%,#256153,transparent 70%),#103b37;
+    border-radius:20px;color:var(--practice-paper)
+}
+.surgical-practice .bio-award::before {
+    content:"";position:absolute;inset:0;z-index:-1;
+    background:repeating-radial-gradient(circle at 108% -35%,transparent 0 16px,#efe0b41a 17px,transparent 18px 27px);
+    mask-image:linear-gradient(225deg,#000,transparent 49%)
+}
+.surgical-practice .bio-medal {display:block;width:100%;filter:drop-shadow(0 4px 6px #042c2866);transform-origin:50% 40%}
+.surgical-practice .bio-award h3 {margin:0;color:inherit;font:500 clamp(1.52rem,2vw,2.1rem)/1.2 var(--font-serif);letter-spacing:-.025em}
+.surgical-practice .bio-award h3 em {display:block;margin-top:3px;color:#ffd5a2}
+.surgical-practice .practice-bio .bio-award p {color:#daeee7;font-size:.95rem;line-height:1.5;margin:14px 0 0}
+.surgical-practice .bio-papers li {border-bottom:1px solid var(--practice-rule)}
+.surgical-practice .bio-papers a {
+    position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;
+    gap:16px;padding:21px 0;color:var(--practice-ink);text-decoration:none;font:600 clamp(1rem,1.2vw,1.18rem)/1.42 var(--font-main)
+}
+.surgical-practice .bio-papers a::before {
+    content:"";position:absolute;inset:3px -14px;border-radius:14px;background:#e3f1e9;z-index:-1;opacity:0
+}
+.surgical-practice .bio-papers a:is(:hover,:focus-visible,:active)::before {opacity:1}
+.surgical-practice .bio-papers a:focus-visible {outline:2px solid var(--color-link);outline-offset:4px;border-radius:8px}
+.surgical-practice .bio-citation {min-width:0}
+.surgical-practice .bio-papers small {display:block;font-size:.875rem;line-height:1.68;color:var(--practice-muted);margin-top:6px;font-weight:400}
+.surgical-practice .bio-host {color:var(--color-link);font-weight:550;overflow-wrap:anywhere}
+.surgical-practice .bio-source {display:inline-block;max-width:100%;margin-inline-start:.4em}
+.surgical-practice .bio-source:has(.bio-pdf) {display:block;margin:0}
+.surgical-practice .bio-pdf {display:inline-block;vertical-align:1px;font:650 .68rem/1.5 var(--font-main);letter-spacing:.045em;color:#974125;background:#fae8dd;padding:1px 6px;border-radius:5px}
+.surgical-practice .bio-destination {display:flex;align-items:center;gap:14px;flex:none;color:var(--color-link)}
+.surgical-practice .bio-favicon {
+    position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:white;
+    border:1px solid var(--practice-rule);box-shadow:0 2px 6px #133e3708
+}
+.surgical-practice .bio-favicon img {width:28px;height:28px;object-fit:contain}
+.surgical-practice .bio-favicon:not(:has(img))::before {content:attr(data-initial);font:600 1rem var(--font-main)}
+.surgical-practice .bio-papers a:is(:hover,:focus-visible,:active) .bio-host {text-decoration:underline;text-underline-offset:3px}
+.surgical-practice .bio-papers a:is(:hover,:focus-visible,:active) .bio-favicon {border-color:#7db9a9;box-shadow:0 3px 10px #16473f1a}
+@media(min-width:901px) and (min-height:760px) {
+    .surgical-practice #research > div:first-child {position:sticky;top:160px}
+}
+@media(max-width:1099px) {
+    .surgical-practice .bio-award {grid-template-columns:76px 1fr;padding:22px;gap:16px}
+    .surgical-practice .bio-destination {gap:9px}
+}
+@media(max-width:600px) {
+    .surgical-practice .bio-award {margin-top:22px;grid-template-columns:68px 1fr;padding:22px 16px;gap:14px}
+    .surgical-practice .bio-award h3 {font-size:1.42rem}
+    .surgical-practice .practice-bio .bio-award p {font-size:.88rem;margin-top:9px}
+    .surgical-practice .bio-papers a {display:block;padding:19px 0}
+    .surgical-practice .bio-citation {display:block}
+    .surgical-practice .bio-papers small {font-size:.83rem;line-height:1.55}
+    .surgical-practice .bio-source {display:block;margin:2px 0 0}
+    .surgical-practice .bio-papers a::before {inset:3px -9px}
+    .surgical-practice .bio-destination {position:absolute;right:0;top:20px;gap:8px}
+    .surgical-practice .bio-favicon {width:35px;height:35px}
+    .surgical-practice .bio-favicon img {width:23px;height:23px}
+    .surgical-practice .bio-citation::before {content:"";float:right;width:68px;height:40px}
+}
+@media(prefers-reduced-motion:no-preference) {
+    .surgical-practice .bio-papers a::before {transition:opacity .22s}
+    .surgical-practice .bio-favicon {transition:transform .32s ease,box-shadow .25s,border-color .25s}
+    .surgical-practice .bio-papers a:is(:hover,:focus-visible,:active) .bio-favicon {transform:translateY(-2px) scale(1.08)}
+    .surgical-practice .bio-award:hover .bio-medal {animation:medal-swing .76s ease-in-out}
+    .surgical-practice .bio-award.is-revealed .bio-medal {animation:medal-arrive .78s ease-out}
+    .surgical-practice .bio-papers.is-revealed li:not([hidden]) {animation:paper-arrive .36s ease-out backwards;animation-delay:var(--paper-delay,0s)}
+    @keyframes paper-arrive {from {opacity:0;transform:translateY(10px)}}
+    @keyframes medal-arrive {from {opacity:0;transform:scale(.76) rotate(-14deg)} 68% {transform:scale(1.06) rotate(3deg)}}
+    @keyframes medal-swing {25% {transform:rotate(-7deg)} 65% {transform:rotate(4deg)}}
+}
+.surgical-practice .bio-topics summary:hover {color:var(--color-link);text-decoration:underline;text-underline-offset:4px}
 
 /* Contact methods and enquiry form */
 .surgical-practice .practice-enquiries {padding-block:clamp(32px,4vw,72px);background:linear-gradient(117deg,#d6eee8,#f7f6ec 76%)}

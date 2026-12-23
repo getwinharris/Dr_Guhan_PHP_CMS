@@ -216,7 +216,31 @@
             <p class="practice-caption">Academic work</p>
             <h2 id="research-title">Research &amp; <em>publications</em></h2>
             <p>Dr. Guhan has studied how wounds heal after abdominal surgery and how different operations compare for people with a groin hernia.</p>
-            <p>His presentation on valproate-induced pancreatitis won third place at ASICON 2020.</p>
+            <aside class="bio-award" aria-labelledby="presentation-award">
+                <svg class="bio-medal" viewBox="0 0 112 126" fill="none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="medal-bronze" x1="0" y1="0" x2="1" y2="1">
+                            <stop stop-color="#ffe2af"/><stop offset=".4" stop-color="#e39960"/>
+                            <stop offset=".65" stop-color="#ffcf98"/><stop offset="1" stop-color="#bf673d"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M32 68 12 118l21-8 11 15 14-47m22-10 20 50-21-8-11 15-14-47" fill="#ae522f" stroke="#f2ad79" stroke-width="1.5"/>
+                    <path d="M38 78 25 108m20-24-8 23m37-29 13 30M67 84l8 23" stroke="#f6bc8d" stroke-width="2"/>
+                    <circle cx="56" cy="50" r="46" fill="url(#medal-bronze)"/>
+                    <circle cx="56" cy="50" r="42" stroke="#9c4c2d" stroke-width="2" stroke-dasharray="1 3"/>
+                    <circle cx="56" cy="50" r="37" fill="#123e39" stroke="#9c4c2d" stroke-width="1.5"/>
+                    <g fill="#ffd7a1">
+                        <path d="m56 19 2 4.5 5 .5-3.7 3.4 1 4.8-4.3-2.5-4.3 2.5 1-4.8L49 24l5-.5Z"/>
+                        <path id="award-laurel" d="M49 78Q25 69 29 41q0 7 3 10-2-8 5-12 1 9-6 14l2 8q0-7 5-10 1 7-4 12l5 6q-2-7 2-10 4 6 0 12l8 5q-4-6-1-10 5 4 4 12Zm-19-24q-6-3-6-10 6 3 6 10Zm4 10q-8-3-9-10 7 3 9 10Zm7 9q-9 0-12-9 8 3 12 9Z"/>
+                        <use href="#award-laurel" transform="translate(112) scale(-1 1)"/>
+                    </g>
+                    <path d="M46 42c4-10 20-8 19 1 0 4-5 7-11 7 15-1 15 14 1 14-6 0-9-3-10-6" stroke="#ffdbab" stroke-width="4.5" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <h3 id="presentation-award">Third place at <em>ASICON 2020</em></h3>
+                    <p>Dr. Guhan’s presentation on valproate-induced pancreatitis</p>
+                </div>
+            </aside>
         </div>
         <div>
             <div class="bio-filter" role="group" aria-label="Filter publications by year" hidden>
@@ -226,11 +250,38 @@
                 <?php endforeach; ?>
             </div>
             <ul class="bio-papers" aria-live="polite">
-                <?php foreach ($surgeon['publications'] as [$year, $topic, $journal, $url]): ?>
+                <?php foreach ($surgeon['publications'] as [$year, $topic, $journal, $url]):
+                    $host = strtolower((string)parse_url($url, PHP_URL_HOST));
+                    // Load the publisher's icon locally, without a third-party request on page view.
+                    $favicon = match ($host) {
+                        'www.theinternationalmedicine.org' => '/assets/images/practice/journals/international-medicine.png',
+                        'academicmed.org' => '/assets/images/practice/journals/academicmed.png',
+                        'jcdronline.org' => '/assets/images/practice/journals/jcdr.png',
+                        'rfppl.co.in' => '/assets/images/practice/journals/rfppl.svg',
+                        default => null,
+                    };
+                    $isPdf = str_ends_with(strtolower((string)parse_url($url, PHP_URL_PATH)), '.pdf');
+                ?>
                 <li data-year="<?= e($year) ?>">
-                    <a href="<?= e($url) ?>">
-                        <span><?= e($topic) ?><small><?= e($journal) ?> · <?= e($year) ?><?= str_ends_with($url,'.pdf') ? ' · PDF' : '' ?></small></span>
-                        <span class="action-arrow" aria-hidden="true"></span>
+                    <a href="<?= e($url) ?>" rel="external noreferrer">
+                        <span class="bio-citation">
+                            <?= e($topic) ?>
+                            <small>
+                                <?= e($journal) ?> · <?= e($year) ?>
+                                <span class="bio-source">
+                                    <span class="sr-only">External article on </span><span class="bio-host"><?= e($host) ?></span>
+                                    <?php if ($isPdf): ?><span class="bio-pdf">PDF</span><?php endif; ?>
+                                </span>
+                            </small>
+                        </span>
+                        <span class="bio-destination" aria-hidden="true">
+                            <span class="bio-favicon" data-initial="<?= e(strtoupper(substr($journal, 0, 1))) ?>">
+                                <?php if ($favicon): ?>
+                                <img src="<?= e($favicon) ?>" alt="" width="28" height="28" loading="lazy">
+                                <?php endif; ?>
+                            </span>
+                            <span class="action-arrow"></span>
+                        </span>
                     </a>
                 </li>
                 <?php endforeach; ?>

@@ -29,6 +29,9 @@ async function check(browser, pages, width, js) {
         }
         if (route.request().method() !== 'GET') return route.abort();
         if (pages.has(url.pathname)) return route.fulfill({contentType:'text/html', body:pages.get(url.pathname)});
+        if (/^\/assets\/images\/practice\/journals\/(?:international-medicine\.png|academicmed\.png|jcdr\.png|rfppl\.svg)$/.test(url.pathname)) {
+            return route.fulfill({path:path.join(root,url.pathname)});
+        }
         if (['/assets/editorial-rails.js','/assets/email-otp.js','/assets/css/band.css','/assets/navigation-drawer.js','/assets/practice-library.js','/assets/practice-navigation.js','/assets/practice-visit.js','/assets/images/practice/saaga-dr-guhan.webp'].includes(url.pathname)) {
             return route.fulfill({path:path.join(root,url.pathname)});
         }
@@ -122,6 +125,7 @@ async function check(browser, pages, width, js) {
         };
         await checkLogo('.site-header .brand img');
         assert.equal(await page.locator('.bio-papers a[href^="https://"]').count(), 7);
+        assert.match(await page.locator('.bio-award h3').textContent(), /Third place at ASICON 2020/);
         assert.equal(await page.locator('.bio-timeline li').count(), 6);
         const shown = page.locator('.bio-timeline li:visible time');
         const papers = page.locator('.bio-papers li:visible');
@@ -151,6 +155,25 @@ async function check(browser, pages, width, js) {
             assert.equal(await page.locator('.bio-filter').isVisible(), false);
         }
         assert.equal(await papers.count(), 7);
+        await page.locator('.bio-papers').scrollIntoViewIfNeeded();
+        const hosts = await papers.locator('a').evaluateAll(links => links.map(a => {
+            const host = a.querySelector('.bio-host');
+            const circle = a.querySelector('.bio-favicon');
+            const icon = circle.querySelector('img');
+            return [
+                host.innerText === a.hostname && a.relList.contains('external') && host.offsetWidth > 0,
+                circle.offsetWidth === circle.offsetHeight && getComputedStyle(circle).borderRadius === '50%',
+                icon.src.startsWith(location.origin + '/assets/images/practice/journals/'),
+                !!a.querySelector('.bio-pdf') === a.pathname.endsWith('.pdf')
+            ];
+        }));
+        assert.ok(hosts.every(row => row.every(Boolean)));
+        assert.equal(await papers.locator('.bio-pdf').count(), 2);
+        assert.ok((await papers.last().locator('a').getAttribute('href')).endsWith('/16948'));
+        if (js) {
+            await page.waitForFunction(() => [...document.querySelectorAll('.bio-favicon img')].every(icon => icon.naturalWidth > 0));
+            assert.equal(await page.locator('.bio-favicon img').count(), 7);
+        }
         await activate(page.locator('#training summary').first());
         assert.ok(await page.locator('#training details[open] p').first().isVisible());
         await activate(page.locator('.bio-index a[href="#experience"]'));

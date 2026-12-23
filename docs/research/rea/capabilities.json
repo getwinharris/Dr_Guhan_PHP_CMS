@@ -4099,6 +4099,18 @@
         "cms-07"
       ],
       "summary": "Reviewed the surgeon profile, year navigation, publication filters and centred pointer feedback with rea-wp-block-themes and rea-wpds. No change to publication permissions, writes or coverage. See views/public/about.php, assets/practice-visit.js, assets/practice-navigation.js and tests/browser/patient-guides.cjs."
+    },
+    {
+      "id": "25-research-award-and-journal-links",
+      "date": "2026-12-23",
+      "issues": [
+        25
+      ],
+      "components": [
+        "cms-01",
+        "cms-07"
+      ],
+      "summary": "Reviewed the ASICON award and journal link presentation with rea-wp-block-themes and rea-wpds. The practice template derives hostnames from configured article URLs and selects local icons. No new permission, storage or coverage. See config/practice.php, views/public/about.php, assets/practice-visit.js and tests/browser/patient-guides.cjs."
     }
   ]
 }
