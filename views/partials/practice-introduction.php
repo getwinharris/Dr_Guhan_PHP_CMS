@@ -16,7 +16,7 @@ $practiceAreas = array_intersect_key([
     <div class="practice-hero__inner">
         <div class="practice-hero__copy">
             <p class="practice-kicker">General &amp; laparoscopic surgeon</p>
-            <h1 id="practice-name"><?php if ($__profile['name']==='Dr. Guhan Ramasamy'): ?>Dr. Guhan <em>Ramasamy</em><?php else: ?><?= e($__profile['name']) ?><?php endif; ?></h1>
+            <h1 id="practice-name"><?php if ($__profile['name']==='Dr. Guhan Ramasamy'): ?>Dr. Guhan <em>Ramasamy<svg aria-hidden="true" viewBox="0 0 400 18" fill="none"><path d="M3 16Q145 -5 259 5T397 11" stroke="currentColor" stroke-width="3" pathLength="1" stroke-linecap="round"/></svg></em><?php else: ?><?= e($__profile['name']) ?><?php endif; ?></h1>
             <p class="practice-qualifications"><?= e($__practiceConfig['surgeon']['qualifications']) ?></p>
             <p class="practice-intro">I help patients in Coimbatore understand their symptoms, weigh treatment options and make decisions about surgery.</p>
             <div class="practice-hero__actions">
@@ -32,6 +32,7 @@ $practiceAreas = array_intersect_key([
 <nav class="care-paths" aria-label="Explore surgical care">
     <div>
         <?php foreach ($practiceAreas as $area=>[$name,$hint]): ?>
+        <div class="care-path">
         <a href="/blog/category/<?= e($area) ?>">
             <svg width="52" height="52" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
             <?php if ($area==='colorectal'): ?>
@@ -45,10 +46,25 @@ $practiceAreas = array_intersect_key([
             <?php endif; ?>
             </svg>
             <span><strong><?= e($name) ?></strong><small><?= e($hint) ?></small></span>
-            <span class="action-arrow" aria-hidden="true"></span>
         </a>
+        <button type="button" hidden aria-controls="care-<?= e($area) ?>" aria-expanded="false" aria-label="Preview <?= e($name) ?> guides"></button>
+        </div>
         <?php endforeach; ?>
     </div>
+    <?php foreach ($practiceAreas as $area=>[$name,$hint]):
+        $previews = array_filter($__practiceArticles, static fn($article) => $article['category'] === $area);
+    ?>
+    <section class="care-preview" id="care-<?= e($area) ?>" hidden aria-label="<?= e($name) ?>">
+        <img src="/assets/images/practice/<?= e($area) ?>.webp" width="712" height="534" alt="" loading="lazy">
+        <div>
+            <h2><?= e($name) ?></h2>
+            <?php foreach (array_slice($previews,0,3) as $article): ?>
+            <a href="/blog/<?= e($article['slug']) ?>"><?= e($article['title']) ?><span class="action-arrow" aria-hidden="true"></span></a>
+            <?php endforeach; ?>
+            <a href="/blog/category/<?= e($area) ?>">Browse all <?= e(mb_strtolower($name)) ?> guides <span class="action-arrow" aria-hidden="true"></span></a>
+        </div>
+    </section>
+    <?php endforeach; ?>
 </nav>
 <?php endif; ?>
 <?php if (isset($__practiceMenus['about'])): ?>

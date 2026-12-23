@@ -73,6 +73,7 @@ final class KnowledgeGraphService {
             'discovery' => [
                 ['question' => 'Does a route, controller, service, view or collection exist?', 'use' => 'docs/project-index.json'],
                 ['question' => 'How are routes, controllers, services and collections connected?', 'use' => '.agents/map.mmd'],
+                ['question' => 'Where is the PHP template for a route?', 'use' => 'Follow maps_to to a view resource and inspect its includes.'],
                 ['question' => 'Where are the current service, practitioner, campaign and other editable records?', 'use' => '/remotedb'],
                 ['question' => 'Where is a blog article and what frontmatter does it declare?', 'use' => 'concepts filtered by type=blog, then read its resource'],
                 ['question' => 'Where is an image and which source files reference it?', 'use' => 'concepts filtered by type=image; query by filename or resource'],
@@ -110,6 +111,7 @@ final class KnowledgeGraphService {
             '  classDef skill fill:#ede9fe,stroke:#6d28d9,color:#3b0764',
             '  classDef agentfile fill:#fce7f3,stroke:#be185d,color:#831843',
             '  classDef controller fill:#d1fae5,stroke:#059669,color:#064e3b',
+            '  classDef view fill:#ecfdf5,stroke:#047857,color:#064e3b',
             '  classDef service fill:#a7f3d0,stroke:#047857,color:#064e3b',
             '  classDef schema fill:#dbeafe,stroke:#2563eb,color:#1e3a5f',
             '  classDef route fill:#f1f5f9,stroke:#475569,color:#1e293b',
@@ -351,6 +353,19 @@ final class KnowledgeGraphService {
     private function indexCodeConcepts(): void {
         $map = ProjectMapService::scan();
 
+        foreach ($map['views'] as $name) {
+            $this->addConcept('view:' . $name, [
+                'type' => 'view', 'title' => $name,
+                'description' => 'PHP template: ' . $name, 'filePath' => 'views/' . $name . '.php',
+                'tags' => ['code', 'view'], 'body' => '',
+            ]);
+        }
+        foreach (ProjectMapService::PAGE_PARTIALS as $page => $partials) {
+            foreach ($partials as $partial) {
+                $this->addEdge('view:' . $page, 'view:partials/' . $partial, 'includes');
+            }
+        }
+
         foreach ($map['controllers'] as $name) {
             $this->addConcept('controller:' . $name, [
                 'type' => 'controller', 'title' => $name,
@@ -365,6 +380,7 @@ final class KnowledgeGraphService {
                 'tags' => ['code', 'service'], 'body' => '',
             ]);
         }
+        $this->addEdge('service:PracticeMail', 'view:partials/practice-email', 'renders');
         foreach ($map['schema_collections'] as $name) {
             $this->addConcept('schema:' . $name, [
                 'type' => 'schema', 'title' => $name,
@@ -389,6 +405,9 @@ final class KnowledgeGraphService {
             $controller = explode('@', (string)($route['controller'] ?? ''))[0] ?? '';
             if ($controller) {
                 $this->addEdge($rid, 'controller:' . $controller, 'handled_by');
+            }
+            if (!empty($route['page'])) {
+                $this->addEdge($rid, 'view:' . $route['page'], 'maps_to');
             }
             foreach ($route['services'] ?? [] as $svc) {
                 $this->addEdge('controller:' . $controller, 'service:' . $svc, 'uses');
@@ -487,7 +506,8 @@ final class KnowledgeGraphService {
     private function stableId(string $value): string {
         $s = preg_replace('/[^a-zA-Z0-9]/', '_', $value);
         $s = preg_replace('/_+/', '_', $s);
-        return strtolower(trim(substr($s, 0, 32), '_'));
+        // Long paths and punctuation variants can share a readable prefix.
+        return strtolower(trim(substr($s, 0, 32), '_')) . '_' . substr(hash('sha256', $value), 0, 16);
     }
 
     private function mmdEscape(string $value): string {

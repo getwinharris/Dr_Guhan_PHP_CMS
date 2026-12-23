@@ -26,7 +26,7 @@ if ($isLibrary) {
           <p><?= e($topicDescriptions[$activeCategory]) ?></p>
           <?php endif; ?>
         <?php else: ?>
-          <span class="guide-label">Health library</span>
+          <span class="guide-label">Health library<?= $posts ? ' &nbsp; / &nbsp; ' . count($posts) . (count($posts) === 1 ? ' guide' : ' guides') : '' ?></span>
           <h1>Patient <em>guides</em></h1>
           <p>Explore symptoms, treatment options and questions to bring to your consultation.</p>
         <?php endif; ?>
@@ -54,7 +54,14 @@ if ($isLibrary) {
     <?php endif; ?>
 
     <?php if (!empty($categories)): ?>
-    <nav class="blog-categories" aria-label="<?= $isLibrary ? 'Guide topics' : 'Journal topics' ?>">
+    <?php if ($isLibrary): ?>
+    <div class="guide-browse">
+      <button class="guide-topics" type="button" hidden aria-expanded="false" aria-controls="guide-topics">
+        Browse topics
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg>
+      </button>
+    <?php endif; ?>
+    <nav class="blog-categories" <?= $isLibrary ? 'id="guide-topics"' : '' ?> aria-label="<?= $isLibrary ? 'Guide topics' : 'Journal topics' ?>">
       <a href="/blog" class="pill <?= $activeCategory === null ? 'pill--active' : '' ?>"<?= $activeCategory === null ? ' aria-current="page"' : '' ?>>All</a>
       <?php foreach ($categories as $cat): ?>
         <?php $isCurrent = $activeCategory === ($cat['slug'] ?? ''); ?>
@@ -64,6 +71,15 @@ if ($isLibrary) {
         </a>
       <?php endforeach; ?>
     </nav>
+    <?php if ($isLibrary): ?>
+      <?php if (!$isTopic && $posts): ?>
+      <button class="guide-mode" type="button" aria-controls="guide-results" aria-pressed="false" hidden>
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 4h3m3 0h12M1 10h3m3 0h12M1 16h3m3 0h12"/></svg>
+        List view
+      </button>
+      <?php endif; ?>
+    </div>
+    <?php endif; ?>
     <?php endif; ?>
 
     <?php if (empty($posts)): ?>
@@ -83,9 +99,12 @@ if ($isLibrary) {
               <?php if ($key !== ''): ?>
               <a href="/blog/category/<?= e(rawurlencode((string)$key)) ?>">
                 <?php if ($art !== ''): ?>
-                <img class="guide-illustration" src="<?= e($art) ?>" alt="" width="640" height="480" loading="lazy">
+                <span class="guide-cover" aria-hidden="true">
+                  <img class="guide-illustration" src="<?= e($art) ?>" alt="" width="640" height="480" loading="lazy">
+                  <span><?= count($guides) ?> <?= count($guides) === 1 ? 'guide' : 'guides' ?></span>
+                </span>
                 <?php endif; ?>
-                <span><?= e($groupName) ?> <span class="action-arrow" aria-hidden="true"></span></span>
+                <span class="guide-topic-name"><?= e($groupName) ?> <span class="action-arrow" aria-hidden="true"></span></span>
               </a>
               <?php else: ?><?= e($groupName) ?><?php endif; ?>
             </h2>

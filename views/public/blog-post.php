@@ -72,7 +72,28 @@
           <?php if (!empty($meta['author'])): ?>
             <span class="blog-post__author">By <?= e($meta['author']) ?></span>
           <?php endif; ?>
+          <?php if ($practiceGuide && !$atlas): ?>
+            <span><?= max(1, (int)ceil(str_word_count(strip_tags($content)) / 200)) ?> min read</span>
+          <?php endif; ?>
         </div>
+        <?php if ($practiceGuide): ?>
+        <div class="guide-tools" hidden>
+          <button type="button" data-enlarge-text aria-pressed="false" aria-controls="guide-text">
+            <svg aria-hidden="true" width="21" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 17 5 7l4 10M3 13h4m3 4 5-14 6 14m-9-5h7"/></svg>
+            Larger text
+          </button>
+          <button type="button" data-copy-guide>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 15 6-6m-5-1 3-3a4.25 4.25 0 0 1 6 6l-3 3m-2 2-3 3a4.25 4.25 0 0 1-6-6l3-3"/></svg>
+            Copy link
+          </button>
+          <button type="button" data-print-guide>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h2"/></svg>
+            Print
+          </button>
+          <span role="status"></span>
+          <input aria-label="Guide link" type="text" readonly hidden>
+        </div>
+        <?php endif; ?>
       </header>
 
       <?php if ($articleImage !== ''): ?>
@@ -89,7 +110,7 @@
           <ul></ul>
         </details>
       <?php endif; ?>
-      <div class="blog-post__content<?= $atlas ? ' guide-atlas' : '' ?>">
+      <div class="blog-post__content<?= $atlas ? ' guide-atlas' : '' ?>"<?= $practiceGuide ? ' id="guide-text"' : '' ?>>
         <?= $content ?>
       </div>
       <?php if ($atlas): ?>
@@ -105,7 +126,6 @@
             <button type="button" data-step="1">Next <span aria-hidden="true">→</span></button>
           </div>
         </dialog>
-        <script src="/assets/practice-library.js?v=<?= filemtime(app_path('assets/practice-library.js')) ?>" defer></script>
       <?php endif; ?>
       <?php $sourceUrl = trim((string)($meta['source_url'] ?? '')); $sourceScheme = parse_url($sourceUrl, PHP_URL_SCHEME); ?>
       <?php if ($sourceUrl !== '' && ($sourceUrl[0] === '/' || in_array($sourceScheme, ['http', 'https'], true))): ?>
@@ -115,6 +135,7 @@
     </article>
 
     <?php if ($practiceGuide): ?>
+    <script src="/assets/practice-library.js?v=<?= filemtime(app_path('assets/practice-library.js')) ?>" defer></script>
     <?php if ($related): ?>
     <section class="guide-related" aria-labelledby="guide-related-title">
       <h2 id="guide-related-title">Related guides</h2>

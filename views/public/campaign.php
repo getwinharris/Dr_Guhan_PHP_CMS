@@ -51,6 +51,7 @@ $outlineLabel = !empty($__practice) ? 'About this consultation' : 'Explore this 
         <li><strong>Send your enquiry</strong><span>Share your contact details with our team.</span></li>
         <li><strong>Talk with the team</strong><span><?= !empty($__practice) ? 'Check availability, ask about fees and agree on a time for your visit.' : 'Ask about availability, fees and whether the program fits your needs.' ?></span></li>
       </ol>
+      <?php if (!empty($__practice)) require __DIR__.'/../partials/visit-checklist.php'; ?>
       <div class="campaign-page__actions">
         <a class="btn btn-primary" href="#campaign-enquiry"><?= !empty($__practice) ? 'Request a consultation' : 'Enquire about this program' ?></a>
         <a class="campaign-text-link" href="<?= e($ctaUrl) ?>"><?= e($ctaLabel) ?> <span class="action-arrow" aria-hidden="true"></span></a>

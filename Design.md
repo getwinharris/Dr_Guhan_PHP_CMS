@@ -795,3 +795,17 @@ reading distinct. Search stays in the tab. Without scripts every guide and
 gallery illustration must remain available. Label fictional cases clearly.
 Consultation pages use the service’s published form, fees and contact channels.
 A listed telephone number alone does not establish WhatsApp availability.
+
+### Patient interactions and correspondence
+
+Keep search local to the page. Pair each home topic link with a separate preview
+button. Support Escape, a visible focus indicator and unanimated reduced-motion
+states. Keep guide links available without JavaScript. Reading size, list mode
+and visit preparation belong to the current page. A message suggestion must
+leave restored and edited text intact.
+
+Practice emails use the complete horizontal logo, a forest-green title band,
+a single readable column and a clear next action. Include text identity and
+contact links even when images are blocked. The clinic receives the submitted
+details. Patient receipts show the reference and explain that the clinic will
+confirm the visit separately. Keep essential actions available as plain text.

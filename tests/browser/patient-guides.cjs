@@ -19,7 +19,7 @@ async function check(browser, pages, width, js) {
         const url = new URL(route.request().url());
         if (url.origin !== origin || route.request().method() !== 'GET') return route.abort();
         if (pages.has(url.pathname)) return route.fulfill({contentType:'text/html', body:pages.get(url.pathname)});
-        if (['/assets/css/band.css','/assets/navigation-drawer.js','/assets/practice-library.js','/assets/images/practice/saaga-dr-guhan.webp'].includes(url.pathname)) {
+        if (['/assets/css/band.css','/assets/navigation-drawer.js','/assets/practice-library.js','/assets/practice-navigation.js','/assets/practice-visit.js','/assets/images/practice/saaga-dr-guhan.webp'].includes(url.pathname)) {
             return route.fulfill({path:path.join(root,url.pathname)});
         }
         return route.abort();
@@ -27,6 +27,21 @@ async function check(browser, pages, width, js) {
     const activate = link => mobile ? link.tap() : link.press('Enter');
     try {
         await page.goto(origin+'/about');
+        if (js) {
+            const finder = page.locator('#practice-find');
+            await activate(finder);
+            const query = page.locator('#practice-query');
+            await query.fill('rectopexy');
+            assert.equal(await page.locator('.practice-results a:visible').count(), 1);
+            await query.press('ArrowDown');
+            assert.equal(await page.locator('.practice-results a:focus').getAttribute('href'), '/blog/case-rectopexy');
+            await page.keyboard.press('Escape');
+            await page.locator('#practice-finder').waitFor({state:'hidden'});
+        } else assert.equal(await page.locator('#practice-find').isVisible(),false);
+        await activate(page.locator('.visit-prep summary'));
+        const check = page.locator('.visit-prep input').first();
+        await check.check();
+        if (js) assert.equal(await page.locator('.visit-prep__count').innerText(), '1 of 3');
         const checkLogo = async selector => {
             const logo = page.locator(selector);
             assert.equal(await logo.getAttribute('src'), '/assets/images/practice/saaga-dr-guhan.webp');
@@ -49,6 +64,11 @@ async function check(browser, pages, width, js) {
         const filters = await hrefs('.blog-categories a[href^="/blog/category/"]');
         assert.deepEqual(await hrefs('.footer-topics a'), filters);
         if (js) {
+            const mode = page.locator('.guide-mode');
+            await activate(mode);
+            assert.equal(await mode.getAttribute('aria-pressed'), 'true');
+            assert.equal(await page.locator('[data-guide]:visible').count(),50);
+            await activate(mode);
             const search = page.locator('#guide-search-input');
             await search.fill('rectopexy');
             assert.ok(await page.locator('[data-guide]:visible a[href="/blog/case-rectopexy"]').isVisible());
@@ -80,6 +100,12 @@ async function check(browser, pages, width, js) {
         assert.match(await page.locator('article h1').textContent(), /inguinal or femoral/);
         assert.equal(await page.locator('.blog-post__cta a').getAttribute('href'),'/contact#contact-form');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        if (js) {
+            const enlarge = page.locator('[data-enlarge-text]');
+            await activate(enlarge);
+            assert.equal(await enlarge.getAttribute('aria-pressed'),'true');
+            assert.ok(await page.locator('#guide-text.guide-large').isVisible());
+        } else assert.equal(await page.locator('.guide-tools').isVisible(),false);
         await page.goto(origin+'/blog/surgical-atlas');
         assert.ok(await page.locator('.guide-atlas img').count() >= 6);
         if (js) {

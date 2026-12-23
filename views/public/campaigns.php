@@ -3,7 +3,7 @@
     <header class="campaign-index__intro">
       <?php if (!empty($__practice)): ?>
         <p class="practice-caption">Appointments with <?= e($__profile['short_name']) ?></p>
-        <h1>Surgical consultations</h1>
+        <h1>Surgical <em>consultations</em></h1>
         <p class="practice-summary">Choose a consultation to see what you can discuss, which reports to bring and how to request a visit.</p>
       <?php else: ?>
         <h1><?= $__referenceSite ? 'Therapy Services' : 'Services' ?></h1>
@@ -21,6 +21,12 @@
                 <?php endforeach; ?>
               </nav>
             </details>
+            <?php if (!empty($__practice)): ?>
+            <button class="visit-compact" type="button" aria-pressed="false" hidden>
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h3m3 0h10M2 10h3m3 0h10M2 16h3m3 0h10"/></svg>
+              Compact view
+            </button>
+            <?php endif; ?>
           <?php endif; ?>
           <a href="/contact#contact-form">Ask about availability <span class="action-arrow" aria-hidden="true"></span></a>
         </div>
@@ -34,6 +40,9 @@
       </div>
     <?php else: ?>
       <?php $therapyProducts = $pages; $therapyCatalogPage = true; require __DIR__ . '/../partials/therapy-products.php'; ?>
+    <?php endif; ?>
+    <?php if (!empty($__practice)): ?>
+      <?php require __DIR__.'/../partials/visit-checklist.php'; ?>
     <?php endif; ?>
     <?php if (!empty($__practice) && !empty($pages)): ?>
       <aside class="practice-assistance">

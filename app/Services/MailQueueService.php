@@ -28,7 +28,10 @@ final class MailQueueService {
         'sans'        => "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif",
     ];
 
-    private function wrapHtml(string $inner, string $audience = 'customer'): string {
+    private function wrapHtml(string $inner, string $audience = 'customer', string $type = ''): string {
+        if (SiteProfileService::practice()) {
+            return PracticeMail::render($type, $inner, $audience === 'admin');
+        }
         $b = self::BRAND;
         $isAdmin = $audience === 'admin';
         $settings = (new SettingsService())->public();
@@ -101,8 +104,9 @@ final class MailQueueService {
 
     /** Heading for the one thing the email is about. */
     public static function heading(string $text): string {
+        $color = SiteProfileService::practice() ? '#103b37' : self::BRAND['primary_dark'];
         return '<h1 style="margin:0 0 14px;font-family:' . self::BRAND['serif'] . ';font-size:22px;line-height:1.3;'
-            . 'font-weight:600;color:' . self::BRAND['primary_dark'] . ';">' . e($text) . '</h1>';
+            . 'font-weight:600;color:' . $color . ';">' . e($text) . '</h1>';
     }
 
     /** Key/value panel for order and appointment details. */
@@ -129,8 +133,9 @@ final class MailQueueService {
      * cell; 44px minimum height is the accepted mobile tap target.
      */
     public static function button(string $label, string $url): string {
+        $color = SiteProfileService::practice() ? '#006761' : self::BRAND['primary'];
         return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0;">'
-            . '<tr><td align="center" bgcolor="' . self::BRAND['primary'] . '" style="border-radius:8px;height:46px;">'
+            . '<tr><td align="center" bgcolor="' . $color . '" style="border-radius:8px;height:46px;">'
             . '<a href="' . e($url) . '" style="display:inline-block;padding:13px 30px;font-family:' . self::BRAND['sans'] . ';'
             . 'font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">'
             . e($label) . '</a></td></tr></table>';
@@ -146,7 +151,8 @@ final class MailQueueService {
      * store notification from something a customer received.
      */
     public function enqueue(string $type, string $to, string $subject, string $html, ?\DateTimeImmutable $availableAt = null, array $meta = [], string $audience = 'customer'): array {
-        $html = $this->wrapHtml($html, $audience);
+        $template = $type === 'admin_notification' && isset($meta['contact_id']) ? 'contact_admin' : $type;
+        $html = $this->wrapHtml($html, $audience, $template);
         $idempotencyKey = trim((string)($meta['idempotency_key'] ?? ''));
         $id = $idempotencyKey === ''
             ? bin2hex(random_bytes(8))
@@ -256,7 +262,7 @@ final class MailQueueService {
         if ($to === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) return null;
         $name = trim((string)($submission['name'] ?? ''));
         $subject = trim((string)($submission['subject'] ?? 'General enquiry'));
-        $html = self::heading('We received your enquiry')
+        $html = SiteProfileService::practice() ? PracticeMail::receipt($submission) : self::heading('We received your enquiry')
             . '<p>Hello ' . e($name !== '' ? $name : 'there') . ', thank you for contacting us. Our team will review your message and reply soon.</p>'
             . self::details([
                 'Reference' => e((string)($submission['id'] ?? '')),

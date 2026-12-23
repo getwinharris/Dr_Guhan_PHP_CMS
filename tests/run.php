@@ -267,6 +267,19 @@ $tests['project map registry has no missing route mappings'] = function (): void
     assertSame([], $validation['missing_route_mappings'], 'Routes should map to controllers');
     assertSame([], $validation['missing_services'], 'Routes should reference declared services');
     assertSame([], $validation['missing_collections'], 'Collections should be declared');
+    assertSame([], $validation['duplicate_routes'], 'Method and path pairs must be unique');
+    assertSame([], $validation['duplicate_route_names'], 'Route names must be unique');
+    foreach ($map['routes'] as $route) {
+        [$controller, $action] = explode('@', $route['controller']);
+        $method = new ReflectionMethod('App\\Controllers\\' . $controller, $action);
+        assertTrue($method->isPublic(), 'Route handler must be public: ' . $route['name']);
+    }
+    $map['routes'][] = $map['routes'][0];
+    $map['schema_collections'] = array_diff($map['schema_collections'], ['mail_queue']);
+    $broken = ProjectMapService::validate($map);
+    assertSame([$map['routes'][0]['name']], $broken['duplicate_route_names'], 'Detect duplicate names');
+    assertSame(1, count($broken['duplicate_routes']), 'Detect duplicate method/path pairs');
+    assertSame(['mail_queue'], $broken['missing_collections'], 'Detect missing service collections');
 };
 
 $tests['project map generation lists schema collections without runtime stores'] = function (): void {
@@ -551,8 +564,19 @@ $tests['knowledge index is independent of installation and remote hosts'] = func
 };
 
 $tests['knowledge index keeps type-qualified concepts collision-free'] = function (): void {
-    $graph = (new \App\Services\KnowledgeGraphService(app_path()))->build();
+    $index = new \App\Services\KnowledgeGraphService(app_path());
+    $graph = $index->build();
     $concepts = $graph['concepts'];
+    preg_match_all('/^ +([a-z0-9_]+)\[/m', $index->renderMermaid(), $nodes);
+    assertSame(count($concepts), count(array_unique($nodes[1])), 'Long concept names must have distinct diagram nodes');
+    foreach (ProjectMapService::scan()['views'] as $view) {
+        assertSame('views/' . $view . '.php', $concepts['view:' . $view]['filePath'], 'Index must point to the original template');
+    }
+    assertTrue(isset($graph['edges']['view:public/contact::includes::view:partials/visit-checklist']), 'Contact includes visit preparation');
+    assertTrue(isset($graph['edges']['service:PracticeMail::renders::view:partials/practice-email']), 'Mail points to its presentation template');
+    foreach (['MailQueueService','EmailOtpService'] as $service) {
+        assertTrue(in_array($service, $concepts['route:post__contact']['services'], true), 'Contact submission wiring includes ' . $service);
+    }
     assertSame(count(ProjectMapService::registry()['routes']), count(array_filter($concepts, static fn($c) => $c['type'] === 'route')), 'Knowledge graph route IDs cannot collide');
     foreach ($graph['edges'] as $edge) {
         assertTrue(isset($concepts[$edge['from']], $concepts[$edge['to']]), 'Every knowledge edge has two declared endpoints');

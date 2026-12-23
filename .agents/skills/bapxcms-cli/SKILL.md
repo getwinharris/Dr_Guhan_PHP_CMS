@@ -129,3 +129,9 @@ configuration. Run `./bapXcms ci` with no inherited database environment.
 The standard validation commands select isolated test mode before loading
 operator files. Keep the separate remoteDB contract suite on loopback.
 Release identity verification requires an actual Git revision.
+
+Check the route inventory by both name and method/path. In the knowledge index,
+follow maps_to to the template resource, then inspect registered includes and
+service links. Check node IDs after the diagram renderer normalizes them.
+Distinct source IDs can collide after truncation. Investigate disconnected
+legacy files separately from missing live handlers.

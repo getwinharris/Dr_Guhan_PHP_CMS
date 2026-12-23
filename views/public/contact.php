@@ -45,7 +45,7 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
         <header class="contact-intro">
             <div class="contact-intro__copy">
                 <span class="<?= !empty($__practice) ? 'practice-caption' : 'eyebrow' ?>"><?= e($contactProfile['name']) ?></span>
-                <h1 id="contact-title"><?= !empty($__practice) ? 'Get in touch' : 'Contact <em>us</em>' ?></h1>
+                <h1 id="contact-title"><?= !empty($__practice) ? 'Get in <em>touch</em>' : 'Contact <em>us</em>' ?></h1>
                 <?php if (!empty($__practice)): ?>
                 <p class="lede">Ask about an appointment, a follow-up visit or a review of your reports. The team will confirm a time with you.</p>
                 <div class="practice-direct" id="contact-details-title" tabindex="-1">
@@ -82,6 +82,7 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
                     </div>
                     <?php endif; ?>
                 </div>
+                <?php if (!empty($__practice)) require __DIR__.'/../partials/visit-checklist.php'; ?>
             </div>
             <?php if ($__referenceSite): ?>
             <figure class="contact-intro__image">
@@ -109,8 +110,10 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
         <?php elseif ($consultationCatalogue===null): ?><p class="consultation-fees__notice">Consultation fees are temporarily unavailable. Please contact us for current information.</p><?php endif; ?>
         <div class="contact-layout">
             <section class="contact-form-card" id="contact-form" aria-labelledby="contact-form-title">
+                <?php if (!empty($__practice)): ?><header class="visit-letter"><?php $careIcon='mail'; require __DIR__.'/../partials/care-icon.php'; ?><?php endif; ?>
                 <h2 class="contact-form-card__title" id="contact-form-title">Send an enquiry</h2>
                 <p class="contact-form-card__lede contact-form-card__lede--general"><?= !empty($__practice) ? 'Share a brief question and your preferred time for a call. Keep sensitive details and medical records for your visit.' : 'Tell us what you’d like help with and our team will follow up.' ?></p>
+                <?php if (!empty($__practice)): ?></header><?php endif; ?>
                 <?php if ($__referenceSite): ?><p class="contact-form-card__lede contact-form-card__lede--corporate">To plan a team session, tell us your organisation, approximate team size, preferred location and dates, and which session interests you.</p><?php endif; ?>
                 <?php if ($selectedFee !== null): ?>
                     <div class="consultation-selection">
@@ -166,14 +169,19 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
                         <?php else: ?><input type="hidden" name="subject" value="general"><?php endif; ?>
                     </div>
                     <div class="form-group">
+                        <?php if (!empty($__practice)): ?><div class="visit-compose"><?php endif; ?>
                         <label for="contact-message">Message</label>
+                        <?php if (!empty($__practice)): ?>
+                            <button type="button" data-visit-draft aria-controls="contact-message" hidden>Use a suggested message</button>
+                        </div>
+                        <?php endif; ?>
                         <textarea id="contact-message" name="message" rows="5" required><?= e((string)($contactValues['message'] ?? '')) ?></textarea>
                     </div>
                     <?php if (!empty($otpAvailable)): ?>
                         <div class="form-group email-otp" data-otp-context="contact">
                             <label for="contact-email-otp">Email verification code</label>
                             <div class="contact-form__row contact-form__verification">
-                                <input id="contact-email-otp" aria-describedby="contact-otp-status" name="email_otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code" aria-describedby="contact-otp-status">
+                                <input id="contact-email-otp" name="email_otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code" aria-describedby="contact-otp-status">
                                 <button class="btn btn-secondary otp-send" type="button">Send code</button>
                             </div>
                             <small class="otp-status" id="contact-otp-status" role="status">Send a code to the email address you entered.</small>
