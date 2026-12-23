@@ -12,6 +12,13 @@ $trafficMessage = match ($traffic) {
     default => 'Google Analytics is temporarily unavailable.',
 };
 $setup = in_array($traffic, ['setup','access'], true);
+$trafficNote = match ($traffic) {
+    'setup','access' => 'Manage reporting',
+    'stale' => 'Last saved report',
+    'empty' => 'No data returned',
+    'connected' => 'GA4 · through yesterday',
+    default => 'Report unavailable',
+};
 $trafficUrl = $setup ? '/admin/integrations#google-reporting' : '/admin/search-performance?days='.$dashboardDays.'#report-analytics';
 $queues = [
     ['Visit requests', 'New appointment and follow-up messages', 'direct', '/admin/contact-submissions'],
@@ -34,7 +41,7 @@ $queues = [
             ['Booking requests', $overview['requests'], 'Visits and services', '#follow-up'],
             ['Other enquiries', $overview['enquiries'], 'Received in Contacts', '/admin/contact-submissions'],
             ['Confirmed bookings', $overview['confirmed'], 'Upcoming · all dates', '/admin/therapy'],
-            ['Site views', $views, $setup ? 'Connect analytics' : 'GA4 · through yesterday', '#site-views'],
+            ['Site views', $views, $trafficNote, '#site-views'],
         ] as [$label,$value,$note,$url]): ?>
             <a href="<?= e($url) ?>"><span><?= e($label) ?></span>
                 <strong><?= $value === null ? '—' : number_format((int)$value) ?></strong>

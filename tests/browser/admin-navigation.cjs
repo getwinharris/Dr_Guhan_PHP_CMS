@@ -174,7 +174,9 @@ async function check(browser,width,javaScriptEnabled=true) {
                 await target.waitFor();
                 assert.ok(await target.evaluate(focus),href);
                 if (href.endsWith('#agent-guide')) {
-                    assert.ok(await page.locator('.agent-guide__content').isVisible());
+                    // Native fragment focus can precede the hashchange disclosure handler.
+                    await page.locator('.agent-guide__content').waitFor({state:'visible'});
+                    assert.ok(await page.locator('.agent-guide').evaluate(el => el.open));
                     assert.match(await page.locator('.agent-guide__content').innerText(),/issue-owner-reports/);
                 }
             }
