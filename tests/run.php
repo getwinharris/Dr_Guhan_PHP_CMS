@@ -2554,11 +2554,11 @@ $tests['repository operations use git and GitHub Actions without duplicate agent
 
 
     $branchPr = file_get_contents(app_path('.github/workflows/branch-pr.yml'));
-    assertTrue(str_contains($branchPr, "github.repository == 'getwinharris/nebowellness_php_cms'"), 'Automatic PR creation should run only in the deployment working repository');
+    assertTrue(str_contains($branchPr, "github.repository == 'getwinharris/Dr_Guhan_PHP_CMS'"), 'Automatic PR creation should run only in the deployment working repository');
     assertTrue(str_contains($branchPr, 'actions/create-github-app-token@v2') && str_contains($branchPr, 'error.status === 403'), 'Automatic PR creation should use the bapXai App when configured and explain disabled token permissions');
 
     $agents = file_get_contents(app_path('AGENTS.md'));
-    assertTrue(str_contains($agents, '`getwinharris/nebowellness_php_cms` is the only working repository'), 'Agent contract should pin work to the deployment repository');
+    assertTrue(str_contains($agents, '`getwinharris/Dr_Guhan_PHP_CMS` is the only working repository'), 'Agent contract should pin work to the deployment repository');
     assertTrue(str_contains($agents, 'repository is independent and unforked'), 'Agent contract should record the independent repository state');
     assertTrue(str_contains($agents, 'Do not add an upstream remote'), 'Agent contract should prohibit stale fork synchronization');
 };

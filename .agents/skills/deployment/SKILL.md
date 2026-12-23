@@ -5,7 +5,7 @@ description: Use when editing Hostinger deployment, Git auto-deploy, environment
 # Deployment
 
 - Follow the root `AGENTS.md` repository contract for deployment documentation edits.
-- Treat `getwinharris/nebowellness_php_cms` as the only agent working repository and deployment source. It is independent and unforked.
+- Treat `getwinharris/Dr_Guhan_PHP_CMS` as the only agent working repository and deployment source. It is independent and unforked.
 - Keep deployment guidance aligned with PHP shared hosting, `public_html`, writable `storage/`, and Git auto-deploy.
 - `.env` is installation-specific. Check `git ls-files -- .env` before changing tracking. Legacy tracked files survive ignore rules and may be deleted by a pull. Follow the backup and cutover in docs/deployment-hostinger.md. Keep safe placeholders in `.env.example`. Admin credentials and API secrets belong in Admin settings/integrations backed by hosted MySQL, never in tracked files.
 - Do not add an upstream remote or fork-sync workflow. Use `./bapXcms export:site <new-directory>` from a reviewed commit for a separate installation. Keep `config/independent-site` in the export and verify its source fingerprint. A plain archive still includes the reference site’s media. Verify export exclusions, its own target and a credential-free validation run. Never assume a fork inherits authorization to deploy Nebo.
@@ -25,14 +25,14 @@ description: Use when editing Hostinger deployment, Git auto-deploy, environment
 
 ## CI/CD Pipeline
 
-These steps apply to the Nebo reference installation.
+These steps apply to the Dr. Guhan installation.
 
-1. Developer / Agent pushes a branch to `getwinharris/nebowellness_php_cms`
+1. Developer / Agent pushes a branch to `getwinharris/Dr_Guhan_PHP_CMS`
 2. The branch/PR workflow runs repository checks and may create/update an eligible PR according to `.github/workflows/branch-pr.yml`
 3. The implementing agent self-reviews, fixes findings, verifies exact-head CI, and merges to deployment `main`; external review bots are optional.
 4. The already-configured Hostinger Git integration pulls deployment `main`; this is
    a one-time hosting setup, not a per-release manual configuration step
-5. Run ./bapXcms release:verify https://nebowellness.com from synchronized main. Record source fingerprint and optional Git revision separately; unknown metadata never proves the exact SHA. Verify affected live flows independently. A merge or matching source alone is not complete acceptance.
+5. Run ./bapXcms release:verify https://drguhanramasamy.com from synchronized main. Record source fingerprint and optional Git revision separately; unknown metadata never proves the exact SHA. Verify affected live flows independently. A merge or matching source alone is not complete acceptance.
 
 ## Testing
 

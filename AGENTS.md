@@ -4,16 +4,12 @@ Repository instructions for coding agents.
 
 ## Repository
 
-These repository, checkout and Hostinger targets belong to the Nebo reference
-deployment. For a source-only independent installation, follow the export and
-verification steps in README.md. Set its repository, owner, issue tracker,
-working directory and deployment origin explicitly before any remote operation.
-Do not copy Git history, private configuration, customer records or credentials
-into a distribution. A fork must never push, open PRs or deploy to the reference
-installation by default. Reference issue links in historical REA evidence
-describe the source installation.
+This is Dr. Guhan Ramasamy’s independent installation at https://drguhanramasamy.com.
+Use only this domain for deployment and remoteDB operations. Never write to the
+Nebo origin. Reference issue links in historical REA evidence belong to the
+source installation. Keep plaintext credentials, logs and private keys outside Git.
 
-- `getwinharris/nebowellness_php_cms` is the only working repository and the Hostinger
+- `getwinharris/Dr_Guhan_PHP_CMS` is the only working repository and the Hostinger
   deployment source. Issues, branches, PRs and releases all live there.
 - The repository is independent and unforked. Do not add an upstream remote or
   synchronise from any other copy.
@@ -56,7 +52,7 @@ describe the source installation.
   clinic accounts survive. Removing a stored key does not revoke it at its
   provider; provider-side rotation remains a separately authorized owner task.
 - For local development on the project owner's Mac, use the existing canonical checkout
-  `~/Documents/nebo`. Do not create another Documents project folder or redundant
+  `the Dr_Guhan_PHP_CMS directory`. Do not create another Documents project folder or redundant
   Git worktree for each agent, issue, or review. Use branches in the same checkout
   and coordinate edits. If a tool automatically creates a worktree, reconcile its
   changes and branch with main, preserve unique work and ignored local evidence,
