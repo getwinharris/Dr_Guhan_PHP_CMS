@@ -37,32 +37,47 @@ async function check(browser, pages, width, js) {
     const activate = link => mobile ? link.tap() : link.press('Enter');
     try {
         await page.goto(origin+'/');
-        const cards = page.locator('#home-guides a');
-        const paths = await cards.evaluateAll(items => items.map(a => a.pathname));
-        assert.equal(paths.length, 50);
-        assert.equal(new Set(paths).size, paths.length);
-        assert.deepEqual(paths.slice(0,3), ['/blog/hernia-repair','/blog/laparoscopic-surgery','/blog/thyroid-nodules']);
-        assert.equal(await page.locator('[data-guide-next]').isVisible(), js);
-        assert.equal(await page.locator('[data-guide-pause]').isVisible(), false);
-        if (js) {
-            assert.equal(await page.locator('#home-guides a:not([inert])').count(), mobile ? 1 : width < 1000 ? 2 : 3);
-            await activate(page.locator('[data-guide-prev]'));
+        for (const [id,count] of [['questions',50],['guides',7]]) {
+            const row = page.locator('#'+id);
+            const cards = row.locator('.practice-reading__grid a');
+            const paths = await cards.evaluateAll(items => items.map(a => a.pathname));
+            assert.equal(paths.length, count);
+            assert.equal(new Set(paths).size, count);
+            assert.equal(await row.locator('button').count(), 2);
+            assert.equal(await row.locator('img').count(), id === 'guides' ? count : 0);
+            assert.equal(await row.locator('svg').count(), id === 'questions' ? count : 0);
+            if (id === 'questions') {
+                assert.deepEqual(paths.slice(0,3), ['/blog/hernia-repair','/blog/laparoscopic-surgery','/blog/thyroid-nodules']);
+            } else {
+                assert.deepEqual(paths, ['colorectal','laparoscopy','hernia','digestive-health','surgery','cases','help']
+                    .map(slug => '/blog/category/'+slug));
+            }
+            const next = row.locator('[data-guide-next]');
+            assert.equal(await next.isVisible(), js);
+            if (!js) {
+                assert.equal(await row.locator('a[inert]').count(), 0);
+                assert.ok(await row.locator('.practice-reading__viewport').evaluate(el => el.scrollWidth > el.clientWidth));
+                continue;
+            }
+            assert.equal(await row.locator('.practice-reading__grid a:not([inert])').count(), mobile ? 1 : width < 1000 ? 2 : 3);
+            await activate(row.locator('[data-guide-prev]'));
             assert.equal(await cards.first().getAttribute('href'), paths.at(-1));
-            await activate(page.locator('[data-guide-next]'));
+            await activate(next);
             assert.equal(await cards.first().getAttribute('href'), paths[0]);
             if (width === 1440) {
+                assert.equal(await cards.evaluateAll(([a,b]) => a.offsetLeft > b.offsetLeft), id === 'questions');
                 await page.mouse.move(0, 0);
                 await page.emulateMedia({reducedMotion:'no-preference'});
-                await page.locator('#home-guides').scrollIntoViewIfNeeded();
-                await page.waitForFunction(expected => document.querySelector('#home-guides a').pathname === expected,
-                    paths[1], {timeout:12000});
-                await activate(page.locator('[data-guide-pause]'));
-                assert.equal(await page.locator('[data-guide-pause]').getAttribute('aria-label'), 'Resume automatic scrolling');
+                await row.locator('.practice-reading__viewport').scrollIntoViewIfNeeded();
+                await page.waitForFunction(({id,path}) => document.querySelector('#home-'+id+' a').pathname === path,
+                    {id,path:paths[1]}, {timeout:10000});
+                await cards.nth(1).hover();
+                await page.waitForTimeout(2700);
+                assert.equal(await cards.first().getAttribute('href'), paths[1]);
+                assert.deepEqual(await cards.evaluateAll(items => items.slice(0,3).map(a => a.getBoundingClientRect().width > a.offsetWidth+1)),
+                    [false,true,false]);
                 await page.emulateMedia({reducedMotion:'reduce'});
             }
-        } else {
-            assert.equal(await page.locator('#home-guides a[inert]').count(), 0);
-            assert.ok(await page.locator('#home-guides').evaluate(el => el.scrollWidth > el.clientWidth));
         }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await page.goto(origin+'/about');

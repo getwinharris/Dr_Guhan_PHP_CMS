@@ -8,21 +8,13 @@ final class BlogController extends BaseController
 {
     public function __construct(private BlogService $blogService=new BlogService()) {}
 
-    /** Only the practice's own bundled artwork is eligible as a topic fallback. */
-    private static function topicArt(string $slug): string
-    {
-        if (!in_array($slug, ['colorectal','laparoscopy','hernia','digestive-health','surgery','help','cases'], true)) return '';
-        $file = 'assets/images/practice/' . $slug . '.webp';
-        return is_file(app_path($file)) ? '/' . $file : '';
-    }
-
     private function libraryData(array $posts, array $categories): array
     {
         if ($this->isApiRequest || !SiteProfileService::practice()) return [];
         $art = [];
         foreach ($categories as $category) {
             $slug = $category['slug'] ?? '';
-            $art[$slug] = self::topicArt($slug);
+            $art[$slug] = BlogService::topicArt($slug);
         }
         return ['practiceArticles' => $posts, 'topicArt' => $art];
     }
@@ -77,7 +69,7 @@ final class BlogController extends BaseController
             'content' => $content,
             'meta' => $post,
             'slug' => $slug,
-        ] + ($practice ? ['topicImage' => self::topicArt((string)($post['category'] ?? ''))] : []));
+        ] + ($practice ? ['topicImage' => BlogService::topicArt((string)($post['category'] ?? ''))] : []));
     }
 
     public function category(string $slug): void

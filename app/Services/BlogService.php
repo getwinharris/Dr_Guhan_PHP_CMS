@@ -23,6 +23,14 @@ final class BlogService {
         return $this->inventory($all, $modules, true);
     }
 
+    /** Only the practice's own bundled artwork is eligible as a topic fallback. */
+    public static function topicArt(string $slug): string
+    {
+        if (!in_array($slug, ['colorectal','laparoscopy','hernia','digestive-health','surgery','help','cases'], true)) return '';
+        $file = 'assets/images/practice/' . $slug . '.webp';
+        return is_file(app_path($file)) ? '/' . $file : '';
+    }
+
     /** Read only public guide metadata for navigation, homepage cards and related links. */
     public function navigationArticles(array $modules): array {
         return $this->inventory(false, $modules, false);
@@ -290,7 +298,7 @@ final class BlogService {
         $meta['published'] = $meta['published'] ?? true;
         $meta['_revision']=hash('sha256',$raw);
         if ($renderHtml) $meta['html'] = (new MarkdownRenderer())->render($content);
-        else $meta = array_intersect_key($meta, array_flip(['title','category','slug','published','published_at','summary','image','og_image']));
+        else $meta = array_intersect_key($meta, array_flip(['title','category','slug','published','published_at']));
         return $meta;
     }
     private function parseYamlList(string $yaml): array {

@@ -798,20 +798,23 @@ A listed telephone number alone does not establish WhatsApp availability.
 
 ### Patient interactions and correspondence
 
-Keep search local to the page. Pair each home topic link with a separate preview
-button. Support Escape, a visible focus indicator and unanimated reduced-motion
-states. Keep guide links available without JavaScript. Reading size, list mode
-and visit preparation belong to the current page. A message suggestion must
-leave restored and edited text intact.
+Keep search local to the page. Support Escape, a visible focus indicator and
+unanimated reduced-motion states. Reading size, list mode and visit preparation
+belong to the current page. A message suggestion must leave restored and edited
+text intact.
 
-On the practice homepage, Questions patients ask cycles through all published
-guides. Start with the eligible home_guides in config/practice.php and follow
-with the remaining guides in library order. Slide one card to the left at a
-time and place the first directly after the last. Show three cards on desktop,
-two at 744–999px and one below 744px. Pause for hover, card focus, swipes,
-offscreen content and background tabs. Keep pause, previous and next controls
-within reach. Reduced motion uses manual changes without animation. Without
-scripts, keep every link in a horizontally scrollable row.
+On the practice homepage, Questions patients ask moves to the right one card
+at a time. Use an icon and the article title for each published guide. Start
+with eligible home_guides in config/practice.php and follow with the remaining
+guides in library order. Patient guides moves left through the nonempty topics
+in /blog order, using the same names, illustrations, counts and links.
+
+Loop each row independently after two seconds at rest. Show three cards on
+desktop, two at 744–999px and one below 744px. Keep just previous and next
+arrows. Pause during hover, touch and card focus, offscreen and in background
+tabs. Enlarge only the hovered or pressed card by 3%. Support horizontal swipes
+and preserve vertical page scrolling. Reduced motion uses manual changes
+without animation. Without scripts, keep every link horizontally scrollable.
 
 Practice pages pair forest headings and italic accents with a paper background,
 clay labels and the published primary action colour. Keep the surgeon's name
@@ -833,10 +836,11 @@ details. Patient receipts show the reference and explain that the clinic will
 confirm the visit separately. Keep essential actions available as plain text.
 
 The practice homepage introduces the surgeon with a Visit profile link to
-/about. Keep the header and visit panel routes to the enquiry form. A small
-ring can follow a mouse and respond to links, with brief tap feedback. Keep
-the system pointer, keyboard focus, text entry and scrolling intact. Hide
-decorative feedback for reduced motion and forced colours.
+/about. Keep the header and visit panel routes to the enquiry form. A translucent
+bubble stays centred on the mouse, grows over links and pops into droplets
+on press. Touch shows only the brief pop. Suppress effects over form fields.
+Keep the system pointer, keyboard focus, text entry and scrolling intact.
+Hide decorative feedback for reduced motion and forced colours.
 
 Saaga contact and consultation forms require verification before submission.
 Show Send code, a six-digit input, Verify code and a status message together.
