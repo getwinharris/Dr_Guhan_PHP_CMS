@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   open:
-    if: github.repository == 'getwinharris/nebowellness_php_cms'
+    if: github.repository == 'getwinharris/Dr_Guhan_PHP_CMS'
     runs-on: ubuntu-latest
     steps:
       - name: Create bapXai installation token
