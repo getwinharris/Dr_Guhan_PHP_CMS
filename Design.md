@@ -804,6 +804,12 @@ list. Keep the chosen year when changing views. Leave teaching appointments,
 memberships and workshops in native disclosures. Filter journal links by
 publication year. All years and papers remain readable without JavaScript.
 
+Highlight the ASICON 2020 presentation award separately from journal dates.
+Publication rows pair the journal and year with the destination hostname, a
+local copy of its favicon in a circle and an external arrow. Keep the full URL
+on the link and label direct PDF targets only. The domain remains visible if
+an icon fails. Scroll and hover feedback respects reduced motion.
+
 Desktop menus and the mobile drawer share published links. Group the library
 by topic and use the same topic illustrations for the corresponding articles
 unless an editor has supplied a cover. Keep article text, outlines and related

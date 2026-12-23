@@ -129,15 +129,44 @@
     }
 
     const filter = document.querySelector('.bio-filter');
-    if (filter && filter.children.length > 2) {
-        filter.hidden = false;
+    if (filter) {
+        const list = document.querySelector('.bio-papers');
+        const award = document.querySelector('.bio-award');
+        const papers = [...list.children];
+        const stagger = () => papers.filter(paper => !paper.hidden).forEach((paper, index) => {
+            paper.style.setProperty('--paper-delay', (index * 35) + 'ms');
+        });
+        for (const icon of document.querySelectorAll('.bio-favicon img')) {
+            if (icon.complete && !icon.naturalWidth) icon.remove();
+            else icon.addEventListener('error', () => icon.remove(), {once:true});
+        }
+
+        // The content is readable even if entry animations never run.
+        if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            stagger();
+            const reveal = new IntersectionObserver(entries => {
+                for (const entry of entries) {
+                    if (!entry.isIntersecting) continue;
+                    reveal.unobserve(entry.target);
+                    entry.target.classList.add('is-revealed');
+                }
+            });
+            reveal.observe(list);
+            if (award) {
+                reveal.observe(award);
+                award.addEventListener('animationend', () => award.classList.remove('is-revealed'));
+            }
+        }
+
+        filter.hidden = filter.children.length <= 2;
         filter.addEventListener('click', event => {
             const choice = event.target.closest('button');
-            if (!choice) return;
+            if (!choice || choice.getAttribute('aria-pressed') === 'true') return;
             for (const button of filter.children) button.setAttribute('aria-pressed', String(button === choice));
-            for (const paper of document.querySelectorAll('.bio-papers li')) {
+            for (const paper of papers) {
                 paper.hidden = !!choice.dataset.year && paper.dataset.year !== choice.dataset.year;
             }
+            stagger();
         });
     }
 
