@@ -4,7 +4,6 @@ $isLibrary = !empty($__practice);
 $isTopic = $activeCategory !== null;
 if ($isLibrary) {
     $topicDescriptions = array_column($categories ?? [], 'description', 'slug');
-    $cover = $topicArt[$activeCategory] ?? '';
     // Preserve editorial topic order. A post without a matching category stays discoverable.
     $groups = array_fill_keys(array_keys($categoryNames), []);
     foreach ($posts as $post) {
@@ -12,6 +11,18 @@ if ($isLibrary) {
         $groups[isset($categoryNames[$group]) ? $group : ''][] = $post;
     }
     $groups = array_filter($groups);
+    // Lead with the surgical instruments when available. Keep the directory in editorial order.
+    $featuredGroups = isset($groups['laparoscopy']) ? ['laparoscopy' => $groups['laparoscopy']] + $groups : $groups;
+    $features = [];
+    foreach ($featuredGroups as $key => $guides) {
+        if (empty($topicArt[$key])) continue;
+        $bySlug = array_column($guides, null, 'slug');
+        $menu = array_intersect_key($__practiceConfig['guide_menus'][$key] ?? [], $bySlug);
+        $ordered = array_replace($menu, $bySlug);
+        foreach (array_slice($ordered, 0, $isTopic ? 3 : 1) as $guide) {
+            $features[] = $guide;
+        }
+    }
 }
 ?>
 <section class="<?= $isLibrary ? 'guide-library' . ($isTopic ? ' guide-library--topic' : '') : 'blog-page blog-editorial' ?>">
@@ -30,20 +41,43 @@ if ($isLibrary) {
           <h1>Patient <em>guides</em></h1>
           <p>Explore symptoms, treatment options and questions to bring to your consultation.</p>
         <?php endif; ?>
-      </div>
-      <?php if ($cover !== ''): ?>
-      <img class="guide-illustration" src="<?= e($cover) ?>" alt="" width="640" height="480" fetchpriority="high">
-      <?php endif; ?>
-      <?php if ($posts): ?>
-      <div class="guide-search" role="search" hidden>
-        <label for="guide-search-input" class="guide-label"><?= $isTopic ? 'Search this topic' : 'Search all guides' ?></label>
-        <div class="guide-search__control">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-          <input id="guide-search-input" type="search" placeholder="<?= $isTopic ? 'Enter a keyword' : 'Try hernia, gallstones or reflux' ?>" autocomplete="off" maxlength="100" aria-controls="guide-results">
-          <button type="button" hidden>Clear</button>
+        <?php if ($posts): ?>
+        <div class="guide-search" role="search" hidden>
+          <label for="guide-search-input" class="guide-label"><?= $isTopic ? 'Search this topic' : 'Search all guides' ?></label>
+          <div class="guide-search__control">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input id="guide-search-input" type="search" placeholder="<?= $isTopic ? 'Enter a keyword' : 'Try hernia, gallstones or reflux' ?>" autocomplete="off" maxlength="100" aria-controls="guide-results">
+            <button type="button" hidden>Clear</button>
+          </div>
+          <p role="status" aria-atomic="true"></p>
         </div>
-        <p role="status" aria-atomic="true"></p>
+        <?php endif; ?>
       </div>
+      <?php if ($features): ?>
+      <section class="guide-feature" aria-label="Featured reading">
+        <div aria-live="polite" aria-atomic="true">
+          <?php foreach ($features as $index => $feature):
+              $key = $feature['category'];
+              $art = ($feature['image'] ?? '') ?: ($feature['og_image'] ?? '') ?: $topicArt[$key];
+          ?>
+          <a class="guide-slide" href="/blog/<?= e(rawurlencode($feature['slug'])) ?>"<?= $index ? ' hidden' : '' ?>>
+            <span class="guide-plate"><img class="guide-illustration" src="<?= e($art) ?>" alt="" width="640" height="480" <?= $index ? 'loading="lazy"' : 'fetchpriority="high"' ?>></span>
+            <span class="guide-caption">
+              <span class="guide-label"><?= $key === 'cases' ? 'Illustrative example' : 'Featured guide' ?></span>
+              <span><?= e($feature['title']) ?></span>
+              <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M4 20 20 4M5 4h15v15"/></svg>
+            </span>
+          </a>
+          <?php endforeach; ?>
+        </div>
+        <?php if (count($features) > 1): ?>
+        <div class="guide-paging" hidden>
+          <button type="button" aria-label="Previous featured guide" data-turn="-1">←</button>
+          <span><b>01</b> / <?= sprintf('%02d', count($features)) ?></span>
+          <button type="button" aria-label="Next featured guide" data-turn="1">→</button>
+        </div>
+        <?php endif; ?>
+      </section>
       <?php endif; ?>
     </header>
     <?php else: ?>

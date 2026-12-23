@@ -10,9 +10,6 @@ $practiceAreas = array_intersect_key([
 ], $practiceTopics, array_flip(array_column($__practiceArticles, 'category')));
 ?>
 <section class="practice-hero" aria-labelledby="practice-name">
-    <div class="practice-hero__visual">
-        <img src="/assets/images/practice/guhan-portrait-clinic.webp" alt="Dr. Guhan Ramasamy" width="1536" height="1024" fetchpriority="high">
-    </div>
     <div class="practice-hero__inner">
         <div class="practice-hero__copy">
             <p class="practice-kicker">General &amp; laparoscopic surgeon</p>
@@ -20,31 +17,54 @@ $practiceAreas = array_intersect_key([
             <p class="practice-qualifications"><?= e($__practiceConfig['surgeon']['qualifications']) ?></p>
             <p class="practice-intro">I help patients in Coimbatore understand their symptoms, weigh treatment options and make decisions about surgery.</p>
             <div class="practice-hero__actions">
-                <a class="practice-button" href="/contact#contact-form">Request a visit <span class="action-arrow" aria-hidden="true"></span></a>
+                <a class="practice-button" href="/about">Visit profile <span class="action-arrow" aria-hidden="true"></span></a>
                 <?php if ($practiceHasVideos): ?>
                 <a class="practice-play" href="/about#videos"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></span>Health videos</a>
-                <?php elseif (isset($__practiceMenus['about'])): ?><a class="practice-play" href="/about">Meet Dr. Guhan</a><?php endif; ?>
+                <?php endif; ?>
             </div>
+        </div>
+        <div class="practice-hero__visual">
+            <svg class="practice-orbits" viewBox="0 0 660 660" fill="none" aria-hidden="true">
+                <g stroke="currentColor">
+                    <circle cx="330" cy="330" r="295"/>
+                    <circle cx="330" cy="330" r="314" stroke-dasharray="1 6" stroke-width="2"/>
+                    <circle cx="330" cy="330" r="328" stroke-opacity=".45"/>
+                    <ellipse cx="330" cy="330" rx="285" ry="366" transform="rotate(46 330 330)"/>
+                </g>
+                <g fill="#bb6538">
+                    <circle cx="162" cy="65" r="5"/><circle cx="609" cy="474" r="6"/>
+                    <path d="M568 72q0 23 22 23-22 0-22 23 0-23-22-23 22 0 22-23Z"/>
+                </g>
+            </svg>
+            <div class="practice-hero__portrait">
+                <img src="/assets/images/practice/guhan-portrait-clinic.webp" alt="Dr. Guhan Ramasamy" width="1536" height="1024" fetchpriority="high">
+            </div>
+            <svg class="practice-pulse" viewBox="0 0 215 78" fill="none" aria-hidden="true">
+                <path d="M1 43h42l8-9 8 9h15l9-15 10 42 12-66 12 51 8-12h18l8-7 7 7h53" pathLength="1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="211" cy="43" r="4" fill="currentColor"/>
+            </svg>
+            <details class="practice-visit-note">
+                <summary>
+                    <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm-2 5h18M8 2v6m8-6v6M8 15l3 3 5-5"/></svg>
+                    <span>Plan your visit<small>Saaga Surgical Centre</small></span>
+                </summary>
+                <div>
+                    <p>Consultations in English or Tamil, in Coimbatore. The team will confirm your visit after you send a request.</p>
+                    <a href="/contact#contact-form">Request a visit <span class="action-arrow" aria-hidden="true"></span></a>
+                    <?php if (isset($__practiceMenus['about'])): ?><a href="/about#consultation">What to expect <span class="action-arrow" aria-hidden="true"></span></a><?php endif; ?>
+                </div>
+            </details>
         </div>
     </div>
 </section>
 <?php if ($practiceAreas): ?>
 <nav class="care-paths" aria-label="Explore surgical care">
+    <header><h2>Explore <em>surgical care</em></h2><a href="/blog">All patient guides <span class="action-arrow" aria-hidden="true"></span></a></header>
     <div>
         <?php foreach ($practiceAreas as $area=>[$name,$hint]): ?>
         <div class="care-path">
         <a href="/blog/category/<?= e($area) ?>">
-            <svg width="52" height="52" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <?php if ($area==='colorectal'): ?>
-                <path d="M11 38c-3 1-6-1-6-5 0-2 0-3 1-4-2-2-2-6 0-8-1-2-1-4 0-6-1-6 4-10 9-8 3-2 7-2 9 0 3-2 6-2 9 0 6-2 11 3 9 8 1 2 1 4 0 6 2 3 1 6-1 8 1 5-2 9-7 9h-5c-2 0-2 2-2 4h-7v-3c0-5 3-9 9-9h5V15c-3 1-6 1-9 0-3 2-7 1-10 0v16c0 3-1 6-4 7Zm-2 0-1 4m7-35 1 3m8-3v3m9-3-1 3m-26 5 3 1m-3 5 3 1m-3 7 3-1m33-13-3 1m3 5-3 1m2 7-3-1m-6 10v-3"/>
-            <?php elseif ($area==='laparoscopy'): ?>
-                <path d="m14 35 19-19m-16 22 19-19M8 41l4-4 3 3-4 4M32 15l5 5 4-4-5-5zM37 12l4-4m-2-2 4 4M28 21l-5-5m0 0-5-5-4 4 5 5zM15 13l-4-4m11 21 6 6m-3-9 6 6m-3 3 3-3 6 6-3 3z"/><circle cx="8" cy="6" r="4"/>
-            <?php elseif ($area==='hernia'): ?>
-                <path d="M12 4c4 9 2 13 0 20-3 8-3 13-2 19M36 4c-4 9-2 13 0 20 3 8 3 13 2 19M16 11c6 3 10 3 16 0M10 32c6 1 11 5 14 11 3-6 8-10 14-11M24 21v2"/><circle cx="30" cy="29" r="4"/><circle cx="30" cy="29" r="7" stroke-dasharray="2 4"/>
-            <?php else: ?>
-                <path d="M19 4v10c0 4 3 7 3 10 0 4-3 5-7 4-7-2-11 2-11 8v6h6v-5c0-3 1-4 4-4 5 0 7 6 15 6 9 0 15-8 15-18 0-8-4-13-11-13-5 0-7 4-7 7-1-1-1-2-1-4V4M38 22c0 6-3 10-8 11"/>
-            <?php endif; ?>
-            </svg>
+            <img src="/assets/images/practice/<?= e($area) ?>.webp" alt="" width="712" height="534" loading="lazy">
             <span><strong><?= e($name) ?></strong><small><?= e($hint) ?></small></span>
         </a>
         <button type="button" hidden aria-controls="care-<?= e($area) ?>" aria-expanded="false" aria-label="Preview <?= e($name) ?> guides"></button>
@@ -83,7 +103,7 @@ $practiceAreas = array_intersect_key([
 <section class="practice-reading" id="guides" aria-labelledby="guide-heading">
     <div>
         <p class="practice-kicker">Patient guides</p>
-        <header><h2 id="guide-heading">Questions patients ask</h2><a class="practice-text-link" href="/blog">All guides <span class="action-arrow" aria-hidden="true"></span></a></header>
+        <header><h2 id="guide-heading">Questions <em>patients ask</em></h2><a class="practice-text-link" href="/blog">All guides <span class="action-arrow" aria-hidden="true"></span></a></header>
         <div class="practice-reading__grid">
         <?php foreach (array_slice(array_filter($practiceGuides, static fn($guide)=>isset($practiceReading[$guide['slug']])), 0, 3) as $guide):
             $topic=$guide['category']??'';
@@ -102,7 +122,7 @@ $practiceAreas = array_intersect_key([
 <section class="practice-resources" aria-labelledby="practice-visit-title">
     <div>
         <p class="practice-kicker">Patient corner</p>
-        <h2 id="practice-visit-title">Before your visit</h2>
+        <h2 id="practice-visit-title">Before <em>your visit</em></h2>
         <p>Bring your reports, scans and a list of medicines. Note when your symptoms began and what you would like to ask.</p>
         <a class="practice-button" href="/contact#contact-form">Request a consultation <span class="action-arrow" aria-hidden="true"></span></a>
     </div>

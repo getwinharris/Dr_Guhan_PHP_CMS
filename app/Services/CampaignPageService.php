@@ -283,12 +283,17 @@ final class CampaignPageService {
     }
 
     private function publicPages(array $pages): array {
-        return array_values(array_filter(
+        $published = array_values(array_filter(
             $pages,
             static fn(array $page): bool => ($page['status'] ?? 'draft') === 'published'
                 && trim((string)($page['slug'] ?? '')) !== ''
                 && trim((string)($page['title'] ?? '')) !== ''
         ));
+        // Apply the installation policy before snapshots, embedded forms and public metadata diverge.
+        if (EmailOtpService::requiredForPractice()) {
+            foreach ($published as $index => $page) $published[$index]['form_require_otp'] = true;
+        }
+        return $published;
     }
 
     /** Only the questions a visitor can see. No tokens, answers or private owner settings. */

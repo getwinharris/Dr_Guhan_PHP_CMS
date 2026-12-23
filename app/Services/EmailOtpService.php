@@ -9,6 +9,25 @@ final class EmailOtpService
     /** How long a transport failure disables verification for this visitor's session. */
     private const FAILURE_TTL = 900;
 
+    public static function requiredForPractice(): bool
+    {
+        return !empty(SiteProfileService::practice()['verify_enquiries']);
+    }
+
+    // Practice forms verify through the code endpoint before the final POST.
+    public function allowsSubmission(string $context, string $email, string $code): bool
+    {
+        return self::requiredForPractice()
+            ? $this->isVerified($context, $email)
+            : $this->verify($context, $email, $code);
+    }
+
+    public function verifiedSeconds(string $context, string $email): int
+    {
+        $record = $_SESSION['email_otps'][$this->key($context, strtolower(trim($email)))] ?? null;
+        return empty($record['verified']) ? 0 : max(0, (int)($record['expires_at'] ?? 0) - time());
+    }
+
     public function send(string $context, string $email): void
     {
         $email = strtolower(trim($email));
@@ -36,8 +55,7 @@ final class EmailOtpService
                     : '<p>Your verification code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">' . e($code) . '</p><p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p>'
             );
         } catch (\Throwable $error) {
-            // Remember the transport failure so the contact form can accept a plain
-            // submission instead of demanding a code that can never arrive.
+            // Pause resends after transport failure. The practice still requires verification.
             $_SESSION['email_otp_failed_at'] = time();
             throw $error;
         }
@@ -76,7 +94,7 @@ final class EmailOtpService
     {
         $key = $this->key($context, strtolower(trim($email)));
         $record = $_SESSION['email_otps'][$key] ?? null;
-        if (!is_array($record) || (int)($record['expires_at'] ?? 0) < time()) return false;
+        if (!is_array($record) || (int)($record['expires_at'] ?? 0) <= time()) return false;
         // An already verified record stays valid for the pending submission. Counting
         // repeat checks as failed attempts exhausted MAX_ATTEMPTS and then rejected a
         // correctly verified code before the form could be sent.
@@ -93,8 +111,7 @@ final class EmailOtpService
 
     public function isVerified(string $context, string $email): bool
     {
-        $record = $_SESSION['email_otps'][$this->key($context, strtolower(trim($email)))] ?? null;
-        return is_array($record) && !empty($record['verified']) && (int)($record['expires_at'] ?? 0) >= time();
+        return $this->verifiedSeconds($context, $email) > 0;
     }
 
     public function consume(string $context, string $email): void

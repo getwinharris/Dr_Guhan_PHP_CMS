@@ -64,7 +64,14 @@
     if (preference.matches) return;
     const admin = root.classList.contains('admin-main');
     const home = root.classList.contains('home-main');
-    const selectors = admin ? [
+    const practice = document.documentElement.classList.contains('surgical-practice');
+    // Section entrances run once. Native links and form controls never depend on motion.
+    const selectors = practice ? [
+        '.practice-feature > *', '.practice-reading > div', '.practice-resources > *',
+        '.practice-bio__row > div', '.practice-centre', '.guide-group', '.guide-related',
+        '.practice-catalogue .therapy-product', '.campaign-page__body > h2',
+        '.campaign-enquiry__intro', '.contact-details__group'
+    ] : admin ? [
         '.admin-body > .admin-card', '.admin-body > .dashboard-overview > .dashboard-heading',
         '.dashboard-insight', '.agent-workspace__panel', '.agent-shell > h2',
         '.admin-body > .admin-form', '.admin-body > .admin-media-grid > .admin-media-tile'
@@ -85,7 +92,7 @@
     if (!selectors.length) return;
     const targets = Array.from(root.querySelectorAll(selectors.join(', ')));
     // Generic fallback for route families with a different semantic heading.
-    if (!targets.length) {
+    if (!targets.length && !practice) {
         const title = root.querySelector('h1');
         if (title) targets.push(title);
     }

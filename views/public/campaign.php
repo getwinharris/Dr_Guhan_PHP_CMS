@@ -17,7 +17,8 @@ $outlineLabel = !empty($__practice) ? 'About this consultation' : 'Explore this 
   <header class="campaign-hero" id="campaign-introduction" tabindex="-1">
     <div class="campaign-hero__inner">
       <a class="campaign-hero__back" href="/campaigns"><span aria-hidden="true">←</span> <?= !empty($__practice) ? 'All consultations' : 'All services' ?></a>
-      <h1><?= e($campaign['title']) ?></h1>
+      <?php if (!empty($__practice)): ?><p class="practice-caption">Consultation with <?= e($__profile['short_name']) ?></p><?php endif; ?>
+      <h1><?php if (!empty($__practice) && str_ends_with($campaign['title'], ' consultation')): ?><?= e(substr($campaign['title'], 0, -13)) ?> <em>consultation</em><?php else: ?><?= e($campaign['title']) ?><?php endif; ?></h1>
       <?php if ($summary !== ''): ?><p class="campaign-hero__summary"><?= e($summary) ?></p><?php endif; ?>
       <?php if (!empty($campaign['homepage_program']) && trim((string)($campaign['program_duration'] ?? '')) !== ''): ?>
         <p class="campaign-hero__duration"><span><?= !empty($__practice) ? 'Duration' : 'Program duration' ?></span><strong><?= e((string)$campaign['program_duration']) ?></strong></p>
@@ -36,6 +37,13 @@ $outlineLabel = !empty($__practice) ? 'About this consultation' : 'Explore this 
     </div>
     <?php endif; ?>
   </header>
+  <?php if (!empty($__practice)): ?>
+  <nav class="visit-route" aria-label="Plan a visit">
+    <?php if ($overview !== ''): ?><a href="#campaign-overview"><?php $careIcon='program'; require __DIR__.'/../partials/care-icon.php'; ?>Before your visit</a><?php endif; ?>
+    <a href="#campaign-steps-title"><?php $careIcon='calendar'; require __DIR__.'/../partials/care-icon.php'; ?>What happens next</a>
+    <a href="#campaign-enquiry"><?php $careIcon='mail'; require __DIR__.'/../partials/care-icon.php'; ?>Send an enquiry</a>
+  </nav>
+  <?php endif; ?>
   <nav class="container campaign-outline" data-program-outline aria-label="<?= e($outlineLabel) ?>" hidden>
     <p class="campaign-outline__label"><?= e($outlineLabel) ?></p>
     <ul class="campaign-outline__links"></ul>

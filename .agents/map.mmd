@@ -954,7 +954,11 @@ flowchart LR
   service_mailqueueservice -. uses .-> service_smtpmailer
   service_mailqueueservice -. uses .-> service_practicemail
   service_mailqueueservice -. uses .-> service_secretservice
+  service_campaignpageservice -. uses .-> service_emailotpservice
+  service_emailotpservice -. uses .-> service_siteprofileservice
   service_emailotpservice -. uses .-> service_practicemail
+  service_practicemail -. uses .-> service_brandassetservice
+  service_mailqueueservice -. uses .-> service_brandassetservice
   service_emailotpservice -. uses .-> service_secretservice
   service_emailotpservice -. uses .-> service_smtpmailer
   service_practicemail -. uses .-> service_siteprofileservice

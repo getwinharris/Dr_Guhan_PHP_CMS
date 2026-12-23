@@ -45,7 +45,7 @@ query_examples:
   - "rg -n '<term>' docs/project-index.json .agents/map.mmd .agents/index.yaml"
 summary:
   concepts: 482
-  relationships: 536
+  relationships: 540
   by_type:
     blog: 50
     controller: 14
@@ -6549,6 +6549,9 @@ relationships:
   - from: "service:CampaignPageService"
     to: "schema:campaign_pages"
     relation: "stores"
+  - from: "service:CampaignPageService"
+    to: "service:EmailOtpService"
+    relation: "uses"
   - from: "service:CategoryService"
     to: "schema:categories"
     relation: "stores"
@@ -6682,6 +6685,9 @@ relationships:
     to: "service:SecretService"
     relation: "uses"
   - from: "service:EmailOtpService"
+    to: "service:SiteProfileService"
+    relation: "uses"
+  - from: "service:EmailOtpService"
     to: "service:SmtpMailer"
     relation: "uses"
   - from: "service:KnowledgeGraphService"
@@ -6690,6 +6696,9 @@ relationships:
   - from: "service:MailQueueService"
     to: "schema:mail_queue"
     relation: "stores"
+  - from: "service:MailQueueService"
+    to: "service:BrandAssetService"
+    relation: "uses"
   - from: "service:MailQueueService"
     to: "service:MailStorageService"
     relation: "uses"
@@ -6750,6 +6759,9 @@ relationships:
   - from: "service:PracticeMail"
     to: "view:partials/practice-email"
     relation: "renders"
+  - from: "service:PracticeMail"
+    to: "service:BrandAssetService"
+    relation: "uses"
   - from: "service:PracticeMail"
     to: "service:CampaignPageService"
     relation: "uses"

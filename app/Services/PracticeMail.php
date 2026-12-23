@@ -26,6 +26,15 @@ final class PracticeMail
     {
         $settings = (new SettingsService())->public();
         $profile = (new SiteProfileService())->published();
+        $theme = SiteProfileService::practice()['editorial'];
+        $colors = $profile['palette'];
+        // Site colours are validated against the canvas. The mail body also uses white and paper.
+        foreach (['palette_text', 'palette_link'] as $key) {
+            if (BrandAssetService::contrast($colors[$key], '#FFFFFF') < 4.5
+                || BrandAssetService::contrast($colors[$key], $theme['paper']) < 4.5) {
+                $colors[$key] = $theme['pine'];
+            }
+        }
         $phone = ClinicContactService::channelsFromSettings($settings)['phones'][0] ?? '';
         $logo = $profile['logo_url'] !== '' ? SeoService::publicUrl($profile['logo_url']) : '';
         [$section, $title, $preview] = self::HEADINGS[$type] ??
@@ -43,11 +52,12 @@ final class PracticeMail
 
     public static function receipt(array $submission): string
     {
+        $pine = SiteProfileService::practice()['editorial']['pine'];
         $name = trim((string)($submission['name'] ?? ''));
         return '<p style="margin:0 0 12px">Hello ' . e($name ?: 'there') . ',</p>'
             . '<p style="margin:0 0 20px">Thank you for getting in touch. Our team will review your message and contact you using the details you provided.</p>'
             . self::fields(['Request reference' => $submission['id'] ?? ''])
-            . '<h2 style="font:normal 24px/1.3 Georgia,serif;margin:24px 0 8px;color:#103b37">What happens next?</h2>'
+            . '<h2 style="font:normal 24px/1.3 Georgia,serif;margin:24px 0 8px;color:' . $pine . '">What happens next?</h2>'
             . '<p style="margin:0 0 20px">If you requested a visit, please wait for the clinic to confirm a date and time before travelling.</p>'
             . MailQueueService::button('Contact the clinic', SeoService::publicUrl('/contact'))
             . '<p style="font-size:14px;color:#485e5b;margin:18px 0 0">Please keep medical reports and sensitive details for your consultation.</p>';
@@ -69,8 +79,9 @@ final class PracticeMail
 
     public static function verification(string $code, int $minutes): string
     {
+        $theme = SiteProfileService::practice()['editorial'];
         return self::render('verification', '<p style="margin:0 0 18px">Enter this code on the website to continue.</p>'
-            . '<div style="background:#eff6f2;padding:18px 0;text-align:center;color:#103b37;font:bold 32px/1.3 monospace;letter-spacing:5px;border-radius:10px">' . e($code) . '</div>'
+            . '<div style="background:' . $theme['paper'] . ';padding:18px 0;text-align:center;color:' . $theme['pine'] . ';font:bold 32px/1.3 monospace;letter-spacing:5px;border-radius:10px">' . e($code) . '</div>'
             . '<p>It expires in <strong>' . $minutes . ' minutes</strong>. Never share your code.</p>'
             . '<p style="margin:0">If you didn’t request this code, you can ignore this email.</p>');
     }
@@ -85,21 +96,29 @@ final class PracticeMail
     /** Stack labels over values so long references and answers fit a phone. */
     private static function fields(array $rows): string
     {
-        $html = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eff6f2;border-radius:10px;table-layout:fixed">';
+        $palette = (new SiteProfileService())->published()['palette'];
+        $canvas = $palette['palette_canvas'];
+        // Inherited practice colours may differ from defaults used when the canvas was saved.
+        foreach (['palette_text', 'palette_link'] as $key) {
+            if (BrandAssetService::contrast($palette[$key], $canvas) < 4.5) {
+                $palette[$key] = BrandAssetService::contrast('#000000', $canvas) >= 4.5 ? '#000000' : '#FFFFFF';
+            }
+        }
+        $html = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="' . $canvas . '" style="background:' . $canvas . ';border-left:3px solid ' . $palette['palette_primary'] . ';table-layout:fixed">';
         foreach ($rows as $label => $value) {
             if (is_int($label)) [$label, $value] = $value;
             if (trim((string)$value) === '') continue;
             $display = nl2br(e((string)$value), false);
             if ($label === 'Email' && filter_var($value, FILTER_VALIDATE_EMAIL)) {
-                $display = '<a style="color:#00645e" href="mailto:' . e((string)$value) . '">' . $display . '</a>';
+                $display = '<a style="color:' . $palette['palette_link'] . '" href="mailto:' . e((string)$value) . '">' . $display . '</a>';
             } elseif ($label === 'Phone' && preg_match('/^\+?[0-9 ()-]{7,24}$/D', (string)$value)) {
-                $display = '<a style="color:#00645e" href="tel:' . preg_replace('/[^0-9+]/', '', (string)$value) . '">' . $display . '</a>';
+                $display = '<a style="color:' . $palette['palette_link'] . '" href="tel:' . preg_replace('/[^0-9+]/', '', (string)$value) . '">' . $display . '</a>';
             } elseif (in_array($label, ['Request reference', 'Reference'], true)) {
                 $display = '<span style="font-size:14px">' . str_replace('_', '_<wbr>', $display) . '</span>';
             }
             $html .= '<tr><td style="padding:12px 18px;border-bottom:1px solid #d5e5de;word-break:break-word;overflow-wrap:anywhere">'
-                . '<div style="font:bold 12px/1.5 Arial,sans-serif;color:#35635b;letter-spacing:1px;text-transform:uppercase">' . e($label) . '</div>'
-                . '<div style="font:16px/1.5 Arial,sans-serif;color:#143c38">' . $display . '</div></td></tr>';
+                . '<div style="font:bold 12px/1.5 Arial,sans-serif;color:' . $palette['palette_link'] . ';letter-spacing:1px;text-transform:uppercase">' . e($label) . '</div>'
+                . '<div style="font:16px/1.5 Arial,sans-serif;color:' . $palette['palette_text'] . '">' . $display . '</div></td></tr>';
         }
         return $html . '</table>';
     }

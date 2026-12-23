@@ -804,8 +804,33 @@ states. Keep guide links available without JavaScript. Reading size, list mode
 and visit preparation belong to the current page. A message suggestion must
 leave restored and edited text intact.
 
-Practice emails use the complete horizontal logo, a forest-green title band,
+Practice pages pair forest headings and italic accents with a paper background,
+clay labels and the published primary action colour. Keep the surgeon's name
+legible against the dark profile cover. Visitors control the featured guide
+with buttons, arrow keys or a swipe. Prefer the guide image, then the saved
+editor cover, then the topic illustration. Keep the first feature and all article
+links available without scripts. Respect reduced motion and keep content
+usable before and after entrance animations.
+
+Practice emails use the same editorial colours from config/practice.php and
+the published action, link and text colours. Fall back to forest for text or
+links below 4.5:1 contrast on the white or paper panels. Check field labels and
+values separately against their published canvas, falling back to black or
+white if required. Centre the full horizontal logo
+at its natural aspect ratio on white, without a mask. Use a paper title panel,
 a single readable column and a clear next action. Include text identity and
 contact links even when images are blocked. The clinic receives the submitted
 details. Patient receipts show the reference and explain that the clinic will
 confirm the visit separately. Keep essential actions available as plain text.
+
+The practice homepage introduces the surgeon with a Visit profile link to
+/about. Keep the header and visit panel routes to the enquiry form. A small
+ring can follow a mouse and respond to links, with brief tap feedback. Keep
+the system pointer, keyboard focus, text entry and scrolling intact. Hide
+decorative feedback for reduced motion and forced colours.
+
+Saaga contact and consultation forms require verification before submission.
+Show Send code, a six-digit input, Verify code and a status message together.
+Keep the final action disabled until the server confirms the address. Reset
+the step when it changes or expires. Keep direct contact details available
+if verification is unavailable.

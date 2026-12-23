@@ -164,7 +164,7 @@ test('practice menus resolve published guides and respect hidden destinations',
 
 test('practice mail separates clinic details, patient receipts and one-time codes',
   {skip:!fs.existsSync(path.join(cwd,'config/practice.php'))},()=>{
-  const [patient,admin,otp,delivery,text,reset,disabled]=php(String.raw`
+  const [patient,admin,otp,delivery,text,reset,disabled,custom,resetHtml,dark]=php(String.raw`
     require 'app/bootstrap.php';
     use App\Services\{PracticeMail,SettingsService,MailQueueService,SmtpMailer};
     $settings=new ReflectionProperty(SettingsService::class,'cache');
@@ -186,9 +186,26 @@ test('practice mail separates clinic details, patient receipts and one-time code
     };
     $reset=$wrap->invoke($queue,MailQueueService::button('Reset password','https://example.test/reset?token=fixture&a=1'),'customer','password_reset');
     $settings->setValue(null,['id'=>'app_settings','logo_url'=>'','clinic_phones'=>[]]);
-    echo json_encode([$patient,$admin,$otp,$test,$plain($patient),$plain($reset),PracticeMail::verification('234567',10)]);
+    $disabled=PracticeMail::verification('234567',10);
+    $settings->setValue(null,['id'=>'app_settings','palette_primary'=>'#114466','palette_link'=>'#125544']);
+    $custom=PracticeMail::deliveryTest('smtp','sender@example.test','Test time');
+    $settings->setValue(null,['id'=>'app_settings','palette_canvas'=>'#000000','palette_text'=>'#FFFFFF','palette_link'=>'#EEFFEE']);
+    echo json_encode([$patient,$admin,$otp,$test,$plain($patient),$plain($reset),$disabled,$custom,$reset,PracticeMail::verification('234567',10)]);
   `);
-  for(const html of [patient,admin,otp,delivery]) {
+  assert.match(dark,/bgcolor="#000000"/i);
+  assert.doesNotMatch(dark,/(?:;|")color:#(?:ffffff|eeffee)/i);
+  assert.match(dark,/color:#103b37;overflow-wrap[^>]*>\s*<p[^>]*>Enter this code/i);
+  assert.match(custom,/#114466/i);
+  assert.match(custom,/#125544/i);
+  for(const html of [patient,admin,otp,delivery,resetHtml]) {
+    assert.match(html,/bgcolor="#FAF8F1"/i);
+    assert.match(html,/color:#103B37/i);
+    assert.match(html,/#006766/i);
+    const logo=html.match(/<img\b[^>]*>/i)?.[0] ?? '';
+    assert.match(logo,/height:auto/);
+    assert.match(logo,/border-radius:0/);
+    assert.doesNotMatch(logo,/\sheight=|border-radius:50%/i);
+    assert.doesNotMatch(html,/#(?:2c5aa0|4472c4|70ad47|2f3437)/i);
     assert.equal(html.match(/<!doctype html>/gi).length,1);
     assert.match(html,/saaga-dr-guhan\.webp/);
     assert.doesNotMatch(html,/<script|<form|<iframe|href="\//i);
@@ -208,4 +225,73 @@ test('practice mail separates clinic details, patient receipts and one-time code
   assert.doesNotMatch(text,/media only|!important|&lt;|<wbr>/);
   assert.match(reset,/https:\/\/example\.test\/reset\?token=fixture&a=1/);
   assert.doesNotMatch(disabled,/<img|tel:/);
+});
+
+test('featured guide respects explicit and editor-saved covers before topic artwork',
+  {skip:!fs.existsSync(path.join(cwd,'config/practice.php'))},()=>{
+  const covers=php(String.raw`
+    require 'app/bootstrap.php';
+    $__practice=true;
+    $activeCategory=null;
+    $categories=[['slug'=>'hernia','name'=>'Hernia']];
+    $topicArt=['hernia'=>'/topic.webp'];
+    $result=[];
+    foreach ([['image'=>'/custom.webp','og_image'=>'/editor.webp'],['image'=>'','og_image'=>'/editor.webp'],[]] as $cover) {
+      $posts=[$cover+['slug'=>'example','title'=>'Example','category'=>'hernia','summary'=>'Example']];
+      ob_start();
+      require 'views/public/blog.php';
+      preg_match('/class="guide-illustration" src="([^"]+)"/',ob_get_clean(),$match);
+      $result[]=$match[1]??null;
+    }
+    echo json_encode($result);
+  `);
+  assert.deepEqual(covers,['/custom.webp','/editor.webp','/topic.webp']);
+});
+
+test('receipt field text uses the contrast of the actual published canvas',
+  {skip:!fs.existsSync(path.join(cwd,'config/practice.php'))},()=>{
+  const receipt=php(String.raw`
+    require 'app/bootstrap.php';
+    (new ReflectionProperty(App\Services\SettingsService::class,'cache'))->setValue(null,
+      ['id'=>'app_settings','palette_canvas'=>'#888888','palette_link'=>'#121212']);
+    echo json_encode(App\Services\PracticeMail::receipt(['id'=>'example']));
+  `);
+  assert.match(receipt,/background:#888888/);
+  assert.match(receipt,/color:#000000"><span[^>]+>example/);
+  assert.match(receipt,/color:#121212;/);
+});
+
+test('practice requests require a prior, scoped and unconsumed email verification even during outages',
+  {skip:!fs.existsSync(path.join(cwd,'config/practice.php'))},()=>{
+  const result=php(String.raw`
+    require 'app/bootstrap.php';
+    use App\Services\{EmailOtpService,CampaignPageService};
+    $otp=new EmailOtpService();
+    $email='visitor@example.test';
+    $service=new CampaignPageService();
+    $pages=(new ReflectionMethod($service,'publicPages'))->invoke($service,[
+        ['slug'=>'example','title'=>'Example','status'=>'published','form_require_otp'=>false],
+        ['slug'=>'private','title'=>'Private','status'=>'draft']
+    ]);
+    $test=[count($pages)===1 && $pages[0]['form_require_otp']];
+    $_SESSION['email_otp_failed_at']=time();
+    foreach (['contact','campaign:example'] as $context) {
+        $key=(new ReflectionMethod($otp,'key'))->invoke($otp,$context,$email);
+        $test[]=!$otp->available() && !$otp->allowsSubmission($context,$email,'');
+        $_SESSION['email_otps'][$key]=['hash'=>password_hash('654321',PASSWORD_DEFAULT),'expires_at'=>time()+600];
+        $test[]=!$otp->allowsSubmission($context,$email,'654321');
+        $test[]=!$otp->verify($context,$email,'123456');
+        $test[]=$otp->verify($context,$email,'654321');
+        $test[]=!$otp->allowsSubmission($context,'different@example.test','');
+        $test[]=!$otp->allowsSubmission('campaign:other',$email,'');
+        $test[]=$otp->allowsSubmission($context,strtoupper($email),'');
+        $_SESSION['email_otps'][$key]['expires_at']=time()-1;
+        $test[]=!$otp->allowsSubmission($context,$email,'');
+        $_SESSION['email_otps'][$key]['expires_at']=time()+600;
+        $otp->consume($context,$email);
+        $test[]=!$otp->allowsSubmission($context,$email,'');
+    }
+    echo json_encode($test);
+  `);
+  assert.deepEqual(result,Array(19).fill(true));
 });

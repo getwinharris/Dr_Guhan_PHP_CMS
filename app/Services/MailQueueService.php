@@ -64,15 +64,13 @@ final class MailQueueService {
 
             . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid ' . $b['border'] . ';border-radius:14px;overflow:hidden;">'
 
-            // Header
-            . '<tr><td align="center" style="background:' . ($isAdmin ? '#2f3437' : $b['primary_dark']) . ';padding:22px 24px;border-bottom:3px solid ' . $b['accent'] . ';">'
-            . ($logoUrl !== '' ? '<img src="' . e($logoUrl) . '" width="' . ($isAdmin ? 44 : 64) . '" height="' . ($isAdmin ? 44 : 64) . '" alt="' . e($siteName) . '" '
-            . 'style="display:block;margin:0 auto 10px;width:' . ($isAdmin ? 44 : 64) . 'px;height:' . ($isAdmin ? 44 : 64) . 'px;border-radius:50%;border:2px solid #ffffff;">' : '')
-            . '<div style="font-family:' . $b['serif'] . ';font-size:' . ($isAdmin ? 16 : 19) . 'px;font-weight:600;color:#ffffff;letter-spacing:0;">'
+            // Keep a horizontal mark at its original aspect ratio even on the fallback path.
+            . '<tr><td align="center" bgcolor="#ffffff" style="padding:22px 24px;border-bottom:3px solid ' . $b['accent'] . ';">'
+            . ($logoUrl !== '' ? '<img src="' . e($logoUrl) . '" width="200" alt="' . e($siteName) . '" '
+            . 'style="display:block;margin:0 auto 10px;width:200px;max-width:100%;height:auto;border:0;border-radius:0;">' : '')
+            . '<div style="font-family:' . $b['serif'] . ';font-size:18px;font-weight:600;color:' . $b['ink'] . ';">'
             . e($siteName) . '</div>'
-            // Admin mail is labelled so it is obvious at a glance in a shared inbox that
-            // this is a store notification, not something a customer received.
-            . ($isAdmin ? '<div style="margin-top:6px;font-family:' . $b['sans'] . ';font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#dbe3e7;">Owner notification</div>' : '')
+            . ($isAdmin ? '<div style="margin-top:6px;font-family:' . $b['sans'] . ';font-size:13px;color:' . $b['muted'] . ';">Owner notification</div>' : '')
             . '</td></tr>'
 
             // Body — 16px, the floor for comfortable reading on a phone
@@ -104,7 +102,7 @@ final class MailQueueService {
 
     /** Heading for the one thing the email is about. */
     public static function heading(string $text): string {
-        $color = SiteProfileService::practice() ? '#103b37' : self::BRAND['primary_dark'];
+        $color = SiteProfileService::practice()['editorial']['pine'] ?? self::BRAND['primary_dark'];
         return '<h1 style="margin:0 0 14px;font-family:' . self::BRAND['serif'] . ';font-size:22px;line-height:1.3;'
             . 'font-weight:600;color:' . $color . ';">' . e($text) . '</h1>';
     }
@@ -133,11 +131,12 @@ final class MailQueueService {
      * cell; 44px minimum height is the accepted mobile tap target.
      */
     public static function button(string $label, string $url): string {
-        $color = SiteProfileService::practice() ? '#006761' : self::BRAND['primary'];
+        $color = SiteProfileService::practice() ? (new SiteProfileService())->published()['palette']['palette_primary'] : self::BRAND['primary'];
+        $ink = BrandAssetService::contrast($color, '#FFFFFF') >= 4.5 ? '#ffffff' : '#000000';
         return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0;">'
             . '<tr><td align="center" bgcolor="' . $color . '" style="border-radius:8px;height:46px;">'
             . '<a href="' . e($url) . '" style="display:inline-block;padding:13px 30px;font-family:' . self::BRAND['sans'] . ';'
-            . 'font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">'
+            . 'font-size:15px;font-weight:600;color:' . $ink . ';text-decoration:none;border-radius:8px;">'
             . e($label) . '</a></td></tr></table>';
     }
 

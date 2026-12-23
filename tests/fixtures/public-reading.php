@@ -55,7 +55,7 @@ $view = match ($path) {
     '/blog/example' => 'blog-post', default => exit(2),
 };
 $document = null;
-$subject = ''; $success = false; $otpAvailable = true; $consultant = '';
+$subject = ''; $success = false; $otpRequired = App\Services\EmailOtpService::requiredForPractice(); $otpAvailable = true; $consultant = '';
 $consultants = [['name'=>'Test Practitioner', 'speciality'=>'General practice']];
 $programs = [];
 $teamUnavailable = $programsUnavailable = false;
