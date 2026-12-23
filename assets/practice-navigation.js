@@ -75,26 +75,30 @@
     }
 })();
 
-// A decorative bubble follows the native cursor without taking over hit testing.
+// Only the outer point tracks the cursor. Its child can expand without moving that point.
 (() => {
     const quiet = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+    const editable = 'input, textarea, select, [contenteditable], [role="textbox"], iframe, video, dialog';
+    const interactive = 'a, button, summary, label, [role="button"]';
     const bubble = document.createElement('span');
     bubble.className = 'practice-pointer';
     bubble.setAttribute('aria-hidden', 'true');
-    const editable = 'input, textarea, select, [contenteditable], [role="textbox"], iframe, video, dialog';
-    const interactive = 'a, button, summary, label, [role="button"]';
+    const film = document.createElement('span');
+    bubble.append(film);
     const hide = () => bubble.remove();
+    const position = (point, event) => {
+        point.style.transform = 'translate3d(' + event.clientX + 'px,' + event.clientY + 'px,0)';
+    };
 
     function follow(event) {
         if (quiet.matches || event.pointerType !== 'mouse' || event.target.closest(editable)) {
             hide();
             return;
         }
-        bubble.style.transform = 'translate3d(' + event.clientX + 'px,' + event.clientY + 'px,0)';
+        position(bubble, event);
         bubble.classList.toggle('is-link', !!event.target.closest(interactive));
         if (!bubble.isConnected) document.body.append(bubble);
     }
-
     document.addEventListener('pointermove', event => {
         if (event.buttons) hide();
         else follow(event);
@@ -103,25 +107,38 @@
         if (!event.isPrimary || event.button !== 0) return;
         follow(event);
         if (quiet.matches || event.target.closest(editable)) return;
-        if (bubble.isConnected && bubble.animate) {
-            bubble.getAnimations().forEach(animation => animation.cancel());
-            bubble.animate([
-                {scale:'1'}, {scale:'1.18', offset:.13}, {scale:'0', offset:.2},
-                {scale:'0', offset:.52}, {scale:'1.08', offset:.9}, {scale:'1'}
-            ], {duration:410, easing:'ease-out'});
-        }
+
+        // Leave the broken film at the press, even if the pointer moves during the burst.
         const pop = document.createElement('span');
         pop.className = 'practice-tap';
+        pop.classList.toggle('is-link', bubble.isConnected && bubble.classList.contains('is-link'));
         pop.setAttribute('aria-hidden', 'true');
-        pop.style.left = event.clientX + 'px';
-        pop.style.top = event.clientY + 'px';
+        position(pop, event);
+        if (bubble.isConnected && film.animate) {
+            film.getAnimations().forEach(animation => animation.cancel());
+            film.animate([
+                {opacity:0, transform:'scale(.36)'}, {opacity:1, transform:'scale(1)'}
+            ], {delay:210, duration:440, easing:'cubic-bezier(.22,.72,.28,1)', fill:'backwards'});
+        }
+        const startAngle = Math.random() * Math.PI * 2;
         for (let i = 0; i < 7; i++) {
             const drop = document.createElement('i');
-            drop.style.setProperty('--angle', (i * 360 / 7 + 12) + 'deg');
+            const angle = startAngle + i * 2 * Math.PI / 7 + Math.random() * .25;
+            const distance = 28 + Math.random() * 25;
+            const x = Math.cos(angle), y = Math.sin(angle);
+            const at = (radius, fall, size) =>
+                'translate(' + x * radius + 'px,' + (y * radius + fall) + 'px) scale(' + size + ')';
             pop.append(drop);
+            // Ease the initial spray outwards, then let the droplets fall as they fade.
+            drop.animate?.([
+                {transform:at(13,0,.3), opacity:0},
+                {transform:at(distance * .56,1,1), opacity:1, offset:.2},
+                {transform:at(distance * .9,6,.8), opacity:.8, offset:.53},
+                {transform:at(distance,23,.15), opacity:0}
+            ], {duration:370 + Math.random() * 160, delay:30, fill:'both'});
         }
         document.body.append(pop);
-        setTimeout(() => pop.remove(), 580);
+        setTimeout(() => pop.remove(), 600);
     }, {passive:true});
     document.addEventListener('pointerleave', hide);
     document.addEventListener('pointercancel', hide);

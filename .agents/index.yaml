@@ -45,7 +45,7 @@ query_examples:
   - "rg -n '<term>' docs/project-index.json .agents/map.mmd .agents/index.yaml"
 summary:
   concepts: 487
-  relationships: 549
+  relationships: 550
   by_type:
     blog: 50
     controller: 14
@@ -1225,15 +1225,16 @@ concepts:
   - id: "image:assets/images/practice/help.webp"
     type: "image"
     title: "help.webp"
-    description: "Image with no static repository reference detected."
+    description: "Image referenced by 1 project resource(s)."
     resource: "assets/images/practice/help.webp"
     tags:
       - "image"
-      - "unreferenced"
+      - "used"
     filename: "help.webp"
     mime: "image/webp"
-    usage_count: 0
-    used_in: []
+    usage_count: 1
+    used_in:
+      - "views/public/about.php"
   - id: "image:assets/images/practice/hernia.webp"
     type: "image"
     title: "hernia.webp"
@@ -1300,16 +1301,17 @@ concepts:
   - id: "image:assets/images/practice/theatre.webp"
     type: "image"
     title: "theatre.webp"
-    description: "Image referenced by 1 project resource(s)."
+    description: "Image referenced by 2 project resource(s)."
     resource: "assets/images/practice/theatre.webp"
     tags:
       - "image"
       - "used"
     filename: "theatre.webp"
     mime: "image/webp"
-    usage_count: 1
+    usage_count: 2
     used_in:
       - "content/site/blog/posts/surgical-atlas.md"
+      - "views/public/about.php"
   - id: "route:delete__mcp"
     type: "route"
     title: "DELETE /mcp"
@@ -6928,6 +6930,9 @@ relationships:
     to: "view:partials/care-icon"
     relation: "includes"
   - from: "view:partials/visit-checklist"
+    to: "view:partials/care-icon"
+    relation: "includes"
+  - from: "view:public/about"
     to: "view:partials/care-icon"
     relation: "includes"
   - from: "view:public/about"

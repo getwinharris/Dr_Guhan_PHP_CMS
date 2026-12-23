@@ -52,14 +52,92 @@
         }
     }
 
-    const order = document.querySelector('.bio-chronology');
     const timeline = document.querySelector('#bio-training');
-    if (order && timeline && timeline.children.length > 1) {
-        order.hidden = false;
+    if (timeline && timeline.children.length > 1) {
+        const stage = timeline.parentElement;
+        const years = document.querySelector('#bio-years');
+        const options = document.querySelector('.bio-options');
+        const order = options.querySelector('.bio-chronology');
+        const mode = options.querySelector('.bio-mode');
+        const step = stage.querySelector('.bio-step');
+        const art = stage.querySelector('.bio-engraving');
+        const size = years.children.length;
+        let current = 0;
+        let all = false;
+        let oldest = false;
+
+        function select(index, focus = false) {
+            current = (index + size) % size;
+            [...years.children].forEach((button, i) => {
+                button.setAttribute('aria-pressed', String(i === current));
+                timeline.children[i].setAttribute('aria-hidden', String(!all && i !== current));
+            });
+            const item = timeline.children[current];
+            step.querySelector('span').textContent = (current + 1) + ' / ' + size;
+            step.querySelector('[role="status"]').textContent =
+                item.querySelector('time').textContent + ' · ' + item.querySelector('h3').textContent;
+            if (focus) years.children[current].focus();
+        }
+
+        function display() {
+            stage.classList.toggle('is-featured', !all);
+            years.hidden = step.hidden = art.hidden = all;
+            mode.textContent = all ? 'By year' : 'View all';
+            select(current);
+        }
+
+        options.hidden = false;
+        display();
+        mode.addEventListener('click', () => {
+            all = !all;
+            display();
+        });
         order.addEventListener('click', () => {
+            oldest = !oldest;
+            years.append(...[...years.children].reverse());
             timeline.append(...[...timeline.children].reverse());
-            const oldest = timeline.classList.toggle('is-chronological');
-            order.textContent = oldest ? 'Show newest first' : 'Show oldest first';
+            order.textContent = oldest ? 'Newest first' : 'Oldest first';
+            select(size - 1 - current);
+        });
+        years.addEventListener('click', event => {
+            const i = [...years.children].indexOf(event.target);
+            if (i >= 0) select(i);
+        });
+        years.addEventListener('keydown', event => {
+            const i = [...years.children].indexOf(event.target);
+            const move = {ArrowLeft:i - 1, ArrowRight:i + 1, Home:0, End:size - 1};
+            if (!Object.hasOwn(move, event.key)) return;
+            event.preventDefault();
+            select(move[event.key], true);
+        });
+        const [prev, next] = step.querySelectorAll('button');
+        prev.addEventListener('click', () => select(current - 1));
+        next.addEventListener('click', () => select(current + 1));
+
+        let start;
+        stage.addEventListener('touchstart', event => {
+            start = !all && event.touches.length === 1 && !event.target.closest('button') ? event.touches[0] : null;
+        }, {passive:true});
+        stage.addEventListener('touchcancel', () => { start = null; });
+        stage.addEventListener('touchend', event => {
+            if (!start || all || event.touches.length) return;
+            const dx = event.changedTouches[0].clientX - start.clientX;
+            const dy = event.changedTouches[0].clientY - start.clientY;
+            start = null;
+            if (Math.abs(dx) > Math.max(44, Math.abs(dy) * 1.5)) select(current + (dx < 0 ? 1 : -1));
+        }, {passive:true});
+    }
+
+    const filter = document.querySelector('.bio-filter');
+    if (filter && filter.children.length > 2) {
+        filter.hidden = false;
+        filter.addEventListener('click', event => {
+            const choice = event.target.closest('button');
+            if (!choice) return;
+            for (const button of filter.children) button.setAttribute('aria-pressed', String(button === choice));
+            for (const paper of document.querySelectorAll('.bio-papers li')) {
+                paper.hidden = !!choice.dataset.year && paper.dataset.year !== choice.dataset.year;
+            }
         });
     }
 
@@ -112,4 +190,34 @@
         window.addEventListener('pageshow', sync);
         sync();
     }
+})();
+
+(() => {
+    const profile = document.querySelector('.practice-bio');
+    if (!profile) return;
+    const chapters = profile.querySelectorAll('.bio-index a');
+    function updateChapter() {
+        for (const link of chapters) {
+            if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+        }
+    }
+    updateChapter();
+    window.addEventListener('hashchange', updateChapter);
+
+    const subjects = profile.querySelectorAll('#bio-specialties details');
+    const toggle = profile.querySelector('.bio-expand');
+    if (!toggle || subjects.length < 2) return;
+    const allOpen = () => [...subjects].every(subject => subject.open);
+    const updateToggle = () => {
+        toggle.textContent = allOpen() ? 'Collapse all' : 'Expand all';
+    };
+    for (const subject of subjects) subject.addEventListener('toggle', updateToggle);
+    toggle.addEventListener('click', () => {
+        const expand = !allOpen();
+        for (const subject of subjects) subject.open = expand;
+        updateToggle();
+    });
+    updateToggle();
+    toggle.hidden = false;
 })();

@@ -4087,6 +4087,18 @@
         "harness-08"
       ],
       "summary": "Reviewed owner-only intake and follow-up counts, aggregate GA4 Views, isolated agent monitoring and the pinned composer with rea-wpds and rea-wp-performance. No new measurement, storage or permissions. See docs/research/rea/contracts/owner-overview.md, tests/google-reports.php, tests/run.php and tests/browser/agent-workspace.cjs. Live GA4 access and authenticated owner acceptance remain separate."
+    },
+    {
+      "id": "23-interactive-surgeon-profile",
+      "date": "2026-12-23",
+      "issues": [
+        23
+      ],
+      "components": [
+        "cms-01",
+        "cms-07"
+      ],
+      "summary": "Reviewed the surgeon profile, year navigation, publication filters and centred pointer feedback with rea-wp-block-themes and rea-wpds. No change to publication permissions, writes or coverage. See views/public/about.php, assets/practice-visit.js, assets/practice-navigation.js and tests/browser/patient-guides.cjs."
     }
   ]
 }
