@@ -76,7 +76,15 @@ async function check(browser, pages, width, js) {
                 assert.equal(await cards.first().getAttribute('href'), paths[1]);
                 assert.deepEqual(await cards.evaluateAll(items => items.slice(0,3).map(a => a.getBoundingClientRect().width > a.offsetWidth+1)),
                     [false,true,false]);
+                assert.equal(await page.locator('.practice-pointer.is-link').evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+                await page.mouse.move(6, 500);
+                await page.mouse.down();
+                assert.equal(await page.locator('.practice-tap i').count(), 7);
+                await page.mouse.up();
+                await page.locator('.practice-tap').waitFor({state:'detached'});
                 await page.emulateMedia({reducedMotion:'reduce'});
+                await page.mouse.move(8, 500);
+                assert.equal(await page.locator('.practice-pointer').count(), 0);
             }
         }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

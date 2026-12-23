@@ -215,6 +215,7 @@ document.querySelectorAll('.practice-reading__viewport').forEach(viewport => {
             animation.oncancel = null;
             animation.cancel();
             animation = null;
+            sync();
         }
         if (controls.hidden || animation) return;
         clearTimeout(timer);
@@ -230,6 +231,8 @@ document.querySelectorAll('.practice-reading__viewport').forEach(viewport => {
         const step = cards[1].offsetLeft - cards[0].offsetLeft;
         const frames = [{transform:'translateX(0)'}, {transform:'translateX(' + (-step) + 'px)'}];
         automatic = !manual;
+        // The incoming link can be under the pointer when an automatic step pauses.
+        if (automatic) cards[visible].inert = false;
         animation = track.animate(direction > 0 ? frames : frames.reverse(), {
             duration:manual ? 340 : 560, easing:'cubic-bezier(.4,0,.2,1)'
         });
@@ -248,13 +251,17 @@ document.querySelectorAll('.practice-reading__viewport').forEach(viewport => {
         event.preventDefault();
         advance(event.key === 'ArrowRight' ? 1 : -1);
     });
-    viewport.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'mouse') { hovered = true; schedule(); }
-    });
-    viewport.addEventListener('pointerleave', () => { hovered = false; schedule(); });
-    viewport.addEventListener('focusin', () => {
-        // Never rotate the link a visitor has just reached with the keyboard.
-        animation?.cancel();
+    function setHover(active) {
+        hovered = active;
+        viewport.classList.toggle('has-mouse', active);
+        schedule();
+    }
+    viewport.addEventListener('pointerenter', event => setHover(event.pointerType === 'mouse'));
+    viewport.addEventListener('pointerleave', () => setHover(false));
+    viewport.addEventListener('focusin', event => {
+        // Keep a newly focused link visible, including an incoming card.
+        if (automatic && event.target === cards[visible]) animation?.finish();
+        else animation?.cancel();
         schedule();
     });
     viewport.addEventListener('focusout', () => queueMicrotask(schedule));

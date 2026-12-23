@@ -8606,10 +8606,8 @@ html:has(#practice-finder[open]) {overflow:hidden}
 .practice-topic__cover span {position:absolute;bottom:12px;left:12px;background:var(--pine);color:#fff;border-radius:6px;padding:5px 10px;font-weight:600;font-size:.83rem}
 .practice-topic__cover:not(:has(img)) span {position:static;display:inline-block}
 @media (prefers-reduced-motion:no-preference) {
-    .practice-reading__grid>a.is-pressed {transform:scale(1.03);z-index:1}
-}
-@media (hover:hover) and (prefers-reduced-motion:no-preference) {
-    .practice-reading__grid>a:hover {transform:scale(1.03);z-index:1}
+    .practice-reading__grid>a.is-pressed,
+    .practice-reading__viewport.has-mouse .practice-reading__grid>a:hover {transform:scale(1.03);z-index:1}
 }
 .surgical-practice .practice-reading h3 {font-size:clamp(1.55rem,2.1vw,2.4rem);line-height:1.25;letter-spacing:-.035em}
 .practice-reading h3 .action-arrow {font-size:.62em;vertical-align:middle}
