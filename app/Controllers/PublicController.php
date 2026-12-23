@@ -1,6 +1,6 @@
 <?php
 namespace App\Controllers;
-use App\Services\{AuthService,BlogService,CampaignPageService,ConsultantService,ProductService,CategoryService,SecretService,SeoService,ContactService,ReviewService,MarkdownRenderer,PublicDiscoveryService,SettingsService,SiteProfileService};
+use App\Services\{AuthService,BlogService,PracticeMail,CampaignPageService,ConsultantService,ProductService,CategoryService,SecretService,SeoService,ContactService,ReviewService,MarkdownRenderer,PublicDiscoveryService,SettingsService,SiteProfileService};
 final class PublicController extends BaseController {
     
     public function home(): void {
@@ -214,14 +214,15 @@ final class PublicController extends BaseController {
         try {
             $queue = new \App\Services\MailQueueService();
             $customHtml = '';
-            if ($customValues !== []) {
+            if (!SiteProfileService::practice() && $customValues !== []) {
                 $customHtml = '<h3>Campaign answers</h3><dl>';
                 foreach ($customValues as $key => $value) {
                     $customHtml .= '<dt>' . e(CampaignPageService::answerLabel($submission, (string)$key)) . '</dt><dd>' . e($value) . '</dd>';
                 }
                 $customHtml .= '</dl>';
             }
-            $queue->notifyAdmin($submission['subject'], '<p>New campaign enquiry.</p><p>' . e($submission['name']) . ' · ' . e($submission['email']) . '</p><p>' . e($submission['phone']) . '</p><p>' . nl2br(e($submission['message'])) . '</p>' . $customHtml, [
+            $queue->notifyAdmin(SiteProfileService::practice() ? 'New consultation request' : $submission['subject'],
+                SiteProfileService::practice() ? PracticeMail::alert($submission) : '<p>New campaign enquiry.</p><p>' . e($submission['name']) . ' · ' . e($submission['email']) . '</p><p>' . e($submission['phone']) . '</p><p>' . nl2br(e($submission['message'])) . '</p>' . $customHtml, [
                 'contact_id' => $submission['id'],
                 'idempotency_key' => 'campaign_admin:' . $submission['id'],
             ]);
@@ -534,7 +535,7 @@ final class PublicController extends BaseController {
             try {
                 (new \App\Services\MailQueueService())->notifyAdmin(
                     'New contact form submission',
-                    '<p>A new message came in through the contact form.</p><dl>'
+                    SiteProfileService::practice() ? PracticeMail::alert($submission) : '<p>A new message came in through the contact form.</p><dl>'
                     . '<dt>Name</dt><dd>' . e($submission['name']) . '</dd>'
                     . '<dt>Email</dt><dd>' . e($submission['email']) . '</dd>'
                     . '<dt>Phone</dt><dd>' . e($submission['phone']) . '</dd>'

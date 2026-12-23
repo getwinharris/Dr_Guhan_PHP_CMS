@@ -16,9 +16,11 @@
 
     <nav class="bio-index" aria-label="On this page">
         <a href="#experience">Surgical experience</a>
+        <a href="#saaga">Saaga Surgical Centre</a>
+        <a href="#consultation">Your visit</a>
+        <a href="#videos">Health videos</a>
         <a href="#training">Training &amp; teaching</a>
         <a href="#research">Publications</a>
-        <a href="#saaga">Saaga Surgical Centre</a>
     </nav>
 
     <section class="practice-bio__row" id="experience" aria-labelledby="experience-title">
@@ -57,6 +59,7 @@
         <div>
             <p>Start with what brought you in. Describe when your symptoms began, how they have changed and what you have already tried. Dr. Guhan can review your reports, examine you and explain whether another test would help.</p>
             <p>If surgery is an option, ask about alternatives, possible complications and time away from work. Mention everyday tasks like driving, lifting or caring for someone at home so you can plan your recovery.</p>
+            <?php require __DIR__.'/../partials/visit-checklist.php'; ?>
             <?php if ($__modules['campaigns']): ?><a class="practice-inline" href="/campaigns">Explore consultations <span class="action-arrow" aria-hidden="true"></span></a><?php endif; ?>
         </div>
     </section>

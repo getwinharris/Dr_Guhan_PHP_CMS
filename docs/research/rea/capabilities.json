@@ -4007,6 +4007,20 @@
         "cms-07"
       ],
       "summary": "Reviewed the Saaga default logo, shared navigation and professional profile using rea-wp-block-themes. Installation fields feed the public templates, while SiteProfileService retains owner artwork precedence. No change to publication permissions, storage or coverage. See tests/guhan-installation.test.cjs and tests/browser/patient-guides.cjs."
+    },
+    {
+      "id": "12-saaga-mail-and-patient-interactions",
+      "date": "2026-12-23",
+      "issues": [
+        12
+      ],
+      "components": [
+        "cms-01",
+        "cms-07",
+        "service-03",
+        "service-08"
+      ],
+      "summary": "Reviewed practice mail, patient navigation, guide reading, visit forms and generated template links with rea-wp-block-themes and rea-wpds. Preserve request and acceptance distinctions, published settings, recipient separation, queue keys and native form fallback. No coverage or permission change. See tests/guhan-installation.test.cjs, tests/browser/patient-guides.cjs and tests/run.php."
     }
   ]
 }

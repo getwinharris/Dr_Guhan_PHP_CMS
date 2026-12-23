@@ -7,11 +7,11 @@ flowchart LR
   classDef arch fill:#f1f5f9,stroke:#475569,color:#1e293b
   classDef nav fill:#fff7ed,stroke:#c2410c,color:#7c2d12
 
-  subgraph ARCH["Architecture Overview — 131 routes, 14 controllers, 79 services, 74 views, 0 data files, 22 tools"]
+  subgraph ARCH["Architecture Overview — 131 routes, 14 controllers, 80 services, 76 views, 0 data files, 22 tools"]
     arch_routes["> Routes: 131 (Public + Auth + Payment + Admin + Support)"]:::arch
     arch_ctrl["> Controllers: 14"]:::arch
-    arch_svc["> Services: 79"]:::arch
-    arch_views["> Views: 74"]:::arch
+    arch_svc["> Services: 80"]:::arch
+    arch_views["> Views: 76"]:::arch
     arch_data["> Collections: 27 schema | 0 files"]:::arch
     arch_tools["> Tools: 22"]:::arch
     arch_gaps["> Gaps: 17"]:::arch
@@ -282,6 +282,7 @@ flowchart LR
     service_ownerabilityservice["OwnerAbilityService"]:::code
     service_passwordresetservice["PasswordResetService"]:::code
     service_paymentservice["PaymentService"]:::code
+    service_practicemail["PracticeMail"]:::code
     service_privateagentjournalstore["PrivateAgentJournalStore"]:::code
     service_productservice["ProductService"]:::code
     service_projectmapservice["ProjectMapService"]:::code
@@ -352,9 +353,11 @@ flowchart LR
     view_partials_cms_page_document["partials/cms-page-document"]:::code
     view_partials_cms_text_section["partials/cms-text-section"]:::code
     view_partials_home_figures["partials/home-figures"]:::code
+    view_partials_practice_email["partials/practice-email"]:::code
     view_partials_practice_introduction["partials/practice-introduction"]:::code
     view_partials_site_navigation["partials/site-navigation"]:::code
     view_partials_therapy_products["partials/therapy-products"]:::code
+    view_partials_visit_checklist["partials/visit-checklist"]:::code
     view_public_404["public/404"]:::code
     view_public_about["public/about"]:::code
     view_public_blog["public/blog"]:::code
@@ -510,6 +513,8 @@ flowchart LR
   route_post_campaigns_slug_enquire --> controller_publiccontroller
   controller_publiccontroller --> service_contactservice
   controller_publiccontroller --> service_mailqueueservice
+  controller_publiccontroller --> service_emailotpservice
+  controller_publiccontroller --> service_practicemail
   route_post_mcp --> controller_mcpcontroller
   controller_mcpcontroller --> service_mcpreadservice
   controller_mcpcontroller --> service_mcpgrantservice
@@ -552,7 +557,6 @@ flowchart LR
   controller_publiccontroller -. renders .-> view_public_contact
   route_post_contact --> controller_publiccontroller
   route_post_forms_email_otp --> controller_publiccontroller
-  controller_publiccontroller --> service_emailotpservice
   controller_publiccontroller --> service_smtpmailer
   controller_publiccontroller --> service_secretservice
   route_get_login --> controller_publiccontroller
@@ -562,6 +566,7 @@ flowchart LR
   controller_authcontroller --> service_passwordresetservice
   controller_authcontroller -. renders .-> view_public_forgot_password
   route_post_forgot_password --> controller_authcontroller
+  controller_authcontroller --> service_mailqueueservice
   route_get_reset_password --> controller_authcontroller
   controller_authcontroller -. renders .-> view_public_reset_password
   route_post_reset_password --> controller_authcontroller
@@ -726,6 +731,7 @@ flowchart LR
   route_post_admin_campaign_pages_delete --> controller_admincontroller
   route_post_admin_integrations_test_email --> controller_admincontroller
   controller_admincontroller --> service_smtpmailer
+  controller_admincontroller --> service_practicemail
   route_post_admin_integrations_test_ai --> controller_admincontroller
   controller_admincontroller --> service_providerprobetools
   route_post_admin_integrations_save --> controller_admincontroller
@@ -804,13 +810,21 @@ flowchart LR
   route_get_api_v1_public_programmes_slug_form --> controller_apicontroller
   route_get_api_v1_public_practitioners --> controller_apicontroller
   route_get_api_v1_public_consultation_fees --> controller_apicontroller
+  service_practicemail -. renders .-> view_partials_practice_email
   view_public_home -. includes .-> view_partials_practice_introduction
   view_public_home -. includes .-> view_partials_home_figures
   view_public_home -. includes .-> view_partials_care_icon
   view_public_home -. includes .-> view_partials_therapy_products
   view_public_campaigns -. includes .-> view_partials_therapy_products
+  view_public_campaigns -. includes .-> view_partials_visit_checklist
+  view_public_about -. includes .-> view_partials_visit_checklist
+  view_public_contact -. includes .-> view_partials_visit_checklist
+  view_public_campaign -. includes .-> view_partials_visit_checklist
+  view_public_campaign -. includes .-> view_partials_campaign_enquiry
+  view_public_campaign -. includes .-> view_partials_campaign_overview
   view_layouts_app -. includes .-> view_partials_care_icon
   view_partials_site_navigation -. includes .-> view_partials_care_icon
+  view_partials_visit_checklist -. includes .-> view_partials_care_icon
   view_partials_cms_page_document -. includes .-> view_partials_cms_dynamic_section
   view_admin_integrations -. includes .-> view_admin_cashfree
   view_admin_resource -. includes .-> view_admin_campaign_fields
@@ -835,10 +849,8 @@ flowchart LR
   view_layouts_app -. support contact .-> service_cliniccontactservice
   service_smtpmailer -. sender name .-> service_siteprofileservice
   view_layouts_app -. published .-> service_sitenavigationservice
-  view_public_campaign -. includes .-> view_partials_campaign_enquiry
   view_partials_cms_page_document -. includes .-> view_partials_campaign_enquiry
   view_partials_campaign_enquiry -. submits .-> controller_publiccontroller
-  view_public_campaign -. includes .-> view_partials_campaign_overview
   view_partials_campaign_overview -. includes .-> view_partials_cms_text_section
   view_partials_cms_page_document -. includes .-> view_partials_cms_text_section
   view_layouts_admin -. links .-> nav_root
@@ -936,6 +948,19 @@ flowchart LR
   controller_supportcontroller --> controller_basecontroller
   controller_therapycontroller --> controller_basecontroller
   controller_basecontroller --> service_seoservice
+  service_contactservice -. uses .-> service_mailstorageservice
+  service_consultationservice -. uses .-> service_mailqueueservice
+  service_mailqueueservice -. uses .-> service_mailstorageservice
+  service_mailqueueservice -. uses .-> service_smtpmailer
+  service_mailqueueservice -. uses .-> service_practicemail
+  service_mailqueueservice -. uses .-> service_secretservice
+  service_emailotpservice -. uses .-> service_practicemail
+  service_emailotpservice -. uses .-> service_secretservice
+  service_emailotpservice -. uses .-> service_smtpmailer
+  service_practicemail -. uses .-> service_siteprofileservice
+  service_practicemail -. uses .-> service_cliniccontactservice
+  service_practicemail -. uses .-> service_seoservice
+  service_practicemail -. uses .-> service_campaignpageservice
   service_databaseservice -. uses .-> service_deploymentdatabase
   service_databaseservice -. uses .-> service_addressservice
   service_mediaservice -. uses .-> service_imageoptimizerservice

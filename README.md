@@ -117,7 +117,7 @@ done
 
 | Group | Roles and journeys exercised |
 | --- | --- |
-| `smoke` | Click each admin sidebar link and Recent runs on phone and desktop. Compare the finder with the sidebar for each combination of Blog and Campaigns. Check no-script menus. The separate `owner-routes` run follows links through the PHP router and controllers with synthetic data, resolves cross-page fragments and activates cross-page shortcuts on desktop. Guest, customer and owner chat tools, keyboard controls and failure recovery. The session WebMCP suite uses a registration shim in Chromium and checks every permitted read through the PHP router, including rejection after a role change. Media search, protected selection, confirmation, archive and restore. Simulated checkout, reconciliation and private receipt access. Team portraits, missing media, selection and no-script profiles for small and larger teams. The `patient-guides` suite checks the practice logo, surgeon profile and native disclosures, follows the practice menu into a category and an article on desktop and phones, checks disclosure keys, local search and the illustration viewer, and repeats the reading path without scripts. |
+| `smoke` | Click each admin sidebar link and Recent runs on phone and desktop. Compare the finder with the sidebar for each combination of Blog and Campaigns. Check no-script menus. The separate `owner-routes` run follows links through the PHP router and controllers with synthetic data, resolves cross-page fragments and activates cross-page shortcuts on desktop. Guest, customer and owner chat tools, keyboard controls and failure recovery. The session WebMCP suite uses a registration shim in Chromium and checks every permitted read through the PHP router, including rejection after a role change. Media search, protected selection, confirmation, archive and restore. Simulated checkout, reconciliation and private receipt access. Team portraits, missing media, selection and no-script profiles for small and larger teams. The `patient-guides` suite checks the practice logo, surgeon profile and native disclosures, follows the practice menu into a category and an article on desktop and phones, checks the quick finder, visit checklist, disclosure keys, list mode, local search, reading size and the illustration viewer, and repeats the reading path without scripts. |
 | `public` | Public pages, footer icons and keyboard navigation, legal documents, enquiries, Support directory, handoff and sources, and read-only result cards on both chat surfaces. |
 | `owner` | Owner tables, submit and Back behavior, section navigation and shared-form validation, owner report permissions and counts, appearance, profile, AI diagnostics and PageSpeed reports. |
 | `content` | Native page editing, form embeds, image selection, programme details and article suggestions and revisions. |
@@ -305,6 +305,11 @@ and the [release guide](docs/releases.md) and [changelog](docs/changelog.md) for
 - `storage/schema/collections.php` is the canonical database schema.
 - `MediaService` stores new upload metadata in MySQL `media_files`; bundled media and legacy YAML are protected compatibility inputs.
 - In `docs/project-index.json`, `menus` lists possible internal GET paths by template across roles and module settings. Fragments share their page route. Dynamic page and category destinations use slug patterns. Check actual availability, focus, fragment targets and actions separately in the browser.
+- Follow a route’s `maps_to` edge in `.agents/index.yaml` to its PHP view and use
+  `includes` for registered partials. The route registry also assigns some
+  response handlers a fallback page. Read the action to see what a request actually returns.
+  Inspect `gaps` in `docs/project-index.json` for duplicate names, duplicate method
+  and path pairs, missing collections and disconnected files.
 - Generated maps and indexes point to originals; they are navigation artifacts, not
   alternate sources of truth. The knowledge index records the path `/remotedb`.
   The application resolves its own endpoint from the installation configuration.

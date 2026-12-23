@@ -166,3 +166,14 @@ must refer to its own status. Keep no-script alternatives usable without
 claiming delivery or skipping verification.
 - Verify the public footer with three, one and zero configured networks. Check the visible icon size, accessible link name, keyboard focus, legal and contact access, and Back to top without scripts. Run `node tests/browser/public-reading.cjs`. For scroll-linked effects compare computed styles at the start, intermediate positions and after reversing. Recheck with reduced motion.
 - Run `node tests/browser/team-showcase.cjs` for the Team selector and missing-image fallback. This suite also runs in the PR smoke group. Verify small team sizes as well as the six-profile navigation cycle.
+
+## Practice interactions
+
+- Build quick search from the same published destinations as navigation. Deduplicate URLs and keep private searches, visit drafts and checklists in the current page. Verify a disabled module leaves no stale result.
+- Check both keyboard and touch. Test an empty result, clearing, Escape, focus return, an expanded care panel below the sticky header, and a form with existing text. A suggestion may fill only an empty field after an explicit action.
+- With scripts unavailable, verify links and native disclosures still work and enhancement controls stay hidden. Check computed display against global nav and button rules, test reduced motion, and check the article print view. Register shared PHP partials in the project map and follow the generated includes back to source.
+
+Test the desktop header with the production webfont loaded and with the
+browser suite’s restricted asset list. Compare scroll width and the menu
+button’s right edge at the minimum desktop width, either side of gutter
+changes and the maximum container width. Leave room for wider fallback fonts.

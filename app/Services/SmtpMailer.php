@@ -33,6 +33,20 @@ final class SmtpMailer {
             && $this->fromEmail() !== '';
     }
 
+    /** Keep actions usable in the text MIME part, including single-use reset links. */
+    private static function plainText(string $html): string {
+        $html = preg_replace('~<(head|style|script)\\b[^>]*>.*?</\\1>~is', '', $html);
+        $html = preg_replace_callback('~<a\\b[^>]*\\bhref=["\']((?:https?://|tel:|mailto:)[^"\']+)["\'][^>]*>(.*?)</a>~is',
+            static function (array $link): string {
+                $label = trim(strip_tags($link[2]));
+                if ($label === '' || $label === $link[1] || $link[1] === 'mailto:' . $label || str_starts_with($link[1], 'tel:')) return $label;
+                return $label . ' (' . $link[1] . ')';
+            }, $html);
+        $html = preg_replace('~<br\\s*/?>|</(?:p|div|h[1-6]|tr|li|dt|dd)>~i', "\n", $html);
+        $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return trim((string)preg_replace("/\\n[ \\t\\r]*\\n(?:[ \\t\\r]*\\n)*/", "\n\n", $text));
+    }
+
     public function buildMessage(string $to, string $subject, string $html): string {
         $fromEmail = $this->fromEmail();
         $fromName = $this->fromName();
@@ -41,7 +55,7 @@ final class SmtpMailer {
         // is a different thing from where a customer's reply should land.
         $replyTo = $this->replyToEmail();
         $boundary = 'sps_' . bin2hex(random_bytes(12));
-        $plain = trim(strip_tags(str_replace(['<br>', '<br/>', '<br />'], "\n", $html)));
+        $plain = self::plainText($html);
         $headers = [
             'Date: ' . date(DATE_RFC2822),
             'To: ' . $to,

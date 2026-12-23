@@ -103,3 +103,9 @@ or a paid label alone cannot authorize a receipt. Protect against duplicate
 capture, a changed amount, and exposure of clinical answers and provider IDs.
 Record merchant connectivity, live settlement and inbox delivery separately.
 - For managed image uploads verify both remoteDB inventory and file durability. Run `node --test tests/managed-media.test.cjs` and check the same public URL and authorized picker across a clean release. Never assume a media row proves the file still exists.
+
+## Mail and request tracing
+
+- Trace the public action through its verification, saved submission, queue key, outbox and immediate send. A receipt acknowledges a request. Only a recorded acceptance can confirm an appointment. Keep the patient’s message and answers out of receipts, previews and subject lines.
+- Inspect both direct mail (verification and integration tests) and queued mail. Use synthetic, isolated inputs with the active installation and an unrelated origin. Decode both MIME alternatives. Verify escaped HTML, retained action URLs in text, phone layout, missing images and cleared profile fields. Never use a live customer as a fixture.
+- Compare the handler’s direct dependencies with its method-specific entry in ProjectMapService. Add relevant shared calls to SERVICE_LINKS. Verify the generated route, service and collection edges against the actual methods, including failure handling.

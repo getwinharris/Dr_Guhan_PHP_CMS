@@ -58,6 +58,9 @@ $__clinicChannels = (new \App\Services\ClinicContactService())->channels();
 <?php $__twitterImage=$seo['twitter_image']??$__shareImage; if ($__twitterImage!==''): ?><meta name="twitter:image" content="<?= e($__twitterImage) ?>"><?php endif; ?>
 <link rel="stylesheet" href="/assets/css/band.css?v=<?= filemtime(__DIR__ . '/../../assets/css/band.css') ?>">
 <script src="/assets/navigation-drawer.js?v=<?= filemtime(__DIR__ . '/../../assets/navigation-drawer.js') ?>" defer></script>
+<?php if ($__practice): ?>
+<script src="/assets/practice-navigation.js?v=<?= filemtime(app_path('assets/practice-navigation.js')) ?>" defer></script>
+<?php endif; ?>
 <?php if (basename($viewFile ?? '') === 'home.php'): ?>
 <script src="/assets/editorial-rails.js?v=<?= filemtime(__DIR__ . '/../../assets/editorial-rails.js') ?>" defer></script>
 <?php endif; ?>
@@ -241,6 +244,11 @@ if ($__practice) {
     </nav>
     <?php endif; ?>
     <div class="header-actions">
+        <?php if ($__practice): ?>
+        <button type="button" id="practice-find" hidden aria-label="Search this site" aria-haspopup="dialog" aria-controls="practice-finder">
+            <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6" stroke-linecap="round"/></svg>
+        </button>
+        <?php endif; ?>
         <?php if ($__clinicChannels['phones']): ?>
         <details class="header-contact-details header-call-details" name="header-disclosures">
             <summary aria-label="Call us"><?php $careIcon='phone'; require __DIR__.'/../partials/care-icon.php'; ?></summary>
@@ -265,6 +273,30 @@ if ($__practice) {
         <?php endif; ?>
     </div>
 </header>
+<?php if ($__practice):
+    // Index existing public destinations only. Short menu labels are useful search aliases.
+    $__finder = ['/contact#contact-form'=>'Request a visit', '/contact'=>'Contact the practice'];
+    foreach ($__navItems as $item) $__finder[$item['url']] = $item['label'];
+    foreach ($__practiceMenus as $menu) $__finder += $menu['links'];
+    $__aliases = $__finder;
+    foreach ($__practiceArticles as $article) $__finder['/blog/'.$article['slug']] = $article['title'];
+?>
+<dialog id="practice-finder" aria-labelledby="practice-find-title">
+    <div class="practice-finder__body">
+        <div class="practice-finder__head">
+            <label id="practice-find-title" for="practice-query">Search the practice</label>
+            <button type="button" aria-label="Close search">&times;</button>
+        </div>
+        <input type="search" id="practice-query" placeholder="<?= $__practiceArticles ? 'Try “hernia” or “consultation”' : 'Find a page' ?>" autocomplete="off" spellcheck="false" autofocus>
+        <p role="status"></p>
+        <nav class="practice-results" aria-label="Search results">
+            <?php foreach ($__finder as $href=>$title): ?>
+            <a href="<?= e($href) ?>" data-alias="<?= e($__aliases[$href] ?? '') ?>"><?= e($title) ?><span class="action-arrow" aria-hidden="true"></span></a>
+            <?php endforeach; ?>
+        </nav>
+    </div>
+</dialog>
+<?php endif; ?>
 <main id="main-content" tabindex="-1" class="<?= $currentPath === '/' ? 'home-main' : '' ?>">
 <?php
 $__flash = $_SESSION['flash'] ?? null;

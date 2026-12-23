@@ -9,6 +9,19 @@ final class ProjectMapService {
     public const SHARED_SERVICES = ['SeoService', 'SmtpMailer', 'ImageOptimizerService', 'DocsMapService', 'RateLimiter', 'KnowledgeGraphService'];
     /** Non-route dependencies shared by the flowchart and knowledge index. */
     public const SERVICE_LINKS = [
+        ['ContactService', 'uses', 'MailStorageService'],
+        ['ConsultationService', 'uses', 'MailQueueService'],
+        ['MailQueueService', 'uses', 'MailStorageService'],
+        ['MailQueueService', 'uses', 'SmtpMailer'],
+        ['MailQueueService', 'uses', 'PracticeMail'],
+        ['MailQueueService', 'uses', 'SecretService'],
+        ['EmailOtpService', 'uses', 'PracticeMail'],
+        ['EmailOtpService', 'uses', 'SecretService'],
+        ['EmailOtpService', 'uses', 'SmtpMailer'],
+        ['PracticeMail', 'uses', 'SiteProfileService'],
+        ['PracticeMail', 'uses', 'ClinicContactService'],
+        ['PracticeMail', 'uses', 'SeoService'],
+        ['PracticeMail', 'uses', 'CampaignPageService'],
         ['DatabaseService', 'uses', 'DeploymentDatabase'],
         ['DatabaseService', 'uses', 'AddressService'],
         ['MediaService', 'uses', 'ImageOptimizerService'],
@@ -19,7 +32,18 @@ final class ProjectMapService {
         ['DocsMapService', 'uses', 'ProjectMapService'],
         ['KnowledgeGraphService', 'uses', 'ProjectMapService'],
     ];
-    public const SHARED_VIEWS = ['admin/_site-navigation', 'partials/site-navigation', 'partials/chat-directory', 'partials/account-landscape', 'account/_nav', 'admin/_campaign-fields', 'admin/_campaign-details', 'admin/_cashfree', 'layouts/admin', 'layouts/app', 'partials/care-icon', 'partials/home-figures', 'partials/practice-introduction', 'partials/therapy-products', 'partials/campaign-overview', 'partials/campaign-enquiry', 'partials/cms-page-document', 'partials/cms-text-section', 'partials/cms-dynamic-section', 'public/404'];
+    public const PAGE_PARTIALS = [
+        'public/home' => ['practice-introduction', 'home-figures', 'care-icon', 'therapy-products'],
+        'public/campaigns' => ['therapy-products', 'visit-checklist'],
+        'public/about' => ['visit-checklist'],
+        'public/contact' => ['visit-checklist'],
+        'public/campaign' => ['visit-checklist', 'campaign-enquiry', 'campaign-overview'],
+        'layouts/app' => ['care-icon'],
+        'partials/site-navigation' => ['care-icon'],
+        'partials/visit-checklist' => ['care-icon'],
+        'partials/cms-page-document' => ['cms-dynamic-section'],
+    ];
+    public const SHARED_VIEWS = ['admin/_site-navigation', 'partials/site-navigation', 'partials/chat-directory', 'partials/account-landscape', 'account/_nav', 'admin/_campaign-fields', 'admin/_campaign-details', 'admin/_cashfree', 'layouts/admin', 'layouts/app', 'partials/care-icon', 'partials/home-figures', 'partials/practice-introduction', 'partials/practice-email', 'partials/visit-checklist', 'partials/therapy-products', 'partials/campaign-overview', 'partials/campaign-enquiry', 'partials/cms-page-document', 'partials/cms-text-section', 'partials/cms-dynamic-section', 'public/404'];
     public const KNOWN_UNWIRED_COLLECTIONS = ['wallet_transactions'];
 
     /** Public reads have fixed routes and handlers. An ability name is never taken from user input. */
@@ -50,7 +74,7 @@ final class ProjectMapService {
             ['method'=>'GET','path'=>'/temples/{slug}','name'=>'temple.show','redirects'=>['/about'],'controller'=>'PublicController@temple','services'=>[]],
             ['method'=>'GET','path'=>'/campaigns','name'=>'campaigns','page'=>'public/campaigns','controller'=>'PublicController@campaigns','services'=>['ManagedMediaStore','CampaignPageService']],
             ['method'=>'GET','path'=>'/campaigns/{slug}','name'=>'campaign.show','page'=>'public/campaign','controller'=>'PublicController@campaign','services'=>['ManagedMediaStore','CampaignPageService','CmsSectionRegistry','MarkdownRenderer','SeoService']],
-            ['method'=>'POST','path'=>'/campaigns/{slug}/enquire','name'=>'campaign.enquire','page'=>'public/campaign','controller'=>'PublicController@campaignEnquire','services'=>['CampaignPageService','ContactService','MailQueueService']],
+            ['method'=>'POST','path'=>'/campaigns/{slug}/enquire','name'=>'campaign.enquire','page'=>'public/campaign','controller'=>'PublicController@campaignEnquire','services'=>['CampaignPageService','ContactService','MailQueueService','EmailOtpService','PracticeMail']],
             ['method'=>'POST','path'=>'/mcp','name'=>'mcp.post','page'=>'public/404','controller'=>'McpController@handle','services'=>['McpReadService','McpGrantService','NativeAbilityRegistry','SiteProfileService','SettingsService','RateLimiter','DatabaseService']],
             ['method'=>'GET','path'=>'/mcp','name'=>'mcp.get','page'=>'public/404','controller'=>'McpController@handle','services'=>['McpReadService','McpGrantService','NativeAbilityRegistry','SiteProfileService','SettingsService','RateLimiter','DatabaseService']],
             ['method'=>'DELETE','path'=>'/mcp','name'=>'mcp.delete','page'=>'public/404','controller'=>'McpController@handle','services'=>['McpReadService','McpGrantService','NativeAbilityRegistry','SiteProfileService','SettingsService','RateLimiter','DatabaseService']],
@@ -69,19 +93,19 @@ final class ProjectMapService {
             ['method'=>'GET','path'=>'/ai-assistants','name'=>'discovery.guide','page'=>'public/cms-page','controller'=>'PublicController@assistantGuide','services'=>['PublicDiscoveryService','CmsPageService','CmsSectionRegistry','MarkdownRenderer','McpReadService','SeoService']],
             ['method'=>'GET','path'=>'/ai-assistants.txt','name'=>'discovery.instructions','page'=>'public/discovery-text','controller'=>'PublicController@assistantInstructions','services'=>['PublicDiscoveryService','McpReadService','SeoService']],
             ['method'=>'GET','path'=>'/sitemap.xml','name'=>'sitemap','page'=>'public/sitemap','controller'=>'PublicController@sitemap','services'=>['PublicDiscoveryService','CmsPageService','BlogService','CampaignPageService','SettingsService','SeoService']],
-            ['method'=>'GET','path'=>'/contact','name'=>'contact','page'=>'public/contact','controller'=>'PublicController@contact','services'=>['SiteProfileService','ClinicContactService','ConsultationFeeService']],
-            ['method'=>'POST','path'=>'/contact','name'=>'contact.post','page'=>'public/contact','controller'=>'PublicController@contact','services'=>['SiteProfileService','ContactService','ConsultationFeeService']],
+            ['method'=>'GET','path'=>'/contact','name'=>'contact','page'=>'public/contact','controller'=>'PublicController@contact','services'=>['SiteProfileService','ClinicContactService','ConsultationFeeService','EmailOtpService']],
+            ['method'=>'POST','path'=>'/contact','name'=>'contact.post','page'=>'public/contact','controller'=>'PublicController@contact','services'=>['SiteProfileService','ContactService','ConsultationFeeService','EmailOtpService','MailQueueService','PracticeMail','ClinicContactService']],
             ['method'=>'POST','path'=>'/forms/email-otp','name'=>'forms.email-otp','page'=>'public/contact','controller'=>'PublicController@sendEmailOtp','services'=>['EmailOtpService','SmtpMailer','SecretService']],
             ['method'=>'GET','path'=>'/login','name'=>'login','page'=>'public/login','controller'=>'PublicController@login','services'=>['AuthService']],
             ['method'=>'GET','path'=>'/forgot-password','name'=>'forgot-password','page'=>'public/forgot-password','controller'=>'AuthController@forgotPassword','services'=>['PasswordResetService']],
-            ['method'=>'POST','path'=>'/forgot-password','name'=>'forgot-password.post','page'=>'public/forgot-password','controller'=>'AuthController@forgotPasswordPost','services'=>['PasswordResetService']],
+            ['method'=>'POST','path'=>'/forgot-password','name'=>'forgot-password.post','page'=>'public/forgot-password','controller'=>'AuthController@forgotPasswordPost','services'=>['PasswordResetService','MailQueueService']],
             ['method'=>'GET','path'=>'/reset-password','name'=>'reset-password','page'=>'public/reset-password','controller'=>'AuthController@resetPassword','services'=>['PasswordResetService']],
-            ['method'=>'POST','path'=>'/reset-password','name'=>'reset-password.post','page'=>'public/reset-password','controller'=>'AuthController@resetPasswordPost','services'=>['PasswordResetService']],
+            ['method'=>'POST','path'=>'/reset-password','name'=>'reset-password.post','page'=>'public/reset-password','controller'=>'AuthController@resetPasswordPost','services'=>['PasswordResetService','MailQueueService']],
             ['method'=>'GET','path'=>'/auth/google','name'=>'auth.google','page'=>'public/login','controller'=>'AuthController@googleRedirect','services'=>['SecretService','GoogleCustomerAuthService']],
             ['method'=>'GET','path'=>'/auth/google/callback','name'=>'auth.google.callback','page'=>'public/login','controller'=>'AuthController@callback','services'=>['SecretService','DatabaseService','GoogleCustomerAuthService']],
             ['method'=>'GET','path'=>'/register','name'=>'register','page'=>'public/register','controller'=>'AuthController@register','services'=>[]],
-            ['method'=>'POST','path'=>'/register','name'=>'register.post','page'=>'public/register','controller'=>'AuthController@registerPost','services'=>['DatabaseService']],
-            ['method'=>'POST','path'=>'/login','name'=>'login.post','page'=>'public/login','controller'=>'AuthController@loginPost','services'=>['DatabaseService']],
+            ['method'=>'POST','path'=>'/register','name'=>'register.post','page'=>'public/register','controller'=>'AuthController@registerPost','services'=>['DatabaseService','MailQueueService']],
+            ['method'=>'POST','path'=>'/login','name'=>'login.post','page'=>'public/login','controller'=>'AuthController@loginPost','services'=>['DatabaseService','MailQueueService']],
             ['method'=>'GET','path'=>'/logout','name'=>'logout','page'=>'public/login','controller'=>'AuthController@logout','services'=>['AuthService']],
             ['method'=>'GET','path'=>'/account/dashboard','name'=>'account.dashboard','redirects'=>['/account/therapy', '/admin'],'controller'=>'AccountController@dashboard','services'=>['AuthService']],
             ['method'=>'GET','path'=>'/account/dashboard/orders','name'=>'account.dashboard.orders','page'=>'account/orders','controller'=>'AccountController@orders','services'=>['AuthService','OrderService','ReviewService']],
@@ -139,7 +163,7 @@ final class ProjectMapService {
             ['method'=>'POST','path'=>'/admin/consultants/delete','name'=>'admin.consultants.delete','page'=>'admin/consultant-form','controller'=>'AdminController@deleteConsultant','services'=>['ResourceService','AuditLogService']],
             ['method'=>'POST','path'=>'/admin/campaign_pages/save','name'=>'admin.campaigns.save','page'=>'admin/resource','controller'=>'AdminController@saveCampaign','services'=>['ManagedMediaStore','ResourceService','CampaignPageService','MarkdownRenderer','CmsSectionRegistry','MediaService','AuditLogService']],
             ['method'=>'POST','path'=>'/admin/campaign_pages/delete','name'=>'admin.campaigns.delete','page'=>'admin/resource','controller'=>'AdminController@deleteCampaign','services'=>['ResourceService','AuditLogService']],
-            ['method'=>'POST','path'=>'/admin/integrations/test-email','name'=>'admin.integrations.test-email','page'=>'admin/integrations','controller'=>'AdminController@testEmail','services'=>['SecretService','SmtpMailer','AuditLogService']],
+            ['method'=>'POST','path'=>'/admin/integrations/test-email','name'=>'admin.integrations.test-email','page'=>'admin/integrations','controller'=>'AdminController@testEmail','services'=>['SecretService','SmtpMailer','AuditLogService','PracticeMail','SiteProfileService']],
             ['method'=>'POST','path'=>'/admin/integrations/test-ai','name'=>'admin.integrations.test-ai','page'=>'admin/integrations','controller'=>'AdminController@testAi','services'=>['SecretService','AiClient','ProviderProbeTools','AuditLogService']],
             ['method'=>'POST','path'=>'/admin/integrations/save','name'=>'admin.integrations.save','page'=>'admin/integrations','controller'=>'AdminController@saveIntegrations','services'=>['CashfreeSettings','SecretService','AuditLogService']],
             ['method'=>'POST','path'=>'/consultation/initiate','name'=>'consultation.initiate','redirects'=>['/contact'],'controller'=>'ConsultationController@initiate','services'=>['AuthService']],
@@ -189,11 +213,20 @@ final class ProjectMapService {
     public static function validate(array $map): array {
         $services = $map['services'] ?? self::phpBasenames(app_path('app/Services'));
         $schema = require app_path('storage/schema/collections.php');
-        $collections = $map['collections'] ?? array_keys($schema['collections'] ?? []);
+        $collections = $map['schema_collections'] ?? $map['collections'] ?? array_keys($schema['collections'] ?? []);
         $missingRouteMappings = array_values(array_filter($map['routes'] ?? [], fn($r) => empty($r['controller']) || (empty($r['page']) && empty($r['redirects']))));
         $used = array_unique(array_merge(...array_map(fn($r) => $r['services'] ?? [], $map['routes'] ?? [])));
         $missingServices = array_values(array_diff($used, $services));
-        return ['missing_route_mappings'=>$missingRouteMappings,'missing_services'=>$missingServices,'missing_collections'=>[]];
+        $stored = array_unique(array_merge(...array_values(self::serviceCollections())));
+        $routes = $map['routes'] ?? [];
+        $duplicates = static fn(array $keys): array => array_keys(array_filter(array_count_values($keys), static fn($n) => $n > 1));
+        return [
+            'missing_route_mappings' => $missingRouteMappings,
+            'missing_services' => $missingServices,
+            'missing_collections' => array_values(array_diff($stored, $collections)),
+            'duplicate_routes' => $duplicates(array_map(static fn($r) => ($r['method'] ?? 'GET') . ' ' . $r['path'], $routes)),
+            'duplicate_route_names' => $duplicates(array_column($routes, 'name')),
+        ];
     }
 
     public static function scan(): array {
@@ -236,8 +269,12 @@ final class ProjectMapService {
         );
         $allScCollections = array_values(array_unique(array_merge(...array_values(self::serviceCollections()))));
 
+        $validation = self::validate($map + ['services'=>$services, 'schema_collections'=>$schemaCollections]);
         $gaps = [
-            'missing_route_mappings' => array_values(array_filter($map['routes'], fn($route) => empty($route['controller']) || (empty($route['page']) && empty($route['redirects'])))),
+            'duplicate_routes' => $validation['duplicate_routes'],
+            'duplicate_route_names' => $validation['duplicate_route_names'],
+            'missing_collections' => $validation['missing_collections'],
+            'missing_route_mappings' => $validation['missing_route_mappings'],
             'missing_controller_files' => array_values(array_diff($routeControllers, $controllers)),
             'missing_service_files' => array_values(array_diff($routeServices, $services)),
             'missing_view_files' => array_values(array_diff($routeViews, $views)),
@@ -489,13 +526,8 @@ final class ProjectMapService {
                 $lines[] = '  ' . self::controllerId($controllerClass) . ' -. renders .-> ' . self::viewId((string)$route['page']);
             }
         }
-        foreach ([
-            'public/home' => ['practice-introduction', 'home-figures', 'care-icon', 'therapy-products'],
-            'public/campaigns' => ['therapy-products'],
-            'layouts/app' => ['care-icon'],
-            'partials/site-navigation' => ['care-icon'],
-            'partials/cms-page-document' => ['cms-dynamic-section'],
-        ] as $source => $partials) {
+        $lines[] = '  ' . self::serviceId('PracticeMail') . ' -. renders .-> ' . self::viewId('partials/practice-email');
+        foreach (self::PAGE_PARTIALS as $source => $partials) {
             foreach ($partials as $partial) {
                 $lines[] = '  ' . self::viewId($source) . ' -. includes .-> ' . self::viewId('partials/' . $partial);
             }
@@ -517,10 +549,8 @@ final class ProjectMapService {
         $lines[] = '  ' . self::viewId('layouts/app') . ' -. support contact .-> ' . self::serviceId('ClinicContactService');
         $lines[] = '  ' . self::serviceId('SmtpMailer') . ' -. sender name .-> ' . self::serviceId('SiteProfileService');
         $lines[] = '  ' . self::viewId('layouts/app') . ' -. published .-> ' . self::serviceId('SiteNavigationService');
-        $lines[] = '  ' . self::viewId('public/campaign') . ' -. includes .-> ' . self::viewId('partials/campaign-enquiry');
         $lines[] = '  ' . self::viewId('partials/cms-page-document') . ' -. includes .-> ' . self::viewId('partials/campaign-enquiry');
         $lines[] = '  ' . self::viewId('partials/campaign-enquiry') . ' -. submits .-> ' . self::controllerId('PublicController');
-        $lines[] = '  ' . self::viewId('public/campaign') . ' -. includes .-> ' . self::viewId('partials/campaign-overview');
         $lines[] = '  ' . self::viewId('partials/campaign-overview') . ' -. includes .-> ' . self::viewId('partials/cms-text-section');
         $lines[] = '  ' . self::viewId('partials/cms-page-document') . ' -. includes .-> ' . self::viewId('partials/cms-text-section');
 

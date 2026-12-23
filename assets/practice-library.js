@@ -47,6 +47,27 @@
     const reset = search.querySelector('button');
     const status = search.querySelector('[role="status"]');
     const empty = library.querySelector('.guide-no-match');
+    const topics = library.querySelector('.guide-topics');
+    const mode = library.querySelector('.guide-mode');
+    if (topics) {
+        topics.hidden = false;
+        topics.addEventListener('click', () => {
+            topics.setAttribute('aria-expanded', String(topics.getAttribute('aria-expanded') !== 'true'));
+        });
+        topics.parentElement.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && topics.offsetWidth && topics.getAttribute('aria-expanded') === 'true') {
+                topics.setAttribute('aria-expanded', 'false');
+                topics.focus();
+            }
+        });
+    }
+    if (mode) {
+        mode.hidden = false;
+        mode.addEventListener('click', () => {
+            mode.setAttribute('aria-pressed', String(library.classList.toggle('guide-library--list')));
+            filter();
+        });
+    }
     const normalise = value => value.toLowerCase().replace(/[-–—]/g, ' ');
     const groups = Array.from(library.querySelectorAll('.guide-group'), section => {
         const toggle = section.querySelector('.guide-more');
@@ -70,16 +91,18 @@
     // Keep health-related search terms in this tab. Nothing is sent or stored.
     function filter() {
         const words = normalise(input.value).trim().split(/\s+/).filter(Boolean);
+        const list = library.classList.contains('guide-library--list');
+        library.classList.toggle('guide-library--filtered', !!words.length);
         let matches = 0;
         for (const group of groups) {
             let count = 0;
             group.items.forEach(({article, terms}, i) => {
                 const match = words.every(word => terms.includes(word));
                 if (match) count++;
-                article.hidden = !match || (!words.length && group.toggle && !group.expanded && i >= 4);
+                article.hidden = !match || (!list && !words.length && group.toggle && !group.expanded && i >= 4);
             });
             group.section.hidden = !count;
-            if (group.toggle) group.toggle.hidden = words.length > 0;
+            if (group.toggle) group.toggle.hidden = list || words.length > 0;
             matches += count;
         }
         reset.hidden = !input.value;
@@ -96,4 +119,33 @@
     window.addEventListener('pageshow', filter);
     filter();
     search.hidden = false;
+})();
+
+(() => {
+    const tools = document.querySelector('.guide-tools');
+    if (!tools) return;
+    const size = tools.querySelector('[data-enlarge-text]');
+    const text = document.getElementById('guide-text');
+    size.addEventListener('click', () => {
+        size.setAttribute('aria-pressed', String(text.classList.toggle('guide-large')));
+    });
+    tools.querySelector('[data-print-guide]').addEventListener('click', () => window.print());
+    tools.querySelector('[data-copy-guide]').addEventListener('click', async () => {
+        // Avoid forwarding search parameters, fragments or other browsing context.
+        const url = location.origin + location.pathname;
+        const manual = tools.querySelector('input');
+        const status = tools.querySelector('[role=status]');
+        try {
+            await navigator.clipboard.writeText(url);
+            manual.hidden = true;
+            status.textContent = 'Guide link copied.';
+        } catch {
+            status.textContent = 'Select and copy this link.';
+            manual.value = url;
+            manual.hidden = false;
+            manual.focus();
+            manual.select();
+        }
+    });
+    tools.hidden = false;
 })();

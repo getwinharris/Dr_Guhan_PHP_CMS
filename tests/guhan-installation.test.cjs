@@ -161,3 +161,51 @@ test('practice menus resolve published guides and respect hidden destinations',
   assert.equal(reduced.help.links['/campaigns'],undefined);
   assert.deepEqual(hidden,[]);
 });
+
+test('practice mail separates clinic details, patient receipts and one-time codes',
+  {skip:!fs.existsSync(path.join(cwd,'config/practice.php'))},()=>{
+  const [patient,admin,otp,delivery,text,reset,disabled]=php(String.raw`
+    require 'app/bootstrap.php';
+    use App\Services\{PracticeMail,SettingsService,MailQueueService,SmtpMailer};
+    $settings=new ReflectionProperty(SettingsService::class,'cache');
+    $settings->setValue(null,['id'=>'app_settings']);
+    $submission=['id'=>'campaign_1234567890','name'=>'Sam <Test>','subject'=>'Request','email'=>'test@example.test',
+      'message'=>'Private question <script>alert(1)</script>', 'form_data'=>['when'=>'Friday & Saturday'],
+      'form_labels'=>['when'=>'Availability <days>']];
+    $queue=new MailQueueService();
+    $wrap=new ReflectionMethod($queue,'wrapHtml');
+    $patient=$wrap->invoke($queue,PracticeMail::receipt($submission),'customer','contact_customer_confirmation');
+    $admin=$wrap->invoke($queue,PracticeMail::alert($submission),'admin','contact_admin');
+    $otp=PracticeMail::verification('123456',10);
+    $test=PracticeMail::deliveryTest('smtp','sender@example.test','Test time');
+    $mailer=new SmtpMailer(['mail_from_email'=>'sender@example.test','mail_from_name'=>'Test clinic']);
+    $plain=static function($html) use ($mailer) {
+      $mime=$mailer->buildMessage('user@example.test','Test',$html);
+      preg_match('/Content-Type: text\/plain;.*?base64\r\n\r\n(.*?)\r\n--/s',$mime,$matches);
+      return base64_decode($matches[1],true);
+    };
+    $reset=$wrap->invoke($queue,MailQueueService::button('Reset password','https://example.test/reset?token=fixture&a=1'),'customer','password_reset');
+    $settings->setValue(null,['id'=>'app_settings','logo_url'=>'','clinic_phones'=>[]]);
+    echo json_encode([$patient,$admin,$otp,$test,$plain($patient),$plain($reset),PracticeMail::verification('234567',10)]);
+  `);
+  for(const html of [patient,admin,otp,delivery]) {
+    assert.equal(html.match(/<!doctype html>/gi).length,1);
+    assert.match(html,/saaga-dr-guhan\.webp/);
+    assert.doesNotMatch(html,/<script|<form|<iframe|href="\//i);
+  }
+  assert.match(patient,/Sam &lt;Test&gt;/);
+  assert.match(patient,/wait for the clinic to confirm/);
+  assert.doesNotMatch(patient,/Private question|Friday|\/admin|test@example/);
+  assert.match(admin,/Availability &lt;days&gt;/);
+  assert.match(admin,/mailto:test@example.test/);
+  assert.match(admin,/Friday &amp; Saturday/);
+  assert.match(admin,/Private question &lt;script&gt;/);
+  assert.match(admin,/\/admin\/contact-submissions/);
+  assert.match(otp,/123456[\s\S]*10 minutes/);
+  assert.match(delivery,/No appointment was requested or scheduled/);
+  assert.match(text,/Sam <Test>/);
+  assert.match(text,/https:\/\/drguhanramasamy\.com\/contact/);
+  assert.doesNotMatch(text,/media only|!important|&lt;|<wbr>/);
+  assert.match(reset,/https:\/\/example\.test\/reset\?token=fixture&a=1/);
+  assert.doesNotMatch(disabled,/<img|tel:/);
+});

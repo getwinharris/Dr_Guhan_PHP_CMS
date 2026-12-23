@@ -31,7 +31,9 @@ final class EmailOtpService
             (new SmtpMailer($secrets))->send(
                 $email,
                 'Your verification code for ' . (new SiteProfileService())->published()['name'],
-                '<p>Your verification code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">' . e($code) . '</p><p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p>'
+                SiteProfileService::practice()
+                    ? PracticeMail::verification($code, intdiv(self::TTL, 60))
+                    : '<p>Your verification code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">' . e($code) . '</p><p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p>'
             );
         } catch (\Throwable $error) {
             // Remember the transport failure so the contact form can accept a plain

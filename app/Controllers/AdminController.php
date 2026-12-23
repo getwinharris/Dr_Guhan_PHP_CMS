@@ -1049,7 +1049,9 @@ final class AdminController extends BaseController {
             $mailer->send(
                 $to,
                 (new \App\Services\SiteProfileService())->mailSubject('Test email'),
-                '<p>This is a test message sent from Admin &rarr; Integrations.</p>'
+                \App\Services\SiteProfileService::practice()
+                    ? \App\Services\PracticeMail::deliveryTest($transport, $mailer->fromEmail(), date('j M Y, g:i a T', strtotime($sentAt)))
+                    : '<p>This is a test message sent from Admin &rarr; Integrations.</p>'
                 . '<p>Transport: <strong>' . e($transport) . '</strong><br>From: <strong>' . e($mailer->fromEmail()) . '</strong><br>Sent: ' . e($sentAt) . '</p>'
                 . '<p>If you received this, transactional email is working.</p>'
             );

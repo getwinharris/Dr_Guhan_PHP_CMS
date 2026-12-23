@@ -5,8 +5,8 @@
     "summary": {
         "routes": 131,
         "controllers": 14,
-        "services": 79,
-        "views": 74,
+        "services": 80,
+        "views": 76,
         "collections": 27
     },
     "routes": [
@@ -655,6 +655,8 @@
                 "SecretService",
                 "SmtpMailer",
                 "AuditLogService",
+                "PracticeMail",
+                "SiteProfileService",
                 "AuthService"
             ]
         },
@@ -1174,7 +1176,9 @@
             "services": [
                 "CampaignPageService",
                 "ContactService",
-                "MailQueueService"
+                "MailQueueService",
+                "EmailOtpService",
+                "PracticeMail"
             ]
         },
         {
@@ -1221,7 +1225,8 @@
             "services": [
                 "SiteProfileService",
                 "ClinicContactService",
-                "ConsultationFeeService"
+                "ConsultationFeeService",
+                "EmailOtpService"
             ]
         },
         {
@@ -1233,7 +1238,11 @@
             "services": [
                 "SiteProfileService",
                 "ContactService",
-                "ConsultationFeeService"
+                "ConsultationFeeService",
+                "EmailOtpService",
+                "MailQueueService",
+                "PracticeMail",
+                "ClinicContactService"
             ]
         },
         {
@@ -1261,7 +1270,8 @@
             "controller": "AuthController@forgotPasswordPost",
             "view": "public/forgot-password",
             "services": [
-                "PasswordResetService"
+                "PasswordResetService",
+                "MailQueueService"
             ]
         },
         {
@@ -1327,7 +1337,8 @@
             "controller": "AuthController@loginPost",
             "view": "public/login",
             "services": [
-                "DatabaseService"
+                "DatabaseService",
+                "MailQueueService"
             ]
         },
         {
@@ -1538,7 +1549,8 @@
             "controller": "AuthController@registerPost",
             "view": "public/register",
             "services": [
-                "DatabaseService"
+                "DatabaseService",
+                "MailQueueService"
             ]
         },
         {
@@ -1571,7 +1583,8 @@
             "controller": "AuthController@resetPasswordPost",
             "view": "public/reset-password",
             "services": [
-                "PasswordResetService"
+                "PasswordResetService",
+                "MailQueueService"
             ]
         },
         {
@@ -1825,6 +1838,7 @@
         "OwnerAbilityService",
         "PasswordResetService",
         "PaymentService",
+        "PracticeMail",
         "PrivateAgentJournalStore",
         "ProductService",
         "ProjectMapService",
@@ -1894,9 +1908,11 @@
         "partials/cms-page-document",
         "partials/cms-text-section",
         "partials/home-figures",
+        "partials/practice-email",
         "partials/practice-introduction",
         "partials/site-navigation",
         "partials/therapy-products",
+        "partials/visit-checklist",
         "public/404",
         "public/about",
         "public/blog",
@@ -1962,6 +1978,9 @@
         "StripeClient"
     ],
     "gaps": {
+        "duplicate_routes": [],
+        "duplicate_route_names": [],
+        "missing_collections": [],
         "missing_route_mappings": [],
         "missing_controller_files": [],
         "missing_service_files": [],
