@@ -1,0 +1,3949 @@
+{
+  "schema_version": 1,
+  "scope_revision": 2,
+  "baseline_commit": "6265683cede0ba665a0a6e414b4e2a6504512bc1",
+  "baseline_date": "2026-11-26",
+  "reference_backend": "c460fe574f8a1c435fd8d7faa3f500200e79c78a",
+  "tracks": [
+    {
+      "id": "cms",
+      "label": "WordPress CMS",
+      "scope": "Native owner-managed content and administration."
+    },
+    {
+      "id": "service",
+      "label": "Service booking and landing pages",
+      "scope": "Service workflows only; general WooCommerce parity excluded."
+    },
+    {
+      "id": "sitekit",
+      "label": "Google Site Kit",
+      "scope": "Native measurement, reporting and performance."
+    },
+    {
+      "id": "mcp",
+      "label": "WordPress Abilities and MCP",
+      "scope": "Shared typed capability contract, authorization and native MCP."
+    },
+    {
+      "id": "a2ui",
+      "label": "A2UI v1.0",
+      "scope": "Catalog-constrained generative UI, native PHP/JS."
+    },
+    {
+      "id": "completion",
+      "label": "OpenAI-compatible Chat Completions",
+      "scope": "Genuine model inference and protocol-correct tool loop."
+    },
+    {
+      "id": "harness",
+      "label": "DeepSeek Harness",
+      "scope": "Native retrieval, execution, sessions, observability and recovery."
+    }
+  ],
+  "excluded": [
+    "WordPress/WooCommerce installation, plugin/theme compatibility and arbitrary code editor",
+    "Retail product catalogue, stock, cart, product checkout, shipping, coupons and retail order management are out of scope; retire existing retail runtime surfaces without deleting historical data. WooCommerce reference only for native service workflows.",
+    "Paid runtime dependencies, vector database, continuous autonomous agents or background server processes",
+    "Installer and multi-tenant provisioning until native core accepted",
+    "Copying other customer branding, content or configuration",
+    "Cross-repository synchronization with bapXphpAiBackend; its pinned snapshots are historical read-only evidence, not an upstream."
+  ],
+  "components": [
+    {
+      "id": "cms-01",
+      "track": "cms",
+      "title": "Blog drafts and publication",
+      "status": "implemented",
+      "acceptance": "Owner creates, previews and publishes/hides Markdown; public listing excludes unpublished.",
+      "finding": "Editor, service and visibility filter present. Scheduling separate.",
+      "issues": [
+        140,
+        125
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/BlogService.php",
+          "anchor": "function all("
+        },
+        {
+          "path": "app/Controllers/AdminController.php",
+          "anchor": "function previewBlog("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/run.php",
+          "anchor": "the blog editor keeps images and fills in the date and author itself"
+        },
+        {
+          "path": "tests/run.php",
+          "anchor": "blog uses an editorial index and readable markdown article surface"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "cms-02",
+      "track": "cms",
+      "title": "Safe rich text rendering",
+      "status": "implemented",
+      "acceptance": "Render headings/tables/images/code with allowlisted attributes and links.",
+      "finding": "PR #136 renderer and fixture.",
+      "issues": [
+        125
+      ],
+      "references": [
+        {
+          "source": "archive-addendum",
+          "locator": "wp-includes/post.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/MarkdownRenderer.php",
+          "anchor": "function render("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/run.php",
+          "anchor": "markdown render reconstructs safe content without executable attributes"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "cms-03",
+      "track": "cms",
+      "title": "Content revisions and restore",
+      "status": "partial",
+      "acceptance": "Revision history, restore and stale-edit rejection for blog/pages.",
+      "finding": "Native CMS page previous-publication restore plus Markdown exact-byte revision snapshots, stale-write rejection, owner content comparison and confirmed restore preserving current publication controls. Native blog/doc/image CLI and AI draft forms share guarded save. Full page history, deleted article recovery and hosted acceptance remain incomplete.",
+      "issues": [
+        125,
+        140,
+        176,
+        195
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-includes/revision.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/BlogService.php",
+          "anchor": "function save("
+        },
+        {
+          "path": "app/Services/ResourceService.php",
+          "anchor": "function revision("
+        },
+        {
+          "path": "app/Services/CmsPageService.php",
+          "anchor": "function transition("
+        },
+        {
+          "path": "app/Services/BlogRevisionStore.php",
+          "anchor": "public function snapshot("
+        },
+        {
+          "path": "app/Services/BlogService.php",
+          "anchor": "public function restore("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/cms-pages.test.cjs",
+          "anchor": "native page lifecycle preserves stable identity"
+        },
+        {
+          "path": "tests/blog-revision.test.cjs",
+          "anchor": "Markdown revisions use exact source hashes"
+        },
+        {
+          "path": "tests/blog-revision.test.cjs",
+          "anchor": "actual owner blog routes enforce"
+        },
+        {
+          "path": "tests/browser/blog-revisions.cjs",
+          "anchor": "overflow:false"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "cms-04",
+      "track": "cms",
+      "title": "Autosave and edit locking",
+      "status": "partial",
+      "acceptance": "Recover draft and protect concurrent editing.",
+      "finding": "Markdown native writer operations serialize and reject stale revisions under a cooperative lock; editor and agent draft form submit explicit revisions. Autosave recovery and editor leases remain missing.",
+      "issues": [
+        125,
+        140,
+        195
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-includes/revision.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/BlogRevisionStore.php",
+          "anchor": "public function locked("
+        },
+        {
+          "path": "app/Services/BlogService.php",
+          "anchor": "private function checkedSource("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/blog-revision.test.cjs",
+          "anchor": "Markdown revisions use exact source hashes"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "cms-05",
+      "track": "cms",
+      "title": "Scheduled publication",
+      "status": "partial",
+      "acceptance": "Future publication stays hidden until due; scheduler reports outcomes.",
+      "finding": "Date-only Markdown publication eligibility enforced at site-local midnight in public index/detail, sitemap and shared article retrieval; hidden edits retain their flag, raw content protected, current editorial outcomes reported through admin and CLI. General CMS scheduling, durable job/outcome history and exact-time scheduling remain incomplete.",
+      "issues": [
+        125,
+        190
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-includes/cron.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/BlogService.php",
+          "anchor": "public static function publicationState"
+        },
+        {
+          "path": "app/Controllers/BlogController.php",
+          "anchor": "!$blogService->isPublic($post)"
+        },
+        {
+          "path": "cli/blog-publication.php",
+          "anchor": "publicationReport()"
+        },
+        {
+          "path": ".htaccess",
+          "anchor": "RewriteRule ^content(?:/|$) - [F,L,NC]"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/blog-publication.test.cjs",
+          "anchor": "Markdown date gate uses site midnight"
+        },
+        {
+          "path": "tests/blog-publication.test.cjs",
+          "anchor": "raw Markdown source is denied"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "cms-06",
+      "track": "cms",
+      "title": "General page/section builder",
+      "status": "partial",
+      "acceptance": "Reusable sections, reorder/hide, draft preview/publish without source edits.",
+      "finding": "Native page editor with nine bounded section types, including live programmes/team/display fees from the existing typed public abilities; reorder/hide, saved preview, explicit publication/restore. Readiness and native media locking implemented. Page images use a shared active library picker. Primary navigation is owner-managed. Enquiry forms reference a published campaign by ID. Homepage conversion and other section types remain pending.",
+      "issues": [
+        125,
+        123,
+        176,
+        178,
+        180,
+        184
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/CampaignPageService.php",
+          "anchor": "function homepagePrograms("
+        },
+        {
+          "path": "app/Services/CmsSectionRegistry.php",
+          "anchor": "function validate("
+        },
+        {
+          "path": "app/Services/CmsPageService.php",
+          "anchor": "function publishedDocument("
+        },
+        {
+          "path": "views/admin/cms-pages.php",
+          "anchor": "Saved "
+        },
+        {
+          "path": "views/partials/cms-page-document.php",
+          "anchor": "cms-document"
+        },
+        {
+          "path": "app/Services/DatabaseService.php",
+          "anchor": "function withCmsMediaLock("
+        },
+        {
+          "path": "app/Services/CmsDynamicSectionService.php",
+          "anchor": "function resolve("
+        },
+        {
+          "path": "views/partials/cms-dynamic-section.php",
+          "anchor": "cms-live-grid"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/cms-pages.test.cjs",
+          "anchor": "preview and public template render visible typed content"
+        },
+        {
+          "path": "tests/cms-pages-integration.cjs",
+          "anchor": "real CMS owner routes"
+        },
+        {
+          "path": "tests/browser/cms-pages.cjs",
+          "anchor": "overflow:false,errors"
+        },
+        {
+          "path": "tests/cms-media-boundary-integration.cjs",
+          "anchor": "PASS loopback configured bridge"
+        },
+        {
+          "path": "tests/cms-pages.test.cjs",
+          "anchor": "live section schema bounds counts"
+        },
+        {
+          "path": "tests/cms-pages-integration.cjs",
+          "anchor": "PASS live native programme/team/fee sections"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "cms-07",
+      "track": "cms",
+      "title": "Site profile and appearance",
+      "status": "partial",
+      "acceptance": "Single owner-managed identity, contacts, branding, policies and navigation.",
+      "finding": "Versioned owner site identity with private draft, saved preview, explicit publish and previous-version restore; canonical revision-checked settings, shared shell/contact/default SEO/discovery/manifests; existing validated appearance and contact-channel settings reused. Generic install does not inherit Nebo reference copy. Full configurable navigation/policies/page bodies and second-client end-to-end installation remain pending.",
+      "issues": [
+        121,
+        125,
+        170,
+        172
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-admin/options-general.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/SettingsService.php",
+          "anchor": "SETTINGS_ID"
+        },
+        {
+          "path": "app/Controllers/AdminController.php",
+          "anchor": "function saveAppearance("
+        },
+        {
+          "path": "app/Services/BrandAssetService.php",
+          "anchor": "function inspect("
+        },
+        {
+          "path": "app/Services/SiteProfileService.php",
+          "anchor": "function transition("
+        },
+        {
+          "path": "app/Services/SiteProfileService.php",
+          "anchor": "function resolve("
+        },
+        {
+          "path": "app/Controllers/AdminController.php",
+          "anchor": "function saveSiteProfile("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/brand-assets.test.cjs",
+          "anchor": "real multipart helper uses server-selected image names"
+        },
+        {
+          "path": "tests/brand-appearance-integration.cjs",
+          "anchor": "PASS real admin appearance routes"
+        },
+        {
+          "path": "tests/site-profile.test.cjs",
+          "anchor": "two independent synthetic identities render actual templates"
+        },
+        {
+          "path": "tests/site-profile-integration.cjs",
+          "anchor": "PASS real owner site-profile route"
+        },
+        {
+          "path": "tests/browser/site-profile.cjs",
+          "anchor": "overflow:false"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "cms-08",
+      "track": "cms",
+      "title": "Managed media archive/restore",
+      "status": "implemented",
+      "acceptance": "Protect referenced/bundled files; reversible archive of eligible upload.",
+      "finding": "Recoverable archive preserves original bytes. Native page save/publication/restore and archive serialize at serving DB; new managed references require a unique active inventory record. Legacy non-CMS writers retain reversible archive safety.",
+      "issues": [
+        85,
+        178,
+        180
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-admin/includes/class-wp-list-table.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/MediaService.php",
+          "anchor": "function setArchived("
+        },
+        {
+          "path": "app/Services/DatabaseService.php",
+          "anchor": "function withCmsMediaLock("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/run.php",
+          "anchor": "Media bulk actions require explicit upload provenance"
+        },
+        {
+          "path": "tests/identity-media-integration.php",
+          "anchor": "verifyIdentityMedia"
+        },
+        {
+          "path": "tests/cms-pages-integration.cjs",
+          "anchor": "existing reference scan"
+        },
+        {
+          "path": "tests/cms-media-boundary-integration.cjs",
+          "anchor": "PASS loopback configured bridge"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "cms-09",
+      "track": "cms",
+      "title": "Media reclamation and metadata",
+      "status": "partial",
+      "acceptance": "Reference-safe deletion and paged searchable library with alt/caption.",
+      "finding": "Reversible archive exists; permanent reclamation missing.",
+      "issues": [
+        85
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-admin/includes/class-wp-list-table.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/MediaService.php",
+          "anchor": "function library("
+        }
+      ],
+      "tests": [],
+      "production": null
+    },
+    {
+      "id": "cms-10",
+      "track": "cms",
+      "title": "Content taxonomy and moderation",
+      "status": "partial",
+      "acceptance": "Reusable categories/tags and optional moderated discussion.",
+      "finding": "Blog categories exist; broader taxonomy/moderation absent.",
+      "issues": [
+        125
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-admin/menu.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/BlogService.php",
+          "anchor": "function saveCategory("
+        }
+      ],
+      "tests": [],
+      "production": null
+    },
+    {
+      "id": "cms-11",
+      "track": "cms",
+      "title": "Editable navigation and templates",
+      "status": "partial",
+      "acceptance": "Editable hierarchy, labels, preview and rollback.",
+      "finding": "The Site profile menu supports grouped links, ordering, visibility, footer placement, preview and restore. Templates and the admin sidebar remain fixed.",
+      "issues": [
+        121,
+        125
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-admin/nav-menus.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/SiteNavigationService.php",
+          "anchor": "function published("
+        },
+        {
+          "path": "views/admin/_site-navigation.php",
+          "anchor": "navigation-form"
+        },
+        {
+          "path": "views/partials/site-navigation.php",
+          "anchor": "nav-branch"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/run.php",
+          "anchor": "owner navigation validates typed destinations"
+        },
+        {
+          "path": "tests/browser/site-navigation.cjs",
+          "anchor": "publish rechecks dependent resources"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "cms-12",
+      "track": "cms",
+      "title": "Staff roles and data lifecycle",
+      "status": "partial",
+      "acceptance": "Granular staff access, owner-approved export/erasure and retention.",
+      "finding": "Admin/customer distinction exists; full lifecycle pending.",
+      "issues": [
+        19,
+        121
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-includes/capabilities.php"
+        },
+        {
+          "source": "wp-source",
+          "locator": "wp-admin/includes/privacy-tools.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AuthService.php",
+          "anchor": "class AuthService"
+        }
+      ],
+      "tests": [],
+      "production": null
+    },
+    {
+      "id": "cms-13",
+      "track": "cms",
+      "title": "Scheduler and system health",
+      "status": "partial",
+      "acceptance": "Runtime health, deployed revision and durable scheduled jobs.",
+      "finding": "Bounded native source identity and local verification implemented; generic scheduler, owner health dashboard and production acceptance remain incomplete.",
+      "issues": [
+        138,
+        121
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-includes/cron.php"
+        },
+        {
+          "source": "wp-source",
+          "locator": "wp-admin/includes/class-wp-site-health.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/MailQueueService.php",
+          "anchor": "class MailQueueService"
+        },
+        {
+          "path": "app/Services/ReleaseIdentityService.php",
+          "anchor": "function inspect("
+        },
+        {
+          "path": "cli/release-identity.php",
+          "anchor": "source_matched_revision_unknown"
+        },
+        {
+          "path": "docs/research/rea/contracts/release-identity.md",
+          "anchor": "Reference evidence before design"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/run.php",
+          "anchor": "release identity proves runtime code separately from optional Git metadata"
+        },
+        {
+          "path": "cli/smoke-local.php",
+          "anchor": "Release source identity HTTP contract did not match local evidence"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "cms-14",
+      "track": "cms",
+      "title": "Admin lists and bulk actions",
+      "status": "partial",
+      "acceptance": "Accessible lists, server pagination/filtering and bounded actions.",
+      "finding": "Email and session lists page and filter the loaded rows in a browser. Server pagination and broader bounded actions remain open.",
+      "issues": [
+        85,
+        121,
+        234
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-admin/includes/class-wp-list-table.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "assets/admin-tables.js",
+          "anchor": "document"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/browser/admin-secondary.cjs",
+          "anchor": "admin-table-pager"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "cms-15",
+      "track": "cms",
+      "title": "AI blog drafting and enhancement",
+      "status": "implemented",
+      "acceptance": "Real reviewable model draft, preserve original on failure and preserve images.",
+      "finding": "Real provider-backed blog editor draft/title/body suggestions and Enterprise draft forms; explicit Apply review, stale-response protection, preserved links/images and owner-only fields, stop-reason validation on Google and compatible endpoints. Synthetic route and isolated Chrome fixtures pass; live authenticated acceptance remains open.",
+      "issues": [
+        140
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/BlogDraftService.php",
+          "anchor": "function reviewable("
+        },
+        {
+          "path": "app/Services/AiClient.php",
+          "anchor": "bool $requireComplete = false"
+        },
+        {
+          "path": "app/Services/AgentDraftService.php",
+          "anchor": "function draft("
+        },
+        {
+          "path": "assets/blog-editorial.js",
+          "anchor": "function sameSnapshot("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/blog-editorial.test.cjs",
+          "anchor": "blog drafting and enhancement use completed inference"
+        },
+        {
+          "path": "tests/browser/blog-editorial.cjs",
+          "anchor": "Owner edited while AI was working"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "service-01",
+      "track": "service",
+      "title": "Published custom landing pages",
+      "status": "implemented",
+      "acceptance": "Owner-managed programme body/duration/cards and published detail pages.",
+      "finding": "PR #127, five public routes observed; editor tested in fixture.",
+      "issues": [
+        123,
+        125
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/CampaignPageService.php",
+          "anchor": "function homepagePrograms("
+        },
+        {
+          "path": "app/Services/CampaignPageService.php",
+          "anchor": "function findPublished("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/run.php",
+          "anchor": "campaign custom forms and module controls are wired through schema and UI"
+        }
+      ],
+      "production": {
+        "observed_at": "2026-11-26",
+        "release": "c64163c",
+        "evidence": "https://github.com/getwinharris/nebowellness_php_cms/issues/123#issuecomment-7189461431",
+        "scenario": "Five homepage cards and detail routes verified on desktop/mobile; owner editing isolated."
+      }
+    },
+    {
+      "id": "service-02",
+      "track": "service",
+      "title": "Typed intake fields",
+      "status": "implemented",
+      "acceptance": "Stable editable field keys, validated definitions and submitted values.",
+      "finding": "Existing campaign builder and tests.",
+      "issues": [
+        123,
+        125
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/CampaignPageService.php",
+          "anchor": "function validateFields("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/run.php",
+          "anchor": "campaign field edits preserve saved keys and reject invalid definitions by row"
+        },
+        {
+          "path": "tests/run.php",
+          "anchor": "campaign custom answers are length checked instead of silently truncated"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "service-03",
+      "track": "service",
+      "title": "Enquiry and email verification",
+      "status": "implemented",
+      "acceptance": "Capture answers, preserve form on failure, scoped expiring OTP; enquiry not booking.",
+      "finding": "Contact/campaign fixtures; actual receipt separate.",
+      "issues": [
+        123,
+        63
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Controllers/PublicController.php",
+          "anchor": "function campaignEnquire("
+        },
+        {
+          "path": "app/Services/EmailOtpService.php",
+          "anchor": "class EmailOtpService"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/run.php",
+          "anchor": "email OTP is scoped, expiring, one time and attempt limited"
+        },
+        {
+          "path": "tests/run.php",
+          "anchor": "custom campaign answers reach the owner through the admin contact surface"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "service-04",
+      "track": "service",
+      "title": "Consultation fee catalogue",
+      "status": "implemented",
+      "acceptance": "Published-only fees, exact currency, duration, inclusions and revision guard.",
+      "finding": "PR #136, local DB and live Contact cards.",
+      "issues": [
+        124,
+        123
+      ],
+      "references": [
+        {
+          "source": "woo-source",
+          "locator": "includes/class-wc-order.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/ConsultationFeeService.php",
+          "anchor": "function save("
+        },
+        {
+          "path": "app/Services/ConsultationFeeService.php",
+          "anchor": "function published("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/consultation-fee-integration.php",
+          "anchor": "Same public tool output"
+        },
+        {
+          "path": "tests/run.php",
+          "anchor": "consultation fees are exact, scoped, and independently owner editable"
+        }
+      ],
+      "production": {
+        "observed_at": "2026-11-26",
+        "release": "88185be",
+        "evidence": "https://github.com/getwinharris/nebowellness_php_cms/issues/124#issuecomment-7193560436",
+        "scenario": "Published fees, durations and inclusions observed; draft/unpublish isolated."
+      }
+    },
+    {
+      "id": "service-05",
+      "track": "service",
+      "title": "Booking triage and slot confirmation",
+      "status": "implemented",
+      "acceptance": "Owner approval, assignment and overlap-safe confirmation; own-account records.",
+      "finding": "Therapy state machine and concurrency fixture.",
+      "issues": [
+        63
+      ],
+      "references": [
+        {
+          "source": "woo-source",
+          "locator": "includes/class-wc-order.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/TherapySessionService.php",
+          "anchor": "function update("
+        },
+        {
+          "path": "app/Controllers/TherapyController.php",
+          "anchor": "function triage("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/therapy-integration.php",
+          "anchor": "Exactly one concurrent clinic session must win the slot"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "service-06",
+      "track": "service",
+      "title": "Verified payment and repeat-safe callbacks",
+      "status": "implemented",
+      "acceptance": "Match captured amount/order/currency, verify signature, recover paid session without another charge.",
+      "finding": "DB fixtures; live authorized merchant pending.",
+      "issues": [
+        63
+      ],
+      "references": [
+        {
+          "source": "woo-source",
+          "locator": "includes/class-wc-order.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/TherapySessionService.php",
+          "anchor": "function matchesCapture("
+        },
+        {
+          "path": "app/Controllers/TherapyController.php",
+          "anchor": "function webhook("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/therapy-integration.php",
+          "anchor": "Duplicate capture mutated the session"
+        },
+        {
+          "path": "tests/run.php",
+          "anchor": "payment signature verification matches Razorpay format"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "service-07",
+      "track": "service",
+      "title": "Live receipt and booking lifecycle",
+      "status": "partial",
+      "acceptance": "Provider test checkout, receipt delivery and verified customer confirmation.",
+      "finding": "Synthetic capture/recovery exists; real merchant and inbox pending.",
+      "issues": [
+        63
+      ],
+      "references": [
+        {
+          "source": "woo-source",
+          "locator": "includes/admin/settings/class-wc-settings-emails.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/TherapySessionService.php",
+          "anchor": "function change("
+        }
+      ],
+      "tests": [],
+      "production": null
+    },
+    {
+      "id": "service-08",
+      "track": "service",
+      "title": "Reusable service form/FAQ templates",
+      "status": "partial",
+      "acceptance": "Reusable intake/form/FAQ and CTA definitions with draft preview.",
+      "finding": "Pages reuse published programme forms with a saved non-submitting preview. A campaign owns its fields, verification and fee. Independent FAQ and CTA definitions remain pending.",
+      "issues": [
+        125,
+        121,
+        123
+      ],
+      "references": [
+        {
+          "source": "wp-source",
+          "locator": "wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/CampaignPageService.php",
+          "anchor": "function validateFields("
+        },
+        {
+          "path": "app/Services/CampaignPageService.php",
+          "anchor": "function indexForms("
+        },
+        {
+          "path": "views/partials/campaign-enquiry.php",
+          "anchor": "submission_token"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/cms-pages.test.cjs",
+          "anchor": "programme form references are bounded"
+        },
+        {
+          "path": "tests/browser/cms-forms.cjs",
+          "anchor": "forms-missing"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "sitekit-01",
+      "track": "sitekit",
+      "title": "Measurement settings and verification",
+      "status": "implemented",
+      "acceptance": "Validate IDs, preserve saved credentials and restrict measurement scope.",
+      "finding": "Native settings/measurement fixture.",
+      "issues": [
+        65,
+        58
+      ],
+      "references": [
+        {
+          "source": "sitekit-files",
+          "locator": "includes/Core/Authentication/Verification.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "integrations/google-site-kit/GoogleSiteKitClient.php",
+          "anchor": "function settings("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/google-reports.php",
+          "anchor": "Google configuration preserves saved keys"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "sitekit-02",
+      "track": "sitekit",
+      "title": "GA4 reporting",
+      "status": "implemented",
+      "acceptance": "Parse scoped metrics/landing pages with explicit freshness/error states.",
+      "finding": "Synthetic signed-token/report fixture; real property pending.",
+      "issues": [
+        65
+      ],
+      "references": [
+        {
+          "source": "archive-addendum",
+          "locator": "includes/Modules/Analytics_4.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "integrations/google-site-kit/GoogleSiteKitClient.php",
+          "anchor": "function analytics("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/google-reports.php",
+          "anchor": "Parse GA4 metrics"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "sitekit-03",
+      "track": "sitekit",
+      "title": "Search Console reporting",
+      "status": "implemented",
+      "acceptance": "Read scoped property metrics, pages and queries with explicit error states.",
+      "finding": "Synthetic report fixture; live property pending.",
+      "issues": [
+        65
+      ],
+      "references": [
+        {
+          "source": "archive-addendum",
+          "locator": "includes/Modules/Search_Console.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "integrations/google-site-kit/GoogleSiteKitClient.php",
+          "anchor": "function search("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/google-reports.php",
+          "anchor": "Keep ranked search query clicks"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "sitekit-04",
+      "track": "sitekit",
+      "title": "Owner connection and property discovery",
+      "status": "partial",
+      "acceptance": "Owner connects/selects/revokes correct authorized properties independently.",
+      "finding": "Service-account reporting exists; discovery/owner OAuth incomplete.",
+      "issues": [
+        65,
+        64
+      ],
+      "references": [
+        {
+          "source": "sitekit-files",
+          "locator": "includes/Core/Authentication/Authentication.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "integrations/google-site-kit/GoogleSiteKitClient.php",
+          "anchor": "function token("
+        }
+      ],
+      "tests": [],
+      "production": null
+    },
+    {
+      "id": "sitekit-05",
+      "track": "sitekit",
+      "title": "PageSpeed Insights",
+      "status": "implemented",
+      "acceptance": "Explicit mobile/desktop analysis; actual Lighthouse and CrUX availability.",
+      "finding": "Native owner-requested mobile/desktop PageSpeed v5 report with verified public target, bounded Lighthouse projection, explicit page/origin CrUX availability, private session cache and quota/access/error states. Synthetic provider, real denial route and responsive template tests; authenticated live Google report remains separate.",
+      "issues": [
+        65,
+        188
+      ],
+      "references": [
+        {
+          "source": "archive-addendum",
+          "locator": "includes/Modules/PageSpeed_Insights.php"
+        },
+        {
+          "source": "sitekit-js",
+          "locator": "PageSpeed JS static analysis"
+        }
+      ],
+      "source": [
+        {
+          "path": "integrations/google-site-kit/PageSpeedClient.php",
+          "anchor": "function normalize("
+        },
+        {
+          "path": "app/Controllers/AdminController.php",
+          "anchor": "function runPageSpeed("
+        },
+        {
+          "path": "views/admin/pagespeed.php",
+          "anchor": "Real-user data — page"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/pagespeed.test.cjs",
+          "anchor": "PageSpeed uses explicit device strategy"
+        },
+        {
+          "path": "tests/pagespeed.test.cjs",
+          "anchor": "real owner PageSpeed route rejects"
+        },
+        {
+          "path": "tests/browser/pagespeed.cjs",
+          "anchor": "overflow:false"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "sitekit-06",
+      "track": "sitekit",
+      "title": "Consent and attribution",
+      "status": "partial",
+      "acceptance": "Consent before tags, exclude private visits, deduplicate attributed funnel.",
+      "finding": "Measurement restrictions exist; full attribution pending.",
+      "issues": [
+        58,
+        65
+      ],
+      "references": [
+        {
+          "source": "archive-addendum",
+          "locator": "includes/Modules/Analytics_4.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "assets/measurement-consent.js",
+          "anchor": "document"
+        }
+      ],
+      "tests": [],
+      "production": null
+    },
+    {
+      "id": "sitekit-07",
+      "track": "sitekit",
+      "title": "Reporting schedules and health",
+      "status": "missing",
+      "acceptance": "Configurable report schedule and connection/delivery diagnostics.",
+      "finding": "No general scheduled reporting workflow.",
+      "issues": [
+        65
+      ],
+      "references": [
+        {
+          "source": "sitekit-files",
+          "locator": "includes/Core/Email_Reporting/Cron_Health_Check.php"
+        }
+      ],
+      "source": [],
+      "tests": [],
+      "production": null
+    },
+    {
+      "id": "mcp-01",
+      "track": "mcp",
+      "title": "Native ability catalogue",
+      "status": "implemented",
+      "acceptance": "Stable ability name, typed input/output, annotations and permissions.",
+      "finding": "Fourteen scoped native reads cover eight published abilities including programme forms, five owner operations and session-bound support context. Six retail names retired permanently. No raw settings or draft identity in public output.",
+      "issues": [
+        121,
+        128,
+        148,
+        150,
+        154,
+        156,
+        158,
+        160,
+        165,
+        174
+      ],
+      "references": [
+        {
+          "source": "wp-mcp",
+          "locator": "Abilities/GetAbilityInfoAbility.php"
+        },
+        {
+          "source": "wp-abilities",
+          "locator": "Input/output schemas and permission callbacks"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AgentToolRegistry.php",
+          "anchor": "function declarations("
+        },
+        {
+          "path": "app/Services/AgentToolRegistry.php",
+          "anchor": "function validateArguments("
+        },
+        {
+          "path": "app/Services/NativeAbilityRegistry.php",
+          "anchor": "function invoke("
+        },
+        {
+          "path": "app/Services/AbilitySchema.php",
+          "anchor": "function valid("
+        },
+        {
+          "path": "app/Services/ClinicKnowledgeService.php",
+          "anchor": "function programmeDetail("
+        },
+        {
+          "path": "app/Services/ClinicKnowledgeService.php",
+          "anchor": "function searchArticles("
+        },
+        {
+          "path": "app/Services/BlogService.php",
+          "anchor": "function all(bool $all = false,?array $modules=null)"
+        },
+        {
+          "path": "app/Services/OwnerAbilityService.php",
+          "anchor": "function dashboard("
+        },
+        {
+          "path": "app/Services/OwnerAbilityService.php",
+          "anchor": "function supportEnquiries("
+        },
+        {
+          "path": "app/Services/CommerceAbilityService.php",
+          "anchor": "function sales("
+        },
+        {
+          "path": "app/Services/CouponService.php",
+          "anchor": "function diagnosticEligibility("
+        },
+        {
+          "path": "app/Services/NativeAbilityRegistry.php",
+          "anchor": "function sessionContextDefinition("
+        },
+        {
+          "path": "app/Services/AgentContextService.php",
+          "anchor": "function supportContext("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/native-ability.test.cjs",
+          "anchor": "missing canonical fee settings are unavailable"
+        },
+        {
+          "path": "tests/consultation-fee-integration.php",
+          "anchor": "Real seeded output conforms"
+        },
+        {
+          "path": "tests/native-ability.test.cjs",
+          "anchor": "published clinic abilities use the native catalogue"
+        },
+        {
+          "path": "tests/native-public-ability-integration.php",
+          "anchor": "Stale discovered ability rechecks actual module"
+        },
+        {
+          "path": "tests/native-ability.test.cjs",
+          "anchor": "public search contracts distinguish an empty result"
+        },
+        {
+          "path": "tests/native-public-ability-integration.php",
+          "anchor": "Published knowledge search has a typed result"
+        },
+        {
+          "path": "tests/native-ability.test.cjs",
+          "anchor": "owner operational abilities are typed"
+        },
+        {
+          "path": "tests/native-owner-ability-integration.php",
+          "anchor": "All five owner reads leave durable fixture state unchanged"
+        },
+        {
+          "path": "tests/native-ability.test.cjs",
+          "anchor": "existing commerce read abilities are retired"
+        },
+        {
+          "path": "tests/native-commerce-ability-integration.php",
+          "anchor": "Commerce abilities leave business state unchanged"
+        },
+        {
+          "path": "tests/native-ability.test.cjs",
+          "anchor": "all fourteen service names have typed native definitions"
+        },
+        {
+          "path": "tests/native-session-ability-integration.php",
+          "anchor": "Session context leaves business state unchanged"
+        },
+        {
+          "path": "tests/site-identity-ability.test.cjs",
+          "anchor": "published identity projection and A2UI exclude drafts"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "mcp-02",
+      "track": "mcp",
+      "title": "Capability discovery and inspection",
+      "status": "implemented",
+      "acceptance": "List and inspect authorized abilities and exact schemas.",
+      "finding": "Authorized public ability discovery projects exact input/output schemas and native read-only annotations; explicit allowlist and module gates. Real client acceptance pending.",
+      "issues": [
+        121,
+        128,
+        162,
+        174
+      ],
+      "references": [
+        {
+          "source": "wp-mcp",
+          "locator": "Abilities/DiscoverAbilitiesAbility.php"
+        },
+        {
+          "source": "wp-abilities",
+          "locator": "Input/output schemas and permission callbacks"
+        },
+        {
+          "source": "mcp-protocol-2026-07-28",
+          "locator": "Request metadata, discovery, scoped tool list and invocation"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/McpReadService.php",
+          "anchor": "function handle("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/mcp-read-integration.php",
+          "anchor": "Exact module-filtered public list"
+        },
+        {
+          "path": "tests/site-identity-ability.test.cjs",
+          "anchor": "published identity projection and A2UI exclude drafts"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "mcp-03",
+      "track": "mcp",
+      "title": "MCP protocol transport",
+      "status": "partial",
+      "acceptance": "Version negotiation, initialize, JSON-RPC IDs, tools/list and tools/call.",
+      "finding": "Pinned 2026-07-28 stateless POST JSON subset implements server/discover, tools/list and tools/call and correlates IDs. The 2025-11-25 initialize, notification, ping and read flow also passes a loopback client. OAuth onboarding and live client acceptance remain open.",
+      "issues": [
+        121,
+        128,
+        162
+      ],
+      "references": [
+        {
+          "source": "wp-mcp",
+          "locator": "Transport/HttpTransport.php"
+        },
+        {
+          "source": "wp-abilities",
+          "locator": "Input/output schemas and permission callbacks"
+        },
+        {
+          "source": "mcp-protocol",
+          "locator": "Streamable HTTP lifecycle"
+        },
+        {
+          "source": "mcp-protocol-2026-07-28",
+          "locator": "Request metadata, discovery, scoped tool list and invocation"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/McpReadService.php",
+          "anchor": "const VERSION"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/mcp-read-integration.php",
+          "anchor": "Pinned discovery"
+        },
+        {
+          "path": "tests/mcp-http.test.cjs",
+          "anchor": "MCP clients negotiate both read protocols"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "mcp-04",
+      "track": "mcp",
+      "title": "Delegated access and session lifecycle",
+      "status": "partial",
+      "acceptance": "Revocable scoped client identity, session/actor binding and negative tests.",
+      "finding": "Expiring revocable digest-stored bearer grants authorize each request independently of website sessions, scoped to published reads. No OAuth issuance or production client grant; authenticated live acceptance pending.",
+      "issues": [
+        19,
+        128,
+        162
+      ],
+      "references": [
+        {
+          "source": "wp-mcp",
+          "locator": "Transport/Infrastructure/HttpSessionValidator.php"
+        },
+        {
+          "source": "wp-abilities",
+          "locator": "Input/output schemas and permission callbacks"
+        },
+        {
+          "source": "mcp-protocol-2026-07-28",
+          "locator": "Request metadata, discovery, scoped tool list and invocation"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/McpGrantService.php",
+          "anchor": "function authorize("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/mcp-read-integration.php",
+          "anchor": "Revocation checked at invocation"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "mcp-05",
+      "track": "mcp",
+      "title": "Execution and output validation",
+      "status": "implemented",
+      "acceptance": "Recheck permission and schema on invocation, bound results and structured errors.",
+      "finding": "MCP invocation rechecks credential scope and native module/schema constraints; invalid tool calls cannot obtain private data. Authorized published read execution is covered by isolated real HTTP and MariaDB tests; live grant acceptance pending.",
+      "issues": [
+        128,
+        148,
+        150,
+        154,
+        156,
+        158,
+        160,
+        162,
+        165,
+        174
+      ],
+      "references": [
+        {
+          "source": "wp-mcp",
+          "locator": "Abilities/ExecuteAbilityAbility.php"
+        },
+        {
+          "source": "wp-abilities",
+          "locator": "Input/output schemas and permission callbacks"
+        },
+        {
+          "source": "mcp-protocol-2026-07-28",
+          "locator": "Request metadata, discovery, scoped tool list and invocation"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AgentToolRegistry.php",
+          "anchor": "function executeModelCall("
+        },
+        {
+          "path": "app/Services/NativeAbilityRegistry.php",
+          "anchor": "function invoke("
+        },
+        {
+          "path": "app/Services/AbilitySchema.php",
+          "anchor": "function valid("
+        },
+        {
+          "path": "app/Services/ClinicKnowledgeService.php",
+          "anchor": "function programmeDetail("
+        },
+        {
+          "path": "app/Services/ClinicKnowledgeService.php",
+          "anchor": "function searchArticles("
+        },
+        {
+          "path": "app/Services/BlogService.php",
+          "anchor": "function all(bool $all = false,?array $modules=null)"
+        },
+        {
+          "path": "app/Services/OwnerAbilityService.php",
+          "anchor": "function dashboard("
+        },
+        {
+          "path": "app/Services/OwnerAbilityService.php",
+          "anchor": "function supportEnquiries("
+        },
+        {
+          "path": "app/Services/CommerceAbilityService.php",
+          "anchor": "function sales("
+        },
+        {
+          "path": "app/Services/CouponService.php",
+          "anchor": "function diagnosticEligibility("
+        },
+        {
+          "path": "app/Services/NativeAbilityRegistry.php",
+          "anchor": "function sessionContextDefinition("
+        },
+        {
+          "path": "app/Services/AgentContextService.php",
+          "anchor": "function supportContext("
+        },
+        {
+          "path": "app/Services/McpReadService.php",
+          "anchor": "function handle("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/native-ability.test.cjs",
+          "anchor": "missing canonical fee settings are unavailable"
+        },
+        {
+          "path": "tests/consultation-fee-integration.php",
+          "anchor": "Real seeded output conforms"
+        },
+        {
+          "path": "tests/native-ability.test.cjs",
+          "anchor": "published clinic abilities use the native catalogue"
+        },
+        {
+          "path": "tests/native-public-ability-integration.php",
+          "anchor": "Stale discovered ability rechecks actual module"
+        },
+        {
+          "path": "tests/native-ability.test.cjs",
+          "anchor": "public search contracts distinguish an empty result"
+        },
+        {
+          "path": "tests/native-public-ability-integration.php",
+          "anchor": "Published knowledge search has a typed result"
+        },
+        {
+          "path": "tests/native-ability.test.cjs",
+          "anchor": "owner operational abilities are typed"
+        },
+        {
+          "path": "tests/native-owner-ability-integration.php",
+          "anchor": "All five owner reads leave durable fixture state unchanged"
+        },
+        {
+          "path": "tests/native-ability.test.cjs",
+          "anchor": "existing commerce read abilities are retired"
+        },
+        {
+          "path": "tests/native-commerce-ability-integration.php",
+          "anchor": "Commerce abilities leave business state unchanged"
+        },
+        {
+          "path": "tests/native-ability.test.cjs",
+          "anchor": "all fourteen service names have typed native definitions"
+        },
+        {
+          "path": "tests/native-session-ability-integration.php",
+          "anchor": "Session context leaves business state unchanged"
+        },
+        {
+          "path": "tests/mcp-read-integration.php",
+          "anchor": "Real typed published read only"
+        },
+        {
+          "path": "tests/site-identity-ability.test.cjs",
+          "anchor": "published identity projection and A2UI exclude drafts"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "mcp-06",
+      "track": "mcp",
+      "title": "Action proposals and explicit approval",
+      "status": "partial",
+      "acceptance": "Consequential writes require user-approved typed operation and repeat-safe receipt.",
+      "finding": "Existing draft forms/ticket actions; unified contract missing.",
+      "issues": [
+        128,
+        134
+      ],
+      "references": [
+        {
+          "source": "wp-mcp",
+          "locator": "Domain/Tools/McpTool.php"
+        },
+        {
+          "source": "wp-abilities",
+          "locator": "Input/output schemas and permission callbacks"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AgentDraftService.php",
+          "anchor": "function draft("
+        }
+      ],
+      "tests": [],
+      "production": null
+    },
+    {
+      "id": "a2ui-01",
+      "track": "a2ui",
+      "title": "Native structured UI baseline",
+      "status": "partial",
+      "acceptance": "Approved cards/forms/navigation, safe rendering and text fallback.",
+      "finding": "Native read-only structured cards and text fallback are wired into both actual chat endpoints; existing draft/navigation flows remain separate. Interactive form UI still outstanding.",
+      "issues": [
+        128,
+        125,
+        167,
+        174
+      ],
+      "references": [
+        {
+          "source": "a2ui",
+          "locator": "docs/a2ui_protocol.md"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/A2uiCatalogService.php",
+          "anchor": "function observedSurface("
+        },
+        {
+          "path": "app/Services/AgentToolRegistry.php",
+          "anchor": "function observedUi("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/a2ui-catalog.test.cjs",
+          "anchor": "shared browser renderer validates the entire snapshot"
+        },
+        {
+          "path": "tests/agent-session.test.cjs",
+          "anchor": "Actual provider-selected native reads generate fresh server-projected UI"
+        },
+        {
+          "path": "tests/site-identity-ability.test.cjs",
+          "anchor": "published identity projection and A2UI exclude drafts"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "a2ui-02",
+      "track": "a2ui",
+      "title": "Versioned component and function catalog",
+      "status": "partial",
+      "acceptance": "Advertise approved components, schemas and authorized functions.",
+      "finding": "Versioned native catalog and scoped read-only metadata; shared browser renderer consumes the agreed explicit catalog ID. Negotiation and renderer functions remain unimplemented.",
+      "issues": [
+        128,
+        125,
+        167
+      ],
+      "references": [
+        {
+          "source": "a2ui",
+          "locator": "docs/a2ui_custom_functions.md"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/A2uiCatalogService.php",
+          "anchor": "function catalog("
+        },
+        {
+          "path": "app/Services/AgentToolRegistry.php",
+          "anchor": "function observedUi("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/a2ui-catalog.test.cjs",
+          "anchor": "shared browser renderer validates the entire snapshot"
+        },
+        {
+          "path": "tests/agent-session.test.cjs",
+          "anchor": "Actual provider-selected native reads generate fresh server-projected UI"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "a2ui-03",
+      "track": "a2ui",
+      "title": "Surface lifecycle and bound data",
+      "status": "partial",
+      "acceptance": "Create/update/delete surfaces and data models with schema validation.",
+      "finding": "Atomic createSurface snapshot with bounded validated component tree on both surfaces. Incremental updates, deletion messages and bound data still missing.",
+      "issues": [
+        128,
+        167
+      ],
+      "references": [
+        {
+          "source": "a2ui",
+          "locator": "docs/a2ui_protocol.md"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/A2uiCatalogService.php",
+          "anchor": "function validTree("
+        },
+        {
+          "path": "app/Services/AgentToolRegistry.php",
+          "anchor": "function observedUi("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/a2ui-catalog.test.cjs",
+          "anchor": "shared browser renderer validates the entire snapshot"
+        },
+        {
+          "path": "tests/agent-session.test.cjs",
+          "anchor": "Actual provider-selected native reads generate fresh server-projected UI"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "a2ui-04",
+      "track": "a2ui",
+      "title": "Typed user events and function RPC",
+      "status": "missing",
+      "acceptance": "Correlated agent/renderer function calls, authorized callers and explicit actions.",
+      "finding": "Existing action links are not A2UI RPC.",
+      "issues": [
+        128,
+        134
+      ],
+      "references": [
+        {
+          "source": "a2ui",
+          "locator": "docs/a2ui_custom_functions.md"
+        }
+      ],
+      "source": [],
+      "tests": [],
+      "production": null
+    },
+    {
+      "id": "a2ui-05",
+      "track": "a2ui",
+      "title": "Validation and recovery",
+      "status": "partial",
+      "acceptance": "Reject unknown components/unsafe values/duplicate actions; fallback on invalid message.",
+      "finding": "Strict PHP and JS snapshot validators, rejects malformed tree/component/function envelopes and uses text-only DOM; normal response remains when optional UI fails. Broader action/recovery lifecycle remains pending.",
+      "issues": [
+        128,
+        167
+      ],
+      "references": [
+        {
+          "source": "a2ui",
+          "locator": "docs/a2ui_protocol.md"
+        }
+      ],
+      "source": [
+        {
+          "path": "assets/a2ui-readonly.js",
+          "anchor": "function validatedSnapshot("
+        },
+        {
+          "path": "app/Services/AgentToolRegistry.php",
+          "anchor": "function observedUi("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/a2ui-catalog.test.cjs",
+          "anchor": "shared browser renderer validates the entire snapshot"
+        },
+        {
+          "path": "tests/agent-session.test.cjs",
+          "anchor": "Actual provider-selected native reads generate fresh server-projected UI"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "a2ui-06",
+      "track": "a2ui",
+      "title": "Responsive renderer acceptance",
+      "status": "partial",
+      "acceptance": "Golden component/action fixtures and desktop/mobile both agent surfaces.",
+      "finding": "Both real PHP chat templates and actual browser scripts passed six Chromium fixture scenarios (1440, 375, 390px each) for structured cards, malformed fallback, literal text and no overflow; provider-loop acceptance tested separately. Interactive components and live authenticated acceptance remain unverified.",
+      "issues": [
+        128,
+        125,
+        167
+      ],
+      "references": [
+        {
+          "source": "a2ui",
+          "locator": "docs/sdks_spec.md"
+        }
+      ],
+      "source": [
+        {
+          "path": "assets/a2ui-readonly.js",
+          "anchor": "function append("
+        },
+        {
+          "path": "app/Services/AgentToolRegistry.php",
+          "anchor": "function observedUi("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/a2ui-catalog.test.cjs",
+          "anchor": "shared browser renderer validates the entire snapshot"
+        },
+        {
+          "path": "tests/agent-session.test.cjs",
+          "anchor": "Actual provider-selected native reads generate fresh server-projected UI"
+        },
+        {
+          "path": "tests/browser/a2ui-readonly.cjs",
+          "anchor": "malformedFallback"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "completion-01",
+      "track": "completion",
+      "title": "Shared configured connection",
+      "status": "implemented",
+      "acceptance": "Both agents share admin-configured AiClient and model configuration.",
+      "finding": "Shared client verified by existing tests.",
+      "issues": [
+        82,
+        128
+      ],
+      "references": [
+        {
+          "source": "openai-chat",
+          "locator": "Configured model and endpoint"
+        },
+        {
+          "source": "openai-tools",
+          "locator": "Function calling"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/SecretService.php",
+          "anchor": "function getModelConfig("
+        },
+        {
+          "path": "app/Services/AiClient.php",
+          "anchor": "function completeWithTools("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/run.php",
+          "anchor": "support assistant widget uses scoped session memory and shared provider configuration"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "completion-02",
+      "track": "completion",
+      "title": "Chat Completions wire contract",
+      "status": "implemented",
+      "acceptance": "Native tool_calls, correlated tool_call_id and visible final response.",
+      "finding": "Loopback protocol fixture; no live compatible endpoint claimed.",
+      "issues": [
+        128,
+        82
+      ],
+      "references": [
+        {
+          "source": "openai-chat",
+          "locator": "messages, tools and tool_call_id"
+        },
+        {
+          "source": "openai-tools",
+          "locator": "Function calling"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AiClient.php",
+          "anchor": "function completeChatWithTools("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/agent-harness.test.cjs",
+          "anchor": "completion harness correlates native calls"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "completion-03",
+      "track": "completion",
+      "title": "Optional model-led tools",
+      "status": "implemented",
+      "acceptance": "Direct real inference for conversation/writing; required evidence for live facts; no fake response.",
+      "finding": "PR #139 actual route regression fixture; live compatible endpoint pending.",
+      "issues": [
+        128,
+        82
+      ],
+      "references": [
+        {
+          "source": "openai-chat",
+          "locator": "tool_choice auto"
+        },
+        {
+          "source": "openai-tools",
+          "locator": "Function calling"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AgentToolRegistry.php",
+          "anchor": "function acceptsEvidence("
+        },
+        {
+          "path": "app/Services/AiClient.php",
+          "anchor": "requireTool"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/agent-session.test.cjs",
+          "anchor": "model_direct"
+        },
+        {
+          "path": "tests/run.php",
+          "anchor": "agents reject persona echoes and require observed tools and inference"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "completion-04",
+      "track": "completion",
+      "title": "Schema and call validation",
+      "status": "implemented",
+      "acceptance": "Reject unknown/malformed/duplicate calls and bound loop.",
+      "finding": "Existing strict declarations and negative fixtures.",
+      "issues": [
+        128
+      ],
+      "references": [
+        {
+          "source": "openai-chat",
+          "locator": "strict function schema"
+        },
+        {
+          "source": "openai-tools",
+          "locator": "Function calling"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AgentToolRegistry.php",
+          "anchor": "function completionDeclarations("
+        },
+        {
+          "path": "app/Services/AgentToolRegistry.php",
+          "anchor": "function validateArguments("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/agent-harness.test.cjs",
+          "anchor": "bad-json"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "completion-05",
+      "track": "completion",
+      "title": "Provider capability profiles",
+      "status": "partial",
+      "acceptance": "Configure model-supported parameters, refusal/finish states and verified transport.",
+      "finding": "Native Google REST and compatible loop; profile routing incomplete.",
+      "issues": [
+        82,
+        128
+      ],
+      "references": [
+        {
+          "source": "openai-chat",
+          "locator": "Create completion"
+        },
+        {
+          "source": "gemma",
+          "locator": "Provider-specific protocol"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AiClient.php",
+          "anchor": "function completeGoogleWithTools("
+        }
+      ],
+      "tests": [],
+      "production": null
+    },
+    {
+      "id": "completion-06",
+      "track": "completion",
+      "title": "Retry, deadline and provider health",
+      "status": "partial",
+      "acceptance": "Bounded retries, quota-aware routing and truthful failures.",
+      "finding": "PR #137 transient retry; generalized provider health pending.",
+      "issues": [
+        82
+      ],
+      "references": [
+        {
+          "source": "openai-chat",
+          "locator": "Provider status and finish reason"
+        },
+        {
+          "source": "openai-tools",
+          "locator": "Function calling"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AiModelRouter.php",
+          "anchor": "function recordFailure("
+        },
+        {
+          "path": "app/Services/AiClient.php",
+          "anchor": "function post("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/provider-trace.test.cjs",
+          "anchor": "transient"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "completion-07",
+      "track": "completion",
+      "title": "Validated editorial generation",
+      "status": "implemented",
+      "acceptance": "Real draft/rewrite with review, original preserved on invalid/truncated result.",
+      "finding": "Real provider-backed blog editor draft/title/body suggestions and Enterprise draft forms; explicit Apply review, stale-response protection, preserved links/images and owner-only fields, stop-reason validation on Google and compatible endpoints. Synthetic route and isolated Chrome fixtures pass; live authenticated acceptance remains open.",
+      "issues": [
+        140
+      ],
+      "references": [
+        {
+          "source": "openai-chat",
+          "locator": "Visible completion content"
+        },
+        {
+          "source": "openai-tools",
+          "locator": "Function calling"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/BlogDraftService.php",
+          "anchor": "function reviewable("
+        },
+        {
+          "path": "app/Services/AiClient.php",
+          "anchor": "bool $requireComplete = false"
+        },
+        {
+          "path": "app/Services/AgentDraftService.php",
+          "anchor": "function draft("
+        },
+        {
+          "path": "assets/blog-editorial.js",
+          "anchor": "function sameSnapshot("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/blog-editorial.test.cjs",
+          "anchor": "blog drafting and enhancement use completed inference"
+        },
+        {
+          "path": "tests/browser/blog-editorial.cjs",
+          "anchor": "Owner edited while AI was working"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "completion-08",
+      "track": "completion",
+      "title": "Real provider diagnostics",
+      "status": "implemented",
+      "acceptance": "Independent genuine text and tool round-trip probes for configured compatible models.",
+      "finding": "Pinned real text and isolated native tool challenges share the production transport; exact completed output, scoped targets, truthful failures and bounded trace. CLI and owner route fixtures pass; external provider and authenticated production UI acceptance remain separate.",
+      "issues": [
+        82,
+        128
+      ],
+      "references": [
+        {
+          "source": "openai-chat",
+          "locator": "Create chat completion"
+        },
+        {
+          "source": "openai-tools",
+          "locator": "Function calling"
+        },
+        {
+          "source": "bapx-provider-diagnostics",
+          "locator": "app/Services/AiClient.php"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AiClient.php",
+          "anchor": "function probe("
+        },
+        {
+          "path": "app/Services/ModelToolSet.php",
+          "anchor": "interface ModelToolSet"
+        },
+        {
+          "path": "app/Services/ProviderProbeTools.php",
+          "anchor": "function executeModelCall("
+        },
+        {
+          "path": "app/Controllers/AdminController.php",
+          "anchor": "function testAi("
+        },
+        {
+          "path": "cli/ai-probe.php",
+          "anchor": "->probe("
+        },
+        {
+          "path": "docs/research/rea/contracts/provider-diagnostics.md",
+          "anchor": "## Ownership and execution"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/ai-probe.test.cjs",
+          "anchor": "diagnostics reject a successful HTTP response that does not complete the challenge"
+        },
+        {
+          "path": "tests/browser/ai-probe.cjs",
+          "anchor": "failureEvidence"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "completion-09",
+      "track": "completion",
+      "title": "Streaming and cancellation",
+      "status": "missing",
+      "acceptance": "Visible deltas, bounded incremental arguments, terminal states and usage.",
+      "finding": "Current web agent is non-streaming.",
+      "issues": [
+        128
+      ],
+      "references": [
+        {
+          "source": "openai-chat",
+          "locator": "stream and stream_options"
+        },
+        {
+          "source": "openai-tools",
+          "locator": "Function calling"
+        }
+      ],
+      "source": [],
+      "tests": [],
+      "production": null
+    },
+    {
+      "id": "harness-01",
+      "track": "harness",
+      "title": "Instruction retrieval",
+      "status": "implemented",
+      "acceptance": "Versioned role/topic rules and scoped request instructions.",
+      "finding": "Native config and instructions; no vector dependency.",
+      "issues": [
+        128
+      ],
+      "references": [
+        {
+          "source": "deepseek",
+          "locator": "docs/subsystems/core.md"
+        }
+      ],
+      "source": [
+        {
+          "path": "config/agent-instructions.php",
+          "anchor": "shared"
+        },
+        {
+          "path": "app/Services/AgentToolRegistry.php",
+          "anchor": "function instructions("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/run.php",
+          "anchor": "support assistant answers signed-out visitors instead of printing a menu"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "harness-02",
+      "track": "harness",
+      "title": "Business knowledge retrieval",
+      "status": "partial",
+      "acceptance": "Current published/actor-scoped records, provenance and fresh follow-ups.",
+      "finding": "Typed public lexical search with bounded Unicode terms, canonical source links, explicit missing-source errors and strict module filtering; broader owned/owner knowledge and durable retrieval evaluation remain partial.",
+      "issues": [
+        123,
+        128,
+        154
+      ],
+      "references": [
+        {
+          "source": "deepseek",
+          "locator": "packages/core/agent-loop/src/agent.ts"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/ClinicKnowledgeService.php",
+          "anchor": "function rank("
+        },
+        {
+          "path": "app/Services/AgentToolRegistry.php",
+          "anchor": "function modelResults("
+        },
+        {
+          "path": "app/Services/ClinicKnowledgeService.php",
+          "anchor": "function searchArticles("
+        },
+        {
+          "path": "app/Services/BlogService.php",
+          "anchor": "function all(bool $all = false,?array $modules=null)"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/native-ability.test.cjs",
+          "anchor": "public search contracts distinguish an empty result"
+        },
+        {
+          "path": "tests/native-public-ability-integration.php",
+          "anchor": "Published knowledge search has a typed result"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "harness-03",
+      "track": "harness",
+      "title": "Tool retrieval and discovery",
+      "status": "partial",
+      "acceptance": "Model-led discovery and role-filtered schemas/skills.",
+      "finding": "Bounded schema ranking; no deferred discovery. Public-contact evidence and claim checks share one explicit intent classification; ordinary business email phrasing and exact contact digits covered.",
+      "issues": [
+        128,
+        174,
+        182
+      ],
+      "references": [
+        {
+          "source": "deepseek",
+          "locator": "docs/subsystems/core.md"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AgentToolRegistry.php",
+          "anchor": "function declarations("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/site-identity-ability.test.cjs",
+          "anchor": "published identity projection and A2UI exclude drafts"
+        },
+        {
+          "path": "tests/site-identity-ability.test.cjs",
+          "anchor": "ordinary business contact wording shares one evidence"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "harness-04",
+      "track": "harness",
+      "title": "Session ownership, replay and history",
+      "status": "implemented",
+      "acceptance": "Authorize actor before tools, reject conflicting turn IDs, replay accepted turn and clear context.",
+      "finding": "Both real PHP handlers tested with loopback model.",
+      "issues": [
+        128,
+        134
+      ],
+      "references": [
+        {
+          "source": "deepseek",
+          "locator": "packages/core/session/src/tool-history.ts"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AgentConversation.php",
+          "anchor": "function replay("
+        },
+        {
+          "path": "app/Services/AgentConversation.php",
+          "anchor": "function promptContext("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/agent-session.test.cjs",
+          "anchor": "both chat routes resume their own JSON session"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "harness-05",
+      "track": "harness",
+      "title": "Durable execution journal",
+      "status": "partial",
+      "acceptance": "Append start/step/call/result/end milestones and recover interrupted turns.",
+      "finding": "Versioned private JSON archive for new conversations, atomic append-preserving snapshots, correlated turn/trace replay deduplication and legacy v1 compatibility. Request-start/step checkpoints and interrupted inference recovery remain absent. Failed authorized v2 archive retries freeze the original event scope on accepted-turn replay, without repeating inference or including newer unshared messages.",
+      "issues": [
+        134,
+        128,
+        192
+      ],
+      "references": [
+        {
+          "source": "deepseek",
+          "locator": "packages/core/session/src/repair.ts"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AgentConversation.php",
+          "anchor": "function recordEvent("
+        },
+        {
+          "path": "app/Services/AgentSessionService.php",
+          "anchor": "function persist("
+        },
+        {
+          "path": "app/Services/PrivateAgentJournalStore.php",
+          "anchor": "public function persist("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/private-agent-journal.test.cjs",
+          "anchor": "private JSON journals are atomic"
+        },
+        {
+          "path": "tests/agent-session.test.cjs",
+          "anchor": "Force a real filesystem failure"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "harness-06",
+      "track": "harness",
+      "title": "Ticket action idempotency",
+      "status": "implemented",
+      "acceptance": "Same explicit ticket request returns same receipt; no duplicate or cross-account access.",
+      "finding": "Local DB and UI retry fixture.",
+      "issues": [
+        134
+      ],
+      "references": [
+        {
+          "source": "deepseek",
+          "locator": "packages/core/session/src/tool-history.ts"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/SupportTicketService.php",
+          "anchor": "function create("
+        },
+        {
+          "path": "app/Services/AgentConversation.php",
+          "anchor": "function recordEvent("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/crm-integration.php",
+          "anchor": "Duplicate request returns same ticket"
+        },
+        {
+          "path": "tests/run.php",
+          "anchor": "implementing agent owns the release and successful ticket archive is idempotent"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "harness-07",
+      "track": "harness",
+      "title": "Observed inference and tool trace",
+      "status": "implemented",
+      "acceptance": "Record actual model, tool origin, timing, usage, status and failed outcomes.",
+      "finding": "Existing trace; one real Support round trip recorded, not sustained health.",
+      "issues": [
+        82,
+        128,
+        134
+      ],
+      "references": [
+        {
+          "source": "deepseek",
+          "locator": "packages/session/session-telemetry/src/coordinator.ts"
+        },
+        {
+          "source": "deepseek-telemetry",
+          "locator": "Static telemetry evidence"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AgentRunTrace.php",
+          "anchor": "function provider("
+        },
+        {
+          "path": "app/Services/AgentRunTrace.php",
+          "anchor": "function usage("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/provider-trace.test.cjs",
+          "anchor": "native tool rounds"
+        },
+        {
+          "path": "tests/run.php",
+          "anchor": "agent monitoring counts bounded outcomes without treating fallbacks as model success"
+        }
+      ],
+      "production": {
+        "observed_at": "2026-11-26",
+        "release": "88185be",
+        "evidence": "https://github.com/getwinharris/nebowellness_php_cms/issues/128#issuecomment-7195209644",
+        "scenario": "Actual Support fee lookup trace 45af97ef00fca6c9; no authenticated Enterprise or sustained provider acceptance."
+      }
+    },
+    {
+      "id": "harness-08",
+      "track": "harness",
+      "title": "Private history and CRM projections",
+      "status": "partial",
+      "acceptance": "Owner-only bounded history, export, notes, retention and owner live acceptance.",
+      "finding": "Private file-backed new transcripts, bounded owner metadata/export and explicit expired-file cleanup; historical remoteDB transcripts retained and source outages distinguished. Both actual agent fixtures and loopback legacy read tested; authenticated hosted acceptance remains pending. Retention and recent ordering validate stored timestamps independently of restored filesystem mtime; large inventory scans fail explicitly at bounded budget.",
+      "issues": [
+        134,
+        192
+      ],
+      "references": [
+        {
+          "source": "deepseek",
+          "locator": "docs/subsystems/session-telemetry.md"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AgentSessionService.php",
+          "anchor": "function recent("
+        },
+        {
+          "path": "app/Services/AgentSessionService.php",
+          "anchor": "function get("
+        },
+        {
+          "path": "app/Services/PrivateAgentJournalStore.php",
+          "anchor": "public function persist("
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/crm-integration.php",
+          "anchor": "Durable session readback"
+        },
+        {
+          "path": "tests/private-agent-journal.test.cjs",
+          "anchor": "private JSON journals are atomic"
+        }
+      ],
+      "production": null
+    },
+    {
+      "id": "harness-09",
+      "track": "harness",
+      "title": "Golden evaluations and regression gates",
+      "status": "partial",
+      "acceptance": "Versioned questions/expected evidence, multi-turn, failure, security and real surface comparisons.",
+      "finding": "Transport fixtures present; broader golden matrix and production acceptance missing.",
+      "issues": [
+        128,
+        82,
+        140
+      ],
+      "references": [
+        {
+          "source": "deepseek",
+          "locator": "packages/core/agent-loop/src/agent.ts"
+        }
+      ],
+      "source": [
+        {
+          "path": "tests/agent-harness.test.cjs",
+          "anchor": "completion harness correlates native calls"
+        },
+        {
+          "path": "tests/agent-session.test.cjs",
+          "anchor": "both chat routes"
+        }
+      ],
+      "tests": [],
+      "production": null
+    },
+    {
+      "id": "harness-10",
+      "track": "harness",
+      "title": "Task budget and interrupted recovery",
+      "status": "partial",
+      "acceptance": "Bounded loop, durable cancellation/checkpoints and safe resume.",
+      "finding": "Round and deadline bounds exist. Accepted-turn replay can retry a failed private archive write without new inference. A rollback starts a fresh conversation for file-backed sessions. Durable task checkpoints, cancellation and interrupted inference recovery remain missing.",
+      "issues": [
+        82,
+        134,
+        128,
+        192
+      ],
+      "references": [
+        {
+          "source": "deepseek",
+          "locator": "packages/core/agent-loop/src/inbox.ts"
+        }
+      ],
+      "source": [
+        {
+          "path": "app/Services/AiClient.php",
+          "anchor": "tool execution budget exhausted"
+        },
+        {
+          "path": "app/Services/AgentConversation.php",
+          "anchor": "function archiveRetrySnapshot("
+        },
+        {
+          "path": "app/Controllers/BaseController.php",
+          "anchor": "$chat->archiveRetrySnapshot($turnId)"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/agent-session.test.cjs",
+          "anchor": "Force a real filesystem failure"
+        },
+        {
+          "path": "tests/private-agent-journal.test.cjs",
+          "anchor": "new sessions cannot be resumed"
+        }
+      ],
+      "production": null
+    }
+  ],
+  "updates": [
+    {
+      "id": "141-baseline",
+      "date": "2026-11-26",
+      "issues": [
+        141
+      ],
+      "components": [
+        "cms-01",
+        "cms-02",
+        "cms-03",
+        "cms-04",
+        "cms-05",
+        "cms-06",
+        "cms-07",
+        "cms-08",
+        "cms-09",
+        "cms-10",
+        "cms-11",
+        "cms-12",
+        "cms-13",
+        "cms-14",
+        "cms-15",
+        "service-01",
+        "service-02",
+        "service-03",
+        "service-04",
+        "service-05",
+        "service-06",
+        "service-07",
+        "service-08",
+        "sitekit-01",
+        "sitekit-02",
+        "sitekit-03",
+        "sitekit-04",
+        "sitekit-05",
+        "sitekit-06",
+        "sitekit-07",
+        "mcp-01",
+        "mcp-02",
+        "mcp-03",
+        "mcp-04",
+        "mcp-05",
+        "mcp-06",
+        "a2ui-01",
+        "a2ui-02",
+        "a2ui-03",
+        "a2ui-04",
+        "a2ui-05",
+        "a2ui-06",
+        "completion-01",
+        "completion-02",
+        "completion-03",
+        "completion-04",
+        "completion-05",
+        "completion-06",
+        "completion-07",
+        "completion-08",
+        "completion-09",
+        "harness-01",
+        "harness-02",
+        "harness-03",
+        "harness-04",
+        "harness-05",
+        "harness-06",
+        "harness-07",
+        "harness-08",
+        "harness-09",
+        "harness-10"
+      ],
+      "summary": "Initial source-backed baseline after PR #139; archived REA evidence and read-only bapX reference. Partial/missing count zero. General commerce parity excluded."
+    },
+    {
+      "id": "140-editorial",
+      "date": "2026-11-26",
+      "issues": [
+        140
+      ],
+      "components": [
+        "cms-15",
+        "completion-07"
+      ],
+      "summary": "Reproduced static draft endpoint with zero provider calls, replaced it with actual completed model responses and reviewed proposals. Loopback route tests cover compatible and Google finish states, auth/CSRF, outage, links/images, Enterprise fields; Chrome synthetic UI at 1440/375/390 verifies apply/discard and stale edit protection. Live owner acceptance remains separate."
+    },
+    {
+      "id": "138-release-identity",
+      "date": "2026-11-26",
+      "issues": [
+        138
+      ],
+      "components": [
+        "cms-13"
+      ],
+      "summary": "Inspected original WordPress Site Health source against archived REA digest; recorded concrete native contract. Implemented bounded deployed-source fingerprint and optional Git metadata, local CLI verification, red/green and actual HTTP fixtures. cms-13 stays partial because scheduler and complete system health are not implemented. Production evidence remains separate."
+    },
+    {
+      "id": "82-pinned-provider-diagnostics",
+      "date": "2026-11-26",
+      "issues": [
+        82,
+        128
+      ],
+      "components": [
+        "completion-08"
+      ],
+      "summary": "Read exact reference provider diagnostic source and preserved hashes. Replaced false HTTP/nonempty success with pinned text and synthetic native tool challenges; shared provider transport, no business access or routing mutations. Red/green loopback CLI and owner POST fixtures, isolated Chrome desktop/mobile passed. External model and live authenticated acceptance remain separate; no provider capability or cooldown claims."
+    },
+    {
+      "id": "146-native-rea-skills",
+      "date": "2026-11-26",
+      "issues": [
+        146,
+        141
+      ],
+      "components": [],
+      "summary": "Pinned both official skill collections and added one native reconstruction guide per original, 22 adaptations total. Preserved GPL notices and inert exact reference bytes; supplementary REA graph covers nine previously missing archive members. Catalog validation, native skill routing and private developer-only access. No product capability promoted or scope changed; implementation progress remains independent of research."
+    },
+    {
+      "id": "148-first-native-ability",
+      "date": "2026-11-26",
+      "issues": [
+        148,
+        128
+      ],
+      "components": [
+        "mcp-01",
+        "mcp-05"
+      ],
+      "summary": "Selected native REA audit/design/implementation/verification skills and verified pinned ability source hashes. Migrated first existing read capability to typed native catalogue with strict bounded output and explicit missing-settings failure; no new external tool exposure. Both rows remain partial pending broader migration and external execution acceptance. Added continuous verified delivery and next-step reporting policy."
+    },
+    {
+      "id": "150-public-clinic-abilities",
+      "date": "2026-11-26",
+      "issues": [
+        150,
+        148,
+        128
+      ],
+      "components": [
+        "mcp-01",
+        "mcp-05"
+      ],
+      "summary": "Continued next clear issue loop using native REA audit and shared-domain skills. Migrated published practitioner/programme lists and exact detail to typed catalogue with strict input/output, source checks, publication and module recheck. Representative MariaDB and loopback tests; external transport and remaining legacy tools still partial."
+    },
+    {
+      "id": "152-private-developer-maps",
+      "date": "2026-11-26",
+      "issues": [
+        152,
+        141
+      ],
+      "components": [],
+      "summary": "Developer-only map/index relocation, canonical generator and CLI output/validation paths, native REA skill discovery, retired duplicate task/objective commands and public path denial. No business-agent tools, runtime data, tracked capability scope or implementation status changed."
+    },
+    {
+      "id": "154-typed-knowledge-search",
+      "date": "2026-11-26",
+      "issues": [
+        154,
+        128
+      ],
+      "components": [
+        "mcp-01",
+        "mcp-05",
+        "harness-02"
+      ],
+      "summary": "Migrated both public lexical retrieval abilities using pinned REA domain/validation contracts. Stable typed output and Unicode ranking, strict blog filtering, absent/unreadable data fails closed and no directory creation on read. Red/green fixture and isolated DB test coverage; six of 18 migrated, wider catalogue/knowledge and external transport remain partial."
+    },
+    {
+      "id": "156-typed-owner-operations",
+      "date": "2026-11-26",
+      "issues": [
+        156,
+        128
+      ],
+      "components": [
+        "mcp-01",
+        "mcp-05"
+      ],
+      "summary": "Continued source-derived ability migration with five owner-only reads and domain projections. Stable aggregate outputs and explicit rolling period, no private ticket identity or content; INR minor-unit stored order totals not captured revenue. Scope/module validation, optional input and seeded MariaDB tests. Eleven of 18 migrated, wider catalogue and external acceptance still partial."
+    },
+    {
+      "id": "158-typed-existing-commerce",
+      "date": "2026-11-26",
+      "issues": [
+        158,
+        128
+      ],
+      "components": [
+        "mcp-01",
+        "mcp-05"
+      ],
+      "summary": "Migrated six existing commerce reads with strict owner/module gates and bounded schemas. Exact stored INR totals and actual coupon diagnostic inputs, no invented cart or new commerce scope. Seventeen of 18 migrated; external execution and session context remain incomplete."
+    },
+    {
+      "id": "160-typed-session-context",
+      "date": "2026-11-26",
+      "issues": [
+        160,
+        128
+      ],
+      "components": [
+        "mcp-01",
+        "mcp-05"
+      ],
+      "summary": "Completed the 18-name internal typed native catalogue, replacing the final legacy dispatch with a trusted support-only session loader and explicit owned/public projections. Scoped discovery and invocation, bounded schemas and isolated cross-account/module verification. External execution acceptance remains partial."
+    },
+    {
+      "id": "162-scoped-mcp-read-transport",
+      "date": "2026-11-26",
+      "issues": [
+        162,
+        128
+      ],
+      "components": [
+        "mcp-02",
+        "mcp-03",
+        "mcp-04",
+        "mcp-05"
+      ],
+      "summary": "Add published-read-only external MCP transport and independently revocable expiring bearer grants. Modern pinned protocol subset; no legacy/OAuth/live-client acceptance claim. Existing registry owns tool schemas and execution."
+    },
+    {
+      "id": "164-standalone-cms-identity",
+      "date": "2026-11-26",
+      "issues": [
+        164,
+        121,
+        125
+      ],
+      "components": [],
+      "scope_change": "Owner separates bapXcms service-first CMS/CRM from the commerce-led bapXphpAiBackend; retail runtime retirement replaces preserve-existing-shop direction. Existing 61 scoped acceptance units remain unchanged; configurable ERP extensions need separately scoped contracts.",
+      "summary": "Rename the project-owned CLI, developer skill and all active generator/validation/workflow references to bapXcms. Record repository comparison and independent product boundary. Preserve archived source bytes, historical review entries, service payments and production data. Retail runtime retirement follows in a separate change; no coverage increase."
+    },
+    {
+      "id": "165-retire-retail-runtime",
+      "date": "2026-11-26",
+      "issues": [
+        165,
+        164
+      ],
+      "components": [
+        "mcp-01",
+        "mcp-05"
+      ],
+      "summary": "Remove 31 retail routes, six internal retail ability definitions and retail-specific CLI entrypoints, permanently retire shop module flag, and retain verified service payment paths plus protected historical receipts. Regression fixtures verify stale flags cannot reactivate retail. Historical REA evidence and database collections remain; physical archival cleanup is separate."
+    },
+    {
+      "id": "165-preserve-owner-report-grounding",
+      "date": "2026-11-26",
+      "issues": [
+        165,
+        128
+      ],
+      "components": [
+        "mcp-05"
+      ],
+      "summary": "Review correction: retain a service-only native evidence group for owner operational reports and dashboards. Direct guessed counts and unrelated retrieval cannot satisfy the report gate; no retail tools reintroduced. Synthetic trace and loopback route regressions. No capability coverage increase."
+    },
+    {
+      "id": "167-native-a2ui-catalog",
+      "date": "2026-11-26",
+      "issues": [
+        167,
+        128,
+        125
+      ],
+      "components": [
+        "a2ui-02"
+      ],
+      "summary": "Native versioned catalog and scoped read ability metadata foundation; strict literal component validation tests. No renderer functions, protocol lifecycle, runtime negotiation or live acceptance yet; partial only."
+    },
+    {
+      "id": "167-native-a2ui-readonly-snapshot",
+      "date": "2026-11-26",
+      "issues": [
+        167,
+        128,
+        125
+      ],
+      "components": [
+        "a2ui-01",
+        "a2ui-02",
+        "a2ui-03",
+        "a2ui-05",
+        "a2ui-06"
+      ],
+      "summary": "Both chat routes project actual successful scoped native read results into one bounded A2UI 1.0 literal createSurface snapshot, validated again by shared DOM renderer. Text remains visible; no persistence/replay, mutation, dynamic binding, negotiation or production claim. Synthetic route, adversarial renderer and six desktop/mobile Chromium fixture scenarios passed; coverage remains partial."
+    },
+    {
+      "id": "170-safe-brand-assets",
+      "date": "2026-11-26",
+      "issues": [
+        170,
+        125,
+        121
+      ],
+      "components": [
+        "cms-07"
+      ],
+      "summary": "Harden existing appearance editing before reusable CMS profile work. Validate actual bounded raster uploads before storage, immutable image names, local/public path restrictions, stored color validation, contrast-safe explicit reset, narrow settings patch. New SVG uploads intentionally unsupported; existing artwork remains unchanged. Synthetic real multipart and palette tests; no production mutation or coverage increase."
+    },
+    {
+      "id": "170-review-revision-safe-appearance",
+      "date": "2026-11-26",
+      "issues": [
+        170,
+        125,
+        121
+      ],
+      "components": [
+        "cms-07"
+      ],
+      "summary": "Address PR #171 review findings: canonical revision guard, row-locked settings patches, full image decoding including each accepted ICO frame, transactional staging cleanup, media inventory and reference-aware archive, accurate persistence feedback, and real-route disposable database integration. Preserve old files by design; reject new SVG/DIB and fail closed without GD. No capability completion claim."
+    },
+    {
+      "id": "172-versioned-site-profile",
+      "date": "2026-11-26",
+      "issues": [
+        172,
+        125,
+        121
+      ],
+      "components": [
+        "cms-07",
+        "cms-11"
+      ],
+      "summary": "Native reference-derived owner identity contract with saved private draft, preview, explicit publish and previous-version restore; current revision gates, validated complete public projection, contact/SEO/discovery/manifest wiring, existing appearance/phone settings reused. Two synthetic identity and 12 Chromium fixture scenarios. Actual owner route MariaDB test in CI; navigation ordering, policies/page content, PWA icon generation and generic installer remain separate. No live business settings mutation or coverage completion claim."
+    },
+    {
+      "id": "174-published-identity-ability",
+      "date": "2026-11-26",
+      "issues": [
+        174,
+        125,
+        128
+      ],
+      "components": [
+        "mcp-01",
+        "mcp-02",
+        "mcp-05",
+        "a2ui-01",
+        "harness-03",
+        "cms-07"
+      ],
+      "summary": "Shared parameterless public identity read through native registry, authorized MCP and both agents; strict canonical projection excludes draft/history/admin/private settings, validates explicit contact evidence and renders bounded A2UI card. Synthetic unit and route fixtures plus real MariaDB/MCP and loopback provider acceptance in CI. No scope expansion to writes or production grant issuance; no coverage increase claimed."
+    },
+    {
+      "id": "176-native-typed-pages",
+      "date": "2026-11-26",
+      "issues": [
+        176,
+        125,
+        121
+      ],
+      "components": [
+        "cms-03",
+        "cms-06"
+      ],
+      "summary": "Native data-only page and section registry, insert-only slug reservation, locked revision lifecycle, saved owner preview, shared public renderer, sitemap projection and passing adversarial/unit and six Chromium fixture scenarios, and real-route database acceptance fixture. New schema requires explicit deployment initialization. Existing pages, dynamic sections, shared forms, navigation, autosave and agent mutations remain separate; no coverage increase claimed."
+    },
+    {
+      "id": "178-cms-schema-readiness",
+      "date": "2026-11-26",
+      "issues": [
+        178,
+        176,
+        125
+      ],
+      "components": [
+        "cms-06",
+        "cms-08"
+      ],
+      "summary": "Live rollout exposed missing cms_pages schema (sitemap 503). Confirm absence using database metadata; existing sitemap and media reference scan remain usable, unknown authored pages 404; database outages still fail closed. Owner-only CSRF/confirmation-protected idempotent initialization on serving installation, no production content changes. Disposable database tests cover setup, denial, preserved records and existing references."
+    },
+    {
+      "id": "180-cms-media-boundary",
+      "date": "2026-11-27",
+      "issues": [
+        180,
+        178,
+        176,
+        125,
+        85
+      ],
+      "components": [
+        "cms-06",
+        "cms-08"
+      ],
+      "summary": "Address late review with actual schema read and exact missing-table classification, configured owner-confirmed initialization, shared serving DB lock for native page edits and reversible media archive, active managed-reference validation and real existing sitemap/reference assertions. Disposable bridge and concurrent DB integration cover read errors, setup, archival and page revision behavior. No production migration or content mutation; legacy non-CMS writers remain outside lock."
+    },
+    {
+      "id": "182-contact-grounding-phrasing",
+      "date": "2026-11-27",
+      "issues": [
+        182,
+        174,
+        128
+      ],
+      "components": [
+        "harness-03"
+      ],
+      "summary": "Late review of #175 found ordinary business email bypass. Share explicit public contact intent categories between tool evidence and concrete answer validation; reject wrong/missing observed email or international number, preserve private/general model questions. Unit and both agent route fixtures, no new tool grant or provider change."
+    },
+    {
+      "id": "184-live-service-sections",
+      "date": "2026-11-27",
+      "issues": [
+        184,
+        125,
+        121
+      ],
+      "components": [
+        "cms-06"
+      ],
+      "summary": "Add reusable live programme/team/consultation-fee section types, bounded display counts and shared owner/public rendering from existing typed published abilities. Disabled/empty/unavailable explicit, no private records, no duplicate business catalogue or booking action. Unit, responsive fixture and actual MariaDB route tests; no production publication or coverage increase claim."
+    },
+    {
+      "id": "186-remote-contract-ci",
+      "date": "2026-11-27",
+      "issues": [
+        186,
+        141
+      ],
+      "components": [],
+      "summary": "Owner-directed storage/testing correction: existing remoteDB business records and JSON-compatible schemas remain authoritative; explicit remote-only development bypasses local SQL probe, rejects self endpoint and invalid remote row envelopes. Default CI no MariaDB container; disposable JSON loopback contract tests for client transport, canonical collection revision writes and native page lifecycle. Historic direct-engine tests retained but not rerun; engine-specific coverage not replaced or claimed. Private flat-file agent archive migration remains separate. No production migration or REA capability promotion."
+    },
+    {
+      "id": "188-native-pagespeed",
+      "date": "2026-11-27",
+      "issues": [
+        188,
+        65,
+        141
+      ],
+      "components": [
+        "sitekit-05"
+      ],
+      "summary": "Implement source-pinned PageSpeed native mobile/desktop read with fixed public targets, validated Lighthouse and separate real-user scope, explicit error/cache states and owner/CSRF. Synthetic provider and actual denial-route tests plus three responsive fixtures passed. No external paid dependency, new database engine, business schema or customer mutation. Live authorized Google result separate."
+    },
+    {
+      "id": "190-markdown-publication",
+      "date": "2026-11-27",
+      "issues": [
+        190,
+        125,
+        141
+      ],
+      "components": [
+        "cms-05"
+      ],
+      "summary": "Source-pinned WordPress future publication checks reconstructed as read-time Markdown eligibility, admin and CLI reports, hidden flag preservation, validated atomic saves, private raw source routes, and no scheduled newsletter dispatch. Isolated date boundary/public route/agent article tests. General durable scheduler and timed CMS page publication remain partial; no database engine, production content mutation or completion promotion."
+    },
+    {
+      "id": "195-markdown-revision-history",
+      "date": "2026-11-27",
+      "issues": [
+        195,
+        125,
+        140
+      ],
+      "components": [
+        "cms-03",
+        "cms-04"
+      ],
+      "summary": "Verified pinned WordPress revision and post editor members; native Markdown exact-byte history in private directory, cooperative lock, revision-checked create/edit/toggle/delete, explicit content comparison and restore retaining current visibility/date/category/type. Guard native CLI writers and agent hidden create-only drafts. Isolated concurrent and actual route tests plus three responsive view fixtures passed. No database engine or production content changes; autosave, deleted-content recovery, full CMS page history and hosted acceptance remain separate."
+    },
+    {
+      "id": "195-editor-reset-and-private-writes",
+      "date": "2026-12-22",
+      "issues": [
+        195,
+        140
+      ],
+      "components": [
+        "cms-03",
+        "cms-04"
+      ],
+      "summary": "Review fixes in AdminController, BlogRevisionStore, blog-image and assets/blog-editor.js. Isolate campaign and blog module guards, publish new files without replacing existing bytes, and reset create-only fields. tests/blog-revision.test.cjs and tests/browser/blog-revisions.cjs cover collisions and edit cancellation. No coverage promotion or hosted write claim."
+    },
+    {
+      "id": "192-private-agent-journals",
+      "date": "2026-11-27",
+      "issues": [
+        192,
+        134,
+        186
+      ],
+      "components": [
+        "harness-05",
+        "harness-08"
+      ],
+      "summary": "Private v2 JSON archive outside document root for newly started authorized conversations; bounded event projection, identity binding, lock/atomic write, replay deduplication, expiry and explicit file-only cleanup. Existing in-flight v1 archives retain authority until reset; historic remoteDB records are neither copied nor deleted. Both real chat fixture paths and legacy remoteDB wire contract tested; no local database server. Hosted write permissions, authenticated owner acceptance and incremental interrupted-turn checkpoints remain separate; no coverage promotion."
+    },
+    {
+      "id": "192-journal-replay-recovery",
+      "date": "2026-11-27",
+      "issues": [
+        192,
+        134
+      ],
+      "components": [
+        "harness-05"
+      ],
+      "summary": "Resolve PR #193 review: cached turns preserve archive status; authorized failed persistence retries on replay without provider calls or new sharing permission. Both real route fixtures reproduce unsafe directory mode, failed replay, restored permission, exactly one archived turn and stable saved replay. No new database or production mutation."
+    },
+    {
+      "id": "192-journal-replay-consent-fence",
+      "date": "2026-11-27",
+      "issues": [
+        192,
+        134
+      ],
+      "components": [
+        "harness-05",
+        "harness-08"
+      ],
+      "summary": "Self-review narrowed archive retry to the exact originally authorized v2 event references, retained within the bounded replay window. Later unshared Support turns cannot be archived by a failed older retry; v1 full-record retry is disabled to avoid overwriting subsequent remoteDB state. Existing failure status remains visible. Real chat route regression added."
+    },
+    {
+      "id": "192-journal-retention-timestamps",
+      "date": "2026-11-27",
+      "issues": [
+        192,
+        134
+      ],
+      "components": [
+        "harness-08"
+      ],
+      "summary": "Address Codex review: private journal listing and confirmed cleanup classify records by validated updated_at rather than filesystem mtime, including restored backups. Candidate scan is bounded and completes before cleanup deletes any; expired copied record and current backdated-mtime fixture verify behavior. Very large inventory pagination remains separate."
+    },
+    {
+      "id": "192-journal-cleanup-rollback",
+      "date": "2026-12-22",
+      "issues": [
+        192,
+        134
+      ],
+      "components": [
+        "harness-05",
+        "harness-08",
+        "harness-10"
+      ],
+      "summary": "Separate the PHP session format for new file-backed conversations so a pre-file rollback cannot rearchive their messages in remoteDB. Preserve active v1 identity. Audit the actual removal count and completion flag after a partially failed owner cleanup. Synthetic route coverage includes authorization, confirmation, CSRF, interruption and retry. No coverage promotion, remote deletion or claim of hosted acceptance."
+    },
+    {
+      "id": "197-198-programme-workplace-visuals",
+      "date": "2026-12-22",
+      "issues": [
+        197,
+        198,
+        101
+      ],
+      "components": [
+        "service-01"
+      ],
+      "summary": "Apply rea-wp-patterns to existing public home programme artwork and Workplace wellness. views/partials/care-icon.php uses the service area and published slug without changing persisted data. tests/run.php verifies distinct icons, fallback and two remaining figures. Synthetic browser checks cover 375, 390, 743, 744 and desktop. No coverage change or owner content migration."
+    },
+    {
+      "id": "85-owner-workspace-navigation",
+      "date": "2026-12-22",
+      "issues": [
+        85,
+        121
+      ],
+      "components": [
+        "cms-07",
+        "cms-12"
+      ],
+      "summary": "views/layouts/admin.php, dashboard, media and assets/admin-navigation.js use exact current paths, gated destinations and accessible narrow controls. tests/run.php checks routed destinations and retired links. Synthetic Chromium covered owner GET pages and media states. No media removal, permission change, persistence or capability promotion."
+    },
+    {
+      "id": "121-isolated-installations",
+      "date": "2026-12-22",
+      "issues": [
+        121,
+        125,
+        141
+      ],
+      "components": [
+        "cms-07",
+        "cms-13"
+      ],
+      "summary": "Use rea-blueprint and rea-wp-block-themes for source-only installations. SiteProfileService and public views isolate business identity, documents, article storage, contact and programme fallbacks. Test synthetic profiles, responsive templates and source archive exclusions via tests/run.php and tests/fork-setup.test.cjs. No new database or data migration. Reference installation remains separate and direct Git history distribution is excluded from acceptance."
+    },
+    {
+      "id": "85-media-selection",
+      "date": "2026-12-22",
+      "issues": [
+        85
+      ],
+      "components": [
+        "cms-08",
+        "cms-09",
+        "cms-14"
+      ],
+      "summary": "Keep the selection toolbar visible with only bundled assets. views/admin/media.php and assets/media-selection.js allow link copying for protected files without submitting their IDs. tests/browser/media-selection.cjs checks copy, reset, archive and restore form payloads. No physical deletion, hosted record mutation or capability promotion."
+    },
+    {
+      "id": "199-cashfree-programme-pricing",
+      "date": "2026-12-22",
+      "issues": [
+        199,
+        63,
+        123
+      ],
+      "components": [
+        "service-02",
+        "service-05",
+        "service-06",
+        "service-07"
+      ],
+      "summary": "Add default-off programme pricing and signed-in quote snapshots, protected owner Cashfree settings, approval checks, hosted checkout, verified returns and repeat-safe signed notifications. Cover simulated transport, environment changes, immutable offers, missing private keys, conflicting saves and isolated browser checkout. See the Cashfree service payments contract. Merchant settlement, serving database locking and delivery remain unverified."
+    },
+    {
+      "id": "167-native-chat-presentations",
+      "date": "2026-12-22",
+      "issues": [
+        167,
+        128,
+        82
+      ],
+      "components": [
+        "a2ui-01",
+        "a2ui-05",
+        "a2ui-06",
+        "harness-02"
+      ],
+      "summary": "Improve Enterprise and Support responsive conversations, read-only catalog results, source links, navigation, draft retention, keyboard recovery, consent and archive status. Run tests/browser/a2ui-readonly.cjs and support-chat tests. Synthetic interactions do not establish provider availability, live reply quality or ticket delivery. No permission or protocol expansion."
+    },
+    {
+      "id": "201-published-discovery",
+      "date": "2026-12-22",
+      "issues": [
+        201
+      ],
+      "components": [
+        "cms-07",
+        "service-01",
+        "mcp-02"
+      ],
+      "summary": "Add canonical robots and public assistant guidance from published site projections. Reuse directory and sitemap sources, document existing read limits, check strict module results and unavailable sources with loopback fixtures. No new grants, booking writes or crawler ranking claim."
+    },
+    {
+      "id": "199-hosted-key-preflight",
+      "date": "2026-12-22",
+      "issues": [
+        199
+      ],
+      "components": [
+        "service-06",
+        "service-07"
+      ],
+      "summary": "Version new protected payment envelopes with OpenSSL authenticated encryption, read prior Sodium envelopes unchanged, preflight private storage without credentials, verify persisted revisions and report bounded failures. Browser and extension-isolation checks precede live owner acceptance."
+    },
+    {
+      "id": "121-owner-form-action-integrity",
+      "date": "2026-12-22",
+      "issues": [
+        121,
+        85,
+        101,
+        167
+      ],
+      "components": [
+        "cms-07",
+        "cms-11",
+        "a2ui-05",
+        "a2ui-06"
+      ],
+      "summary": "Keep named owner form submit actions during native serialization and lock duplicate submits. Use the published logo fallback and font-independent navigation controls. Preserve Support reading position and keep Enterprise usable without the optional timer. Exercise actual profile, CMS, appearance and Cashfree forms as well as both rendered chat templates."
+    },
+    {
+      "id": "202-public-read-discovery",
+      "date": "2026-12-22",
+      "issues": [
+        202,
+        203,
+        201
+      ],
+      "components": [
+        "mcp-01",
+        "mcp-02",
+        "mcp-03",
+        "mcp-04",
+        "mcp-05",
+        "mcp-06",
+        "service-02"
+      ],
+      "summary": "Expose five allowlisted GET operations through the native public-http scope and OpenAPI, including published form definitions and optional price. Feature-detect read-only WebMCP, omit credentials, reject unsafe inputs and keep MCP grants scoped. Validate registered schemas and invocation in tests/public-webmcp.test.cjs plus the remote collection fixture. No external booking writes, customer delegation, slots, settlement or additional permissions claimed."
+    },
+    {
+      "id": "121-clean-archive-validation",
+      "date": "2026-12-22",
+      "issues": [
+        121,
+        202
+      ],
+      "components": [
+        "cms-07",
+        "mcp-02"
+      ],
+      "summary": "Isolate CLI validation from operator configuration and protect direct PHP test runs. Move the OpenAPI no-store header to the controller so contract rendering does not emit warnings. Check fresh source imports without credentials and document initial revision requirements and payment verification."
+    },
+    {
+      "id": "82-support-published-directory",
+      "date": "2026-12-22",
+      "issues": [
+        82,
+        128,
+        167
+      ],
+      "components": [
+        "a2ui-01",
+        "a2ui-05",
+        "a2ui-06"
+      ],
+      "summary": "Separate explicit, anonymous public directory reads from Support inference and ticket submission. Preserve drafts and retry identity, explain conflicts and reject unavailable replies. Verify with tests/browser/support-directory.cjs, tests/support-chat.test.cjs and the existing public GET contract. Actual provider reliability remains a separate acceptance check."
+    },
+    {
+      "id": "82-chat-routing-quality-gate",
+      "date": "2026-12-22",
+      "issues": [
+        82,
+        128
+      ],
+      "components": [
+        "completion-03",
+        "harness-09"
+      ],
+      "summary": "Validate cleaned answers and required current evidence before counting a model success. Keep failures scoped to each surface, discard prior tool results on model switch and label rejections with fixed codes. Both controllers exercised by tests/agent-failover.test.cjs including missing evidence on programme lists. Provider uptime remains independently verified."
+    },
+    {
+      "id": "123-campaign-visible-sections",
+      "date": "2026-12-22",
+      "issues": [
+        123,
+        125
+      ],
+      "components": [
+        "cms-02",
+        "cms-06",
+        "service-01",
+        "service-08"
+      ],
+      "summary": "Extend campaign Pages with optional ordered rich text and FAQ rows. Reuse CMS validation in CampaignPageService, the sanitized public overview for the revision-guarded owner preview, and visible-only text in ClinicKnowledgeService. Check the native lookup byte limit before upload or publication and keep matched terms in long excerpts. Verify in tests/run.php, tests/remote-collection-contract.cjs, tests/browser/campaign-details.cjs and tests/browser/cashfree-settings.cjs. Shared FAQ records and campaign revision history remain separate."
+    },
+    {
+      "id": "121-portable-discovery-index",
+      "date": "2026-12-22",
+      "issues": [
+        121
+      ],
+      "components": [
+        "cms-07"
+      ],
+      "summary": "Keep the generated knowledge index independent of installation host settings. KnowledgeGraphService records the remoteDB route and tests/run.php and CI compare generation under distinct synthetic hosts. The configured runtime and capability coverage are unchanged."
+    },
+    {
+      "id": "125-published-primary-menu",
+      "date": "2026-12-22",
+      "issues": [
+        121,
+        125
+      ],
+      "components": [
+        "cms-07",
+        "cms-11"
+      ],
+      "summary": "Extend the owner Site profile with independent revision-guarded menu drafts, confirmed publication and restore. Project only available typed targets into the public drawer and footer. Cover CSRF, visibility, stale edits, keyboard access and native fallback through tests/browser/site-navigation.cjs and tests/run.php. No stored menu is required for existing installations."
+    },
+    {
+      "id": "128-support-contact-review",
+      "date": "2026-12-22",
+      "issues": [
+        128,
+        134
+      ],
+      "components": [
+        "cms-07",
+        "a2ui-01",
+        "a2ui-05",
+        "a2ui-06"
+      ],
+      "summary": "Give the owner a Support-specific contact choice. Validate the approved topic and destination on explicit continuation, with a local review and a contact fallback. Test real loopback settings, permission and click checks in tests/browser/support-contacts.cjs and intercepted browser navigation in tests/browser/support-handoff.cjs. Native chat actions do not add model function RPC or confirm message delivery."
+    },
+    {
+      "id": "125-menu-settings-revisions",
+      "date": "2026-12-22",
+      "issues": [
+        125,
+        128
+      ],
+      "components": [
+        "cms-07",
+        "cms-11"
+      ],
+      "summary": "Use the canonical owner settings snapshot for revision checks across contact channels, consultation fees and the Foundation figure. Keep private navigation out of public form fields. Render section feedback even without scripts. Exercise drafts, saves, stale revisions and native validation in tests/browser/support-contacts.cjs. No scope or coverage change."
+    },
+    {
+      "id": "128-support-link-availability",
+      "date": "2026-12-22",
+      "issues": [
+        128,
+        167
+      ],
+      "components": [
+        "a2ui-01",
+        "a2ui-05",
+        "a2ui-06"
+      ],
+      "summary": "Filter current and restored navigation actions and citations in assets/support-chat.js from server-rendered module flags. Exercise custom menus, disabled modules and rejected automatic opens in tests/browser/support-sources.cjs. No new action, module or transport."
+    },
+    {
+      "id": "134-legacy-journal-projection",
+      "date": "2026-12-22",
+      "issues": [
+        134,
+        192
+      ],
+      "components": [
+        "harness-05",
+        "harness-08"
+      ],
+      "summary": "Bound read-only legacy session display and download in AgentSessionService and PrivateAgentJournalStore. Preserve allowlisted rejection metadata and old retries. Exercise role denial, oversized events and read-only compatibility in tests/private-agent-journal.test.cjs. No migration or historical data changes."
+    },
+    {
+      "id": "125-native-page-image-selection",
+      "date": "2026-12-22",
+      "issues": [
+        125,
+        85
+      ],
+      "components": [
+        "cms-06"
+      ],
+      "summary": "Select active local raster images in the native section editor with MediaService::pageImages and assets/cms-pages.js. Verify keyboard and touch, manual fallback, independent sections and draft isolation in tests/browser/cms-images.cjs. No change to publication or the shared media lock."
+    },
+    {
+      "id": "101-responsive-navigation",
+      "date": "2026-12-22",
+      "issues": [
+        101,
+        125
+      ],
+      "components": [
+        "cms-07",
+        "cms-11"
+      ],
+      "summary": "Share a native disclosure group across the public header, keep the no-script menu full width and close contact panels on focus exit. Verify phone-only layouts, keyboard traversal and decorative action arrows in tests/browser/site-navigation.cjs and tests/browser/site-profile.cjs. Published destinations and module gates are unchanged."
+    },
+    {
+      "id": "121-published-mail-identity",
+      "date": "2026-12-22",
+      "issues": [
+        121
+      ],
+      "components": [
+        "cms-07"
+      ],
+      "summary": "Use the published SiteProfileService name for outbound mail when no owner override exists. Verify legacy precedence, clearing, international display names, private drafts and unavailable profiles in tests/site-profile.test.cjs. Do not change mailboxes, credentials or delivery state."
+    },
+    {
+      "id": "125-reusable-programme-enquiries",
+      "date": "2026-12-22",
+      "issues": [
+        125,
+        121
+      ],
+      "components": [
+        "cms-06",
+        "service-02",
+        "service-08"
+      ],
+      "summary": "Bind enquiry_form sections to a stable published campaign ID. Share the public PHP form and session-scoped submission validation across pages. Require fresh programme terms and field definitions. Test multiple sections, hidden and missing sources, inert previews, scoped OTP and key changes in tests/browser/cms-forms.cjs and tests/cms-pages.test.cjs. No live test page or delivery."
+    },
+    {
+      "id": "167-collapsible-records-and-incomplete-turns",
+      "date": "2026-12-22",
+      "issues": [
+        167,
+        128,
+        82
+      ],
+      "components": [
+        "a2ui-01",
+        "a2ui-05",
+        "a2ui-06"
+      ],
+      "summary": "Both chat clients expose a native disclosure around validated read-only records. The owner UI rejects incomplete replies without displaying stale cards or source links. tests/browser/a2ui-readonly.cjs verifies keyboard, touch, no network on collapse, source access, malformed input, retry identity and draft preservation. No protocol or permission change."
+    },
+    {
+      "id": "121-support-installation-and-artwork",
+      "date": "2026-12-22",
+      "issues": [
+        121,
+        125
+      ],
+      "components": [
+        "cms-07",
+        "cms-11"
+      ],
+      "summary": "Isolate Support navigation by installation, honour live module and role gates, expose page-specific social metadata and remove inherited reference logo/favicon paths on independent sites. Exercise fresh, draft, published, custom and reference profiles in tests/site-profile.test.cjs. No settings migration or private data copied."
+    },
+    {
+      "id": "199-cashfree-owner-status",
+      "date": "2026-12-22",
+      "issues": [
+        199
+      ],
+      "components": [
+        "service-06",
+        "service-07"
+      ],
+      "summary": "Show saved environment and both write-only credential states separately. Exercise each status, replacement hints, explicit activation, rollback to Sandbox, unavailable storage and section-specific success and error feedback without scripts in tests/browser/cashfree-settings.cjs. Connection checks remain owner initiated. Merchant checkout, receipt delivery and settlement remain unverified."
+    },
+    {
+      "id": "121-independent-brand-setup-preview",
+      "date": "2026-12-22",
+      "issues": [
+        121,
+        125
+      ],
+      "components": [
+        "cms-07",
+        "cms-13"
+      ],
+      "summary": "Guide an authorized owner from a confirmed empty settings collection through the existing module save. Separate colour reset from artwork, preview local selections, preserve readable public actions and omit lost files from brand surfaces. tests/remote-collection-contract.cjs, tests/brand-assets.test.cjs, tests/site-profile.test.cjs and tests/browser/appearance.cjs cover first save, legacy refusal, missing images, palette contrast and isolated submissions. No new bootstrap account, schema or data migration."
+    },
+    {
+      "id": "234-admin-page-navigation",
+      "date": "2026-12-22",
+      "issues": [
+        234
+      ],
+      "components": [
+        "cms-01",
+        "cms-06",
+        "cms-14",
+        "harness-08"
+      ],
+      "summary": "Add native per-page shortcuts and focus targets to the existing owner shell. Keep list pagination client-side, test filtered and empty results, UTF-8 email previews, customer and ticket navigation, and editor keyboard controls. No new storage or server pagination."
+    },
+    {
+      "id": "233-customer-account-views",
+      "date": "2026-12-22",
+      "issues": [
+        233,
+        199
+      ],
+      "components": [
+        "service-07",
+        "cms-07"
+      ],
+      "summary": "Improve account navigation, auth feedback and payment form readability with responsive, printable historical receipts. Exercise the real routes with disposable identities and denied cross-account documents. No provider or settlement change."
+    },
+    {
+      "id": "101-public-reading-and-service-discovery",
+      "date": "2026-12-22",
+      "issues": [
+        101,
+        125
+      ],
+      "components": [
+        "cms-06",
+        "cms-11",
+        "service-01",
+        "service-03",
+        "service-04"
+      ],
+      "summary": "Clarify enquiry actions, link each catalogue card once, retain a published fee summary, scope OTP guidance to each form and improve reading navigation, contrast and recovery links. No authorization, payment or publication changes."
+    },
+    {
+      "id": "238-enquiry-auth-return",
+      "date": "2026-12-22",
+      "issues": [
+        238,
+        64
+      ],
+      "components": [
+        "service-03",
+        "service-05"
+      ],
+      "summary": "Return customers to a unique published programme via the existing authentication routes and one-time OAuth transaction. Tests cover script-free sign-in, retries, two tabs, module and publication changes and owner defaults. No change to submission, settlement or Google identity approval."
+    },
+    {
+      "id": "239-currency-and-named-fee-checks",
+      "date": "2026-12-22",
+      "issues": [
+        239,
+        128
+      ],
+      "components": [
+        "service-04",
+        "harness-03"
+      ],
+      "summary": "Render explicit currencies in Contact, CMS and programme editors. ConsultationFeeService and tests/run.php check named fees on both agent paths. tests/browser/cashfree-settings.cjs campaign exercises price selection and toggles. No settlement or provider reliability claim."
+    },
+    {
+      "id": "121-independent-content-cli",
+      "date": "2026-12-22",
+      "issues": [
+        121
+      ],
+      "components": [
+        "cms-01",
+        "cms-07"
+      ],
+      "summary": "CLI article and customer guide commands resolve installation-owned Markdown through SiteProfileService and BlogService. tests/blog-cli-installation.test.cjs checks same-slug draft isolation, missing directories, linked paths and help-category restrictions without changing publishing permissions."
+    },
+    {
+      "id": "128-grounded-fee-claims",
+      "date": "2026-12-22",
+      "issues": [
+        128,
+        82
+      ],
+      "components": [
+        "harness-03",
+        "a2ui-01"
+      ],
+      "summary": "Separate retrieved programme prices from consultation fees in ConsultationFeeService. Project currency codes in A2uiCatalogService and guide both agents to use displayed units. tests/run.php covers independent evidence, conflicting units and card projection. Provider availability remains open."
+    },
+    {
+      "id": "244-site-media-library",
+      "date": "2026-12-22",
+      "issues": [
+        244,
+        85
+      ],
+      "components": [
+        "cms-08",
+        "cms-06"
+      ],
+      "summary": "MediaService discovers site artwork and preserves original links through separate reversible visibility records. The remote collection contract checks archive and restore on a disposable tree. Media selection and library browser suites cover filters, preview, keyboard, native controls and protected uploads."
+    },
+    {
+      "id": "167-owner-conversation-workspace",
+      "date": "2026-12-22",
+      "issues": [
+        167,
+        245,
+        128
+      ],
+      "components": [
+        "a2ui-01",
+        "a2ui-05"
+      ],
+      "summary": "Rework views/admin/agent.php, assets/admin-agent.js, agent-traces.js and band.css around one conversation, editable tasks and a keyboard-accessible attachment palette. Tests in tests/browser/agent-workspace.cjs and a2ui-readonly.cjs exercise restoration, module gates, reply focus and provider failure. No new model permissions or durable thread selection. Live provider and device acceptance remain separate."
+    },
+    {
+      "id": "203-form-and-client-parity",
+      "date": "2026-12-22",
+      "issues": [
+        203,
+        202,
+        128
+      ],
+      "components": [
+        "mcp-01",
+        "mcp-02",
+        "mcp-03",
+        "mcp-04",
+        "mcp-05"
+      ],
+      "summary": "Share all five browser reads through NativeAbilityRegistry with both agents and authorized MCP. Test scoped programme form handoffs, unrelated evidence rejection, dual protocol discovery and delegated reads using tests/mcp-http.test.cjs, tests/fixtures/public-webmcp.php and chat contract tests. Use a verified form summary built from observed fields and fee only. Reject unobserved links and unsupported answers in both agent-failover fixtures. No new write capabilities. Live authenticated external client and provider reliability remain open."
+    },
+    {
+      "id": "248-admin-workspace",
+      "date": "2026-12-22",
+      "issues": [
+        248,
+        245
+      ],
+      "components": [
+        "cms-14",
+        "a2ui-01"
+      ],
+      "summary": "Grouped the owner workspace by task and raised Enterprise Agent beside Dashboard. Native disclosures, keyboard finder ordering, mobile focus, optional modules, responsive controls and all static destinations are exercised by tests/browser/admin-navigation.cjs. No new abilities or server pagination inferred."
+    },
+    {
+      "id": "199-service-acknowledgement",
+      "date": "2026-12-22",
+      "issues": [
+        199,
+        63
+      ],
+      "components": [
+        "service-07",
+        "service-06"
+      ],
+      "summary": "Private printable capture receipt, distinct payment and schedule states and same-order resume. Browser checkout mode exercises the real router with a local SDK, provider and loopback storage. Full live capture and delivery remain open."
+    },
+    {
+      "id": "121-independent-practice-export",
+      "date": "2026-12-22",
+      "issues": [
+        121,
+        245
+      ],
+      "components": [
+        "cms-07",
+        "cms-15",
+        "cms-13"
+      ],
+      "summary": "A fresh committed-source export excludes operator records, branding, media, articles and credentials. The independent marker controls content discovery and release identity. Subjects follow publication, and blog prompts no longer name the reference practice. Tests cover two synthetic profiles plus an unconfigured installation. Real onboarding and operator-specific records still require separate configuration."
+    },
+    {
+      "id": "128-chat-published-reads",
+      "date": "2026-12-22",
+      "issues": [
+        128,
+        167,
+        203,
+        82
+      ],
+      "components": [
+        "a2ui-01",
+        "mcp-05",
+        "harness-02"
+      ],
+      "summary": "Both PHP chat surfaces now have a shared directory for explicit published tool reads. The client omits credentials, keeps drafts, validates public handoffs and reveals delayed replies on return. Tests cover guest, customer and owner as well as unsupported scripts, modules, invalid links and outages. No new private scope or write access. Model availability remains independently tracked."
+    },
+    {
+      "id": "245-release-browser",
+      "date": "2026-12-22",
+      "issues": [
+        245,
+        248,
+        121
+      ],
+      "components": [
+        "cms-14",
+        "mcp-05",
+        "service-06"
+      ],
+      "summary": "Six isolated release browser scenarios cover navigation, both chats, protected and archived media, and checkout. Extended groups keep 22 standalone scripts and seven router modes runnable from committed source. Repeated 768/769 transitions test retained navigation and outside focus. Isolated response doubles do not certify a live provider."
+    },
+    {
+      "id": "245-owner-settings",
+      "date": "2026-12-22",
+      "issues": [
+        245,
+        199,
+        121
+      ],
+      "components": [
+        "cms-07",
+        "service-06"
+      ],
+      "summary": "Focus Integrations and Settings by task, preserve credentials and shared form validation, and expose profile groups without scripting. Verify through tests/browser/owner-focus.cjs with real templates and isolated data. No new stored fields or merchant settlement claim."
+    },
+    {
+      "id": "245-customer-access",
+      "date": "2026-12-22",
+      "issues": [
+        245,
+        238,
+        66
+      ],
+      "components": [
+        "cms-07",
+        "service-05",
+        "service-06"
+      ],
+      "summary": "Shared profile-coloured account artwork and navigation, customer-only therapy access, password visibility and matching registration/reset validation. Browser checks in customer-pages.cjs and programme-auth.cjs cover synthetic sign-in, returns, account isolation and receipts. No change to payment execution or existing login credentials."
+    },
+    {
+      "id": "245-public-journeys",
+      "date": "2026-12-22",
+      "issues": [
+        101,
+        245,
+        199
+      ],
+      "components": [
+        "cms-11",
+        "service-01",
+        "service-04",
+        "service-06"
+      ],
+      "summary": "Add a native public service list and catalogue facts from published campaigns, matched to programme details and the enquiry. Improve navigation, fee discovery and reading order. Validate published and disabled states in tests/browser/public-reading.cjs. No changes to payment or booking writes."
+    },
+    {
+      "id": "128-owner-reports",
+      "date": "2026-12-22",
+      "issues": [
+        128,
+        82,
+        245
+      ],
+      "components": [
+        "mcp-01",
+        "mcp-05",
+        "a2ui-06"
+      ],
+      "summary": "Expose four fixed registry-backed numeric reads to authenticated owners through the existing admin agent POST. Align support counts with the inbox. Test actual routing and denial in owner-report-routes.cjs and the browser dialog in agent-workspace.cjs. No transport expansion, new model capability or provider reliability claim."
+    },
+    {
+      "id": "114-team-portraits",
+      "date": "2026-12-22",
+      "issues": [
+        114,
+        101,
+        245
+      ],
+      "components": [
+        "cms-07",
+        "cms-08"
+      ],
+      "summary": "Reviewed the homepage practitioner selector in views/public/home.php, assets/team-showcase.js and assets/css/band.css. tests/browser/team-showcase.cjs exercises mixed CMS photos and initials, profile links, responsive layout, keyboard navigation and script-free access. No capability score or schema change. Check the deployed photos separately under #114."
+    },
+    {
+      "id": "260-durable-media",
+      "date": "2026-12-22",
+      "issues": [
+        260,
+        114,
+        245
+      ],
+      "components": [
+        "cms-07",
+        "cms-08"
+      ],
+      "summary": "ManagedMediaStore protects newly uploaded library rasters across replacement of the release directory. MediaService and the front controller resolve preserved bytes. tests/managed-media.test.cjs covers isolation, invalid files and checkout replacement. Legacy media backups and live hosting verification remain separate. No scope or coverage change."
+    },
+    {
+      "id": "101-public-scroll-footer",
+      "date": "2026-12-22",
+      "issues": [
+        101,
+        245
+      ],
+      "components": [
+        "cms-07",
+        "cms-08"
+      ],
+      "summary": "Reviewed shared public layout, named social icons, reading progress and reversible image motion. tests/browser/public-reading.cjs and its synthetic fixture cover configured and empty channels, keyboard, legal links and script-free return to top. No transport, permission, schema or coverage change. Verify deployed motion and layout in the browser."
+    },
+    {
+      "id": "264-menu-graph-coverage",
+      "date": "2026-12-23",
+      "issues": [
+        264,
+        245
+      ],
+      "components": [
+        "cms-07",
+        "cms-13"
+      ],
+      "summary": "Trace menu paths to GET routes and shared services to their callers. Cover role destinations, branch interaction, disabled modules and sidebar links in disposable browsers. Menu activation and static wiring do not establish complete workflows or live acceptance. No coverage change."
+    },
+    {
+      "id": "agent-scoped-tools-dec23",
+      "date": "2026-12-23",
+      "issues": [
+        82,
+        128,
+        203,
+        267
+      ],
+      "components": [
+        "mcp-01",
+        "mcp-02",
+        "mcp-03",
+        "mcp-04",
+        "mcp-05",
+        "completion-01",
+        "completion-02",
+        "completion-06",
+        "harness-03",
+        "harness-07",
+        "a2ui-06"
+      ],
+      "summary": "AiClient and SecretService normalize Chat Completions URLs and retry a Gemma capacity error on the alternate model. SupportBotService and AdminController keep provider text separate from local state. PublicDiscoveryService, browserTools and McpReadService project NativeAbilityRegistry reads with session or explicit grant checks. See tests/agent-failover.test.cjs, tests/ai-probe.test.cjs, tests/public-webmcp.test.cjs and tests/browser/session-webmcp.cjs. No completion credit for native browser or live provider acceptance. Team order remains hosted and tests/browser/team-showcase.cjs checks active colour."
+    }
+  ]
+}

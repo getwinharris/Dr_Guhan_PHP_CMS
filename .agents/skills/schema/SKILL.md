@@ -1,0 +1,31 @@
+---
+name: schema
+description: Use when changing MySQL database collections, fields, admin forms, media fields, or agent context payloads.
+---
+# Schema
+
+- Follow the root `AGENTS.md` repository contract and its storage area rules.
+- Update `storage/schema/collections.php` before changing collection shapes, admin fields, media fields, migrations, or agent-visible context.
+- Keep schema fields aligned with MySQL tables, admin resource forms, and `AgentContextService`.
+- Admin-editable runtime data and media metadata belong in hosted MySQL. Blogs remain
+  Markdown and image binaries remain files; their queryable metadata and usage
+  relationships belong in the generated index and, where editable, MySQL.
+- Do not add local product/category/consultant seed catalogues. Use direct MySQL or `<APP_URL>/remotedb` for local testing.
+- `media_files` stores new upload metadata in MySQL. Read legacy YAML as a protected catalogue during transition.
+- Consultant profiles do not have application login access. Authentication or provider-access changes must align users, consultants, appointments, authorization, admin forms, and tests. Treat consultation message and signal collections as retained historical data unless the scheduled-appointment-only product policy is explicitly changed.
+- Run `./bapXcms update` after schema or storage changes so `.agents/index.yaml`, maps and project indexes stay queryable.
+- Follow the affected map edges through services and pages, and distinguish runtime data from genuinely undeclared storage before adding files.
+- Validate with `php tests/run.php`.
+
+## Testing
+
+`./bapXcms schema list` before and after, and confirm every persisted field is declared. Then `./bapXcms test`.
+
+## Keeping this skill current
+
+Update `storage/schema/collections.php` **before** changing any collection shape, admin field, or media field — it is canonical and the rest of the tree follows it.
+
+For optional ordered campaign sections, verify the older editor's omitted
+field separately from an explicit empty list. Keep nested section validation
+in the existing CMS registry and check the route with the loopback remoteDB
+fixture. Public page, knowledge, search and preview must agree on visibility.
