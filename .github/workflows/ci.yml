@@ -1,0 +1,123 @@
+name: Validate application
+
+on:
+  workflow_dispatch:
+    inputs:
+      full_browser:
+        description: Run all browser groups in addition to release smoke
+        required: false
+        type: boolean
+        default: false
+  pull_request:
+  push:
+    branches: [main, 'feat/**', 'fix/**', 'codex/**', 'bapX/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The wire-contract test supplies its own isolated loopback endpoint.
+    env:
+      APP_NAME: Fixture
+      APP_URL: http://127.0.0.1:6020
+      BAPX_TEST_MODE: '1'
+      BAPX_MYSQL_HOST: 127.0.0.1
+      BAPX_MYSQL_PORT: '1'
+      BAPX_MYSQL_DB: unused_fixture
+      BAPX_MYSQL_USER: unused_fixture
+      BAPX_MYSQL_PASS: fixture-only
+      BAPX_REMOTE_DB_URL: http://127.0.0.1:1/remotedb
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # A full fetch keeps the PR base available to the REA impact check.
+      # Discard legacy host files only in this disposable Actions checkout.
+      - name: Isolate validation from installation config
+        run: |
+          git archive --format=tar HEAD | tar -tf - > "$RUNNER_TEMP/source-files.txt"
+          grep -Fxq .env.example "$RUNNER_TEMP/source-files.txt"
+          if grep -Ev '^\.env\.example$' "$RUNNER_TEMP/source-files.txt" | grep -E '^(\.env($|\.)|storage/(runtime-key\.php|cache/|logs/|backups/)|content/blog/cache/|assets/images/media/uploads/)' > /dev/null; then
+            echo "Private installation files found in the source export."
+            exit 1
+          fi
+          rm -f -- .env .env.mysql .env.test-user storage/runtime-key.php
+          rm -rf -- storage/cache
+          test ! -e storage/runtime-key.php
+          test ! -e storage/cache
+          test -f .env.example
+          test ! -e .env
+          test ! -e .env.mysql
+          test ! -e .env.test-user
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: curl, json, mbstring, dom, libxml, gd, fileinfo
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify knowledge index under a different installation
+        env:
+          APP_URL: https://tenant.example.test
+          BAPX_REMOTE_DB_URL: https://database.example.test/remotedb
+        run: |
+          php cli/generate-okf-bundle.php "$PWD" "$RUNNER_TEMP/tenant-index.yaml"
+          cmp .agents/index.yaml "$RUNNER_TEMP/tenant-index.yaml"
+      - name: Verify JavaScript behavior
+        run: node --test tests/*.test.cjs
+      - name: Require REA capability impact review
+        if: github.event_name == 'pull_request'
+        env:
+          REA_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: ./bapXcms rea impact "$REA_BASE_SHA"
+      - name: Validate code, tests, maps, and routes
+        run: ./bapXcms ci
+
+      - name: Verify isolated JSON-backed remoteDB transport and native collection contracts
+        run: node --test tests/remote-collection-contract.cjs
+      - name: Verify an independent source export and fresh installation
+        run: bash tests/verify-independent-site.sh
+      - name: Record acceptance scope
+        run: |
+          echo "Default CI uses PHP/JS, private file fixtures and the remoteDB wire contract."
+          echo "Historical direct-engine integration suites are retained but not run."
+          echo "No production database mutation or engine-specific acceptance is claimed."
+
+  browser:
+    name: Browser (${{ matrix.group }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        group: ${{ fromJSON(inputs.full_browser && '["smoke","public","owner","content","accounts","settings"]' || '["smoke"]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: curl, json, mbstring, dom, libxml, gd, fileinfo
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare isolated browser tools
+        run: |
+          google-chrome --version
+          npm install --prefix "$RUNNER_TEMP/browser-tools" --ignore-scripts --no-audit --no-fund --no-package-lock --no-save playwright@1.66.1
+      - name: Exercise synthetic journeys from committed source
+        env:
+          NODE_PATH: ${{ runner.temp }}/browser-tools/node_modules
+          BROWSER_GROUP: ${{ matrix.group }}
+        run: bash tests/browser/verify.sh "$BROWSER_GROUP"
