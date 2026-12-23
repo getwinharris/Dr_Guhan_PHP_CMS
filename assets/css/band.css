@@ -8390,7 +8390,7 @@ main:has(> :is(.campaign-index, .campaign-page)) { padding-block-start: 0; paddi
 .practice-bar a:hover {color:#c6e8dc;text-decoration:underline}
 .surgical-practice .site-header {background:#fff;min-height:78px;padding:9px var(--practice-gutter);color:var(--pine);border-color:#143a3717}
 .surgical-practice .site-header .header-book,.practice-button {display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:0 21px;min-height:46px;background:var(--color-primary);color:var(--primary-ink);border:0;font-size:.93rem;font-weight:550;letter-spacing:-.015em;border-radius:7px;text-decoration:none;text-transform:none}
-.surgical-practice .site-header .header-book {white-space:nowrap}
+.surgical-practice .site-header .header-book {white-space:nowrap;font-family:Inter,Arial,sans-serif}
 @media(min-width:1200px) and (max-width:1340px) {
     .surgical-practice .site-header {padding-inline:3vw}
     .surgical-practice .site-header .header-book {padding-inline:14px;gap:8px}
@@ -8422,14 +8422,19 @@ html:has(#practice-finder[open]) {overflow:hidden}
 .practice-results .action-arrow {flex:none;color:var(--color-primary)}
 .practice-nav {display:none}
 @media(min-width:1200px){
-    .surgical-practice .site-header {display:flex;justify-content:space-between;gap:16px}
+    .surgical-practice .site-header {display:flex;justify-content:space-between;gap:12px}
     .surgical-practice .site-header :is(.navigation-fallback,.menu-toggle) {order:4}
     .surgical-practice .site-header .header-actions {margin:0}
     .surgical-practice .site-header .header-call-details {display:none}
-    .surgical-practice .practice-nav {display:flex;align-items:center;gap:clamp(13px,calc(4.3vw - 39px),30px);margin-inline:auto;white-space:nowrap}
+    /* Keep the menu and visit action reachable while Inter is unavailable. */
+    .surgical-practice .practice-nav {
+        display:flex;align-items:center;justify-content:center;flex-wrap:wrap;min-width:0;
+        gap:0 clamp(10px,calc(2.25vw - 17px),17px);margin-inline:auto;white-space:nowrap;
+        font-family:Inter,Arial,sans-serif;
+    }
     .surgical-practice .navigation-fallback #primary-nav {left:auto;right:var(--practice-gutter)}
 }
-.practice-nav>a,.practice-nav summary {font-size:clamp(.87rem,1.02vw,1rem);font-weight:550;letter-spacing:-.02em;cursor:pointer;display:flex;align-items:center;gap:9px;min-height:46px;position:relative;color:var(--pine)}
+.practice-nav>a,.practice-nav summary {font-size:clamp(.87rem,1.02vw,1rem);font-weight:550;letter-spacing:-.02em;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:46px;position:relative;color:var(--pine)}
 .practice-nav summary::-webkit-details-marker {display:none}
 .practice-nav summary::after {content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.4px 1.4px 0;transform:translateY(-2px) rotate(45deg)}
 .practice-nav details[open] summary::after {transform:translateY(2px) rotate(225deg)}

@@ -172,3 +172,8 @@ claiming delivery or skipping verification.
 - Build quick search from the same published destinations as navigation. Deduplicate URLs and keep private searches, visit drafts and checklists in the current page. Verify a disabled module leaves no stale result.
 - Check both keyboard and touch. Test an empty result, clearing, Escape, focus return, an expanded care panel below the sticky header, and a form with existing text. A suggestion may fill only an empty field after an explicit action.
 - With scripts unavailable, verify links and native disclosures still work and enhancement controls stay hidden. Check computed display against global nav and button rules, test reduced motion, and check the article print view. Register shared PHP partials in the project map and follow the generated includes back to source.
+
+Test the desktop header with the production webfont loaded and with the
+browser suite’s restricted asset list. Compare scroll width and the menu
+button’s right edge at the minimum desktop width, either side of gutter
+changes and the maximum container width. Leave room for wider fallback fonts.
