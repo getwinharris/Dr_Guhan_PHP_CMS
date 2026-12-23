@@ -164,7 +164,7 @@ test('practice menus resolve published guides and respect hidden destinations',
 
 test('practice mail separates clinic details, patient receipts and one-time codes',
   {skip:!fs.existsSync(path.join(cwd,'config/practice.php'))},()=>{
-  const [patient,admin,otp,delivery,text,reset,disabled,custom,resetHtml]=php(String.raw`
+  const [patient,admin,otp,delivery,text,reset,disabled,custom,resetHtml,dark]=php(String.raw`
     require 'app/bootstrap.php';
     use App\Services\{PracticeMail,SettingsService,MailQueueService,SmtpMailer};
     $settings=new ReflectionProperty(SettingsService::class,'cache');
@@ -189,8 +189,12 @@ test('practice mail separates clinic details, patient receipts and one-time code
     $disabled=PracticeMail::verification('234567',10);
     $settings->setValue(null,['id'=>'app_settings','palette_primary'=>'#114466','palette_link'=>'#125544']);
     $custom=PracticeMail::deliveryTest('smtp','sender@example.test','Test time');
-    echo json_encode([$patient,$admin,$otp,$test,$plain($patient),$plain($reset),$disabled,$custom,$reset]);
+    $settings->setValue(null,['id'=>'app_settings','palette_canvas'=>'#000000','palette_text'=>'#FFFFFF','palette_link'=>'#EEFFEE']);
+    echo json_encode([$patient,$admin,$otp,$test,$plain($patient),$plain($reset),$disabled,$custom,$reset,PracticeMail::verification('234567',10)]);
   `);
+  assert.match(dark,/bgcolor="#000000"/i);
+  assert.doesNotMatch(dark,/(?:;|")color:#(?:ffffff|eeffee)/i);
+  assert.match(dark,/color:#103b37;overflow-wrap[^>]*>\s*<p[^>]*>Enter this code/i);
   assert.match(custom,/#114466/i);
   assert.match(custom,/#125544/i);
   for(const html of [patient,admin,otp,delivery,resetHtml]) {

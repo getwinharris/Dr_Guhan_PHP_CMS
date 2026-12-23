@@ -28,6 +28,13 @@ final class PracticeMail
         $profile = (new SiteProfileService())->published();
         $theme = SiteProfileService::practice()['editorial'];
         $colors = $profile['palette'];
+        // Site colours are validated against the canvas. The mail body also uses white and paper.
+        foreach (['palette_text', 'palette_link'] as $key) {
+            if (BrandAssetService::contrast($colors[$key], '#FFFFFF') < 4.5
+                || BrandAssetService::contrast($colors[$key], $theme['paper']) < 4.5) {
+                $colors[$key] = $theme['pine'];
+            }
+        }
         $phone = ClinicContactService::channelsFromSettings($settings)['phones'][0] ?? '';
         $logo = $profile['logo_url'] !== '' ? SeoService::publicUrl($profile['logo_url']) : '';
         [$section, $title, $preview] = self::HEADINGS[$type] ??

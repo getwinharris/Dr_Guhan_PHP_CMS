@@ -112,7 +112,8 @@ Record merchant connectivity, live settlement and inbox delivery separately.
 
 Render a synthetic queued patient receipt and clinic alert through wrapHtml
 as well as the direct delivery test. Compare their HTML with the published
-site palette. Check that the logo keeps its natural proportions on white
+site palette. Test light text on a dark site canvas against each fixed email
+background. Check that the logo keeps its natural proportions on white
 at phone width and that contact links remain when images are blocked.
 Inspect the newly delivered message for an authorized inbox check. Previously
 delivered messages retain their original markup.

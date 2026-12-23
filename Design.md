@@ -812,7 +812,8 @@ links available without scripts. Respect reduced motion and keep content
 usable before and after entrance animations.
 
 Practice emails use the same editorial colours from config/practice.php and
-the published action, link and text colours. Centre the full horizontal logo
+the published action, link and text colours. Fall back to forest for text or
+links below 4.5:1 contrast on the white or paper panels. Centre the full horizontal logo
 at its natural aspect ratio on white, without a mask. Use a paper title panel,
 a single readable column and a clear next action. Include text identity and
 contact links even when images are blocked. The clinic receives the submitted
