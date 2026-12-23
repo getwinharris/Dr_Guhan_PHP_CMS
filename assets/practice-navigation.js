@@ -108,3 +108,59 @@
         }
     });
 })();
+
+// The native cursor and touch gestures stay in control. Only the decoration follows the pointer.
+(() => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const ring = document.createElement('span');
+    ring.className = 'practice-pointer';
+    ring.setAttribute('aria-hidden', 'true');
+    const editable = 'input, textarea, select, [contenteditable], [role="textbox"], iframe, video';
+    const interactive = 'a, button, summary, label, [role="button"]';
+    let x = 0, y = 0, targetX = 0, targetY = 0, frame = 0;
+
+    function hide() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        ring.remove();
+    }
+    function follow() {
+        x += (targetX - x) * .26;
+        y += (targetY - y) * .26;
+        ring.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+        frame = Math.abs(x - targetX) + Math.abs(y - targetY) > .3 ? requestAnimationFrame(follow) : 0;
+    }
+    document.addEventListener('pointermove', event => {
+        if (reduce.matches || event.pointerType !== 'mouse' || event.buttons ||
+            event.target.closest(editable) || event.target.closest('dialog')) {
+            if (ring.isConnected) hide();
+            return;
+        }
+        targetX = event.clientX;
+        targetY = event.clientY;
+        if (!ring.isConnected) {
+            x = targetX;
+            y = targetY;
+            document.body.append(ring);
+        }
+        ring.classList.toggle('is-link', !!event.target.closest(interactive));
+        if (!frame) follow();
+    }, {passive:true});
+    document.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'mouse') hide();
+        if (reduce.matches || !event.isPrimary || event.button !== 0 || event.target.closest(editable)) return;
+        const wave = document.createElement('span');
+        wave.className = 'practice-tap';
+        wave.setAttribute('aria-hidden', 'true');
+        wave.style.left = event.clientX + 'px';
+        wave.style.top = event.clientY + 'px';
+        document.body.append(wave);
+        wave.addEventListener('animationend', () => wave.remove(), {once:true});
+        setTimeout(() => wave.remove(), 750);
+    }, {passive:true});
+    document.addEventListener('pointerleave', hide);
+    document.addEventListener('pointercancel', hide);
+    document.addEventListener('keydown', hide);
+    window.addEventListener('blur', hide);
+    reduce.addEventListener('change', hide);
+})();

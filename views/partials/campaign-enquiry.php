@@ -55,7 +55,7 @@ $copy = static fn(string $field, string $fallback): string => trim((string)($cam
             <?php else: ?><input id="<?= e($formPrefix) ?>-custom-<?= e($key) ?>" type="<?= in_array($type,['email','tel'],true)?e($type):'text' ?>" name="custom[<?= e($key) ?>]" maxlength="2000" value="<?= e($customValue) ?>" <?= !empty($field['required'])?'required':'' ?>><?php endif; ?></div>
           <?php endforeach; ?>
           <?php if (!empty($campaign['form_require_otp'])): ?>
-            <div class="form-group email-otp" data-otp-context="campaign:<?= e($campaign['slug']) ?>" data-email-input="<?= e($formPrefix) ?>-email">
+            <div class="form-group email-otp"<?php if (\App\Services\EmailOtpService::requiredForPractice()): ?> data-verify-first data-valid-for="<?= (new \App\Services\EmailOtpService())->verifiedSeconds('campaign:' . $campaign['slug'], (string)($formValues['email'] ?? '')) ?>"<?php endif; ?> data-otp-context="campaign:<?= e($campaign['slug']) ?>" data-email-input="<?= e($formPrefix) ?>-email">
               <label for="<?= e($formPrefix) ?>-email-otp">Email verification code</label>
               <div class="contact-form__row">
                 <input id="<?= e($formPrefix) ?>-email-otp" name="email_otp" autocomplete="one-time-code" aria-describedby="<?= e($formPrefix) ?>-otp-status" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code">
@@ -65,7 +65,7 @@ $copy = static fn(string $field, string $fallback): string => trim((string)($cam
             </div>
           <?php endif; ?>
           <p class="campaign-enquiry__privacy">We use these details to respond to this enquiry. <a href="/privacy">Privacy policy</a></p>
-          <button class="btn btn-primary" type="submit"><?= e($copy('form_button', CampaignPageService::FORM_DEFAULTS['form_button'])) ?></button>
+          <button class="btn btn-primary" type="submit"<?= !empty($campaign['form_require_otp']) && \App\Services\EmailOtpService::requiredForPractice() ? ' disabled' : '' ?>><?= e($copy('form_button', CampaignPageService::FORM_DEFAULTS['form_button'])) ?></button>
         </form>
       <?php endif; ?>
       </div>

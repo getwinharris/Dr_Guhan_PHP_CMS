@@ -9544,3 +9544,54 @@ body:has(.guide-viewer[open]) {overflow:hidden}
     .surgical-practice .visit-showcase:not(.is-compact) .visit-selected :is(.therapy-product__media,img:not([hidden])) {height:auto;aspect-ratio:1.75}
     .surgical-practice .visit-route {flex-direction:column;align-items:start}
 }
+
+/* Practice pointer feedback. Keep the browser cursor and all hit targets intact. */
+.practice-pointer,.practice-tap {display:none;position:fixed;pointer-events:none;z-index:2147483646;top:0;left:0;width:0;height:0}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    .practice-pointer,.practice-tap {display:block}
+    .practice-pointer::before,.practice-pointer::after,.practice-tap::before,.practice-tap::after {
+        content:"";position:absolute;left:0;top:0;translate:-50% -50%;border-radius:50%
+    }
+    .practice-pointer::before {
+        width:29px;height:29px;border:1.5px solid #00736cd6;outline:1px solid #ffffffa1;
+        transition:transform .24s cubic-bezier(.2,.8,.2,1.35),background-color .2s,border-color .2s
+    }
+    .practice-pointer::after {
+        width:6px;height:6px;background:#bf582e;outline:1px solid white;transform:translate(12px,-8px);
+        transition:transform .4s cubic-bezier(.2,.75,.25,1)
+    }
+    .practice-pointer.is-link::before {transform:scale(1.48);background:#49d7bf21;border-color:#008579}
+    .practice-pointer.is-link::after {transform:rotate(150deg) translate(21px,-4px) scale(1.25)}
+    .practice-tap {animation:practice-ripple .54s ease-out forwards}
+    .practice-tap::before {width:44px;height:44px;border:2px solid #008479;outline:1px solid #ffffffc9}
+    .practice-tap::after {
+        width:66px;height:66px;background:radial-gradient(circle at 50% 4%,#b5552d 2px,transparent 3px),
+        radial-gradient(circle at 96% 50%,#00736c 2px,transparent 3px),radial-gradient(circle at 4% 50%,#00736c 2px,transparent 3px),
+        radial-gradient(circle at 50% 96%,#b5552d 2px,transparent 3px)
+    }
+    @keyframes practice-ripple {0% {transform:scale(.25) rotate(-40deg)} 100% {transform:scale(1.48) rotate(40deg);opacity:0}}
+    .surgical-practice :is(.practice-button,.header-book,.btn,.guide-paging button,.visit-selector button):active {scale:.97}
+    .surgical-practice :is(.practice-button,.header-book,.btn,.guide-paging button,.visit-selector button) {transition:scale .16s ease,background-color .25s,color .25s,box-shadow .25s}
+    .surgical-practice .email-otp.is-verified {animation:visit-open .32s ease-out}
+}
+.surgical-practice .email-otp[data-verify-first] {
+    grid-column:1/-1;min-width:0;padding:clamp(14px,2vw,22px);border:1px solid #b7d5cc;
+    border-radius:16px;background:#f2faf6;color:var(--pine)
+}
+.surgical-practice .email-otp[data-verify-first] .contact-form__row {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch;margin:10px 0
+}
+.surgical-practice .email-otp[data-verify-first] input {min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.surgical-practice .email-otp[data-verify-first] .btn {min-height:46px;padding:9px 15px;white-space:normal;border-radius:10px}
+.surgical-practice .email-otp[data-verify-first] .otp-send {
+    grid-column:1/-1;grid-row:1;background:white;border:1px solid var(--color-primary);color:var(--color-primary)
+}
+.surgical-practice .email-otp[data-verify-first] .otp-verify {background:var(--color-primary);color:white}
+.surgical-practice .email-otp[data-verify-first] .otp-status {display:block;line-height:1.5;font-size:.9rem;color:#274e48}
+.surgical-practice :is(.contact-form,.campaign-enquiry) button.btn:disabled {cursor:not-allowed;opacity:1;color:#526362;border-color:#c9d6d3}
+.surgical-practice .email-otp[data-verify-first].is-verified {background:#e2f6ed;border-color:#81bca9}
+.surgical-practice .email-otp[data-verify-first].is-verified :is(.contact-form__row,label) {display:none}
+.surgical-practice .email-otp.is-verified .otp-status::before {content:"✓";font-weight:700;margin-right:8px}
+@media(max-width:480px) {
+    .surgical-practice .email-otp[data-verify-first] .contact-form__row {grid-template-columns:minmax(0,1fr)}
+}

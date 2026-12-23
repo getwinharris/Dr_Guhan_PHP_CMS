@@ -183,3 +183,8 @@ Inspect computed foreground and background colours after animations settle.
 Try the featured guide with buttons, arrow keys and horizontal swipes. Check
 vertical scrolling and confirm the directory remains usable with reduced
 motion and scripts disabled.
+
+Exercise pointer feedback with mouse, touch, keyboard, editable controls and
+reduced motion. Decorations must ignore hit testing and disappear when the
+pointer leaves. On verification forms, check the disabled button contrast,
+live status text, wrong code, resend and changing email after verification.

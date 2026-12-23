@@ -3328,7 +3328,7 @@ $tests['verified email OTP survives repeated submissions but still expires'] = f
     assertSame(false, $service->verify('contact', 'repeat@example.com', '654321'), 'Consumption still invalidates the code');
 };
 
-$tests['contact falls back to a plain submission when email verification is unavailable'] = function (): void {
+$tests['optional verification can fall back while practice forms always require a verified email'] = function (): void {
     $_SESSION = [];
     $service = new App\Services\EmailOtpService();
     assertTrue(method_exists($service, 'smtpConfigured') && method_exists($service, 'available'), 'EmailOtpService exposes its SMTP configuration and availability state');
@@ -3336,7 +3336,7 @@ $tests['contact falls back to a plain submission when email verification is unav
     assertSame(false, $service->available(), 'A recent SMTP transport failure disables verification');
     unset($_SESSION['email_otp_failed_at']);
     $controller = file_get_contents(app_path('app/Controllers/PublicController.php'));
-    assertTrue(str_contains($controller, 'if ($otpService->available())'), 'A contact submission only requires a code while verification is available');
+    assertTrue(str_contains($controller, 'if ($otpService->requiredForPractice() || $otpService->available())'), 'A practice submission still requires verification during a mail failure');
     assertTrue(str_contains($controller, 'accepted without email verification'), 'The misconfiguration is logged when the fallback is used');
     $view = file_get_contents(app_path('views/public/contact.php'));
     assertTrue(str_contains($view, 'if (!empty($otpAvailable))'), 'The contact page hides the code field while verification is unavailable');

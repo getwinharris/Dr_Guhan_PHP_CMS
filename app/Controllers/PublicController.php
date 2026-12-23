@@ -147,7 +147,7 @@ final class PublicController extends BaseController {
         if ($length($submission['phone']) > 40 || $length($submission['message']) > 5000) $errors[] = 'Keep your phone number under 40 characters and message under 5,000 characters.';
         if (!empty($page['form_require_otp'])) {
             $otp = trim((string)($_POST['email_otp'] ?? ''));
-            if (!(new \App\Services\EmailOtpService())->verify('campaign:' . $slug, $submission['email'], $otp)) $errors[] = 'Enter the valid 6-digit code sent to your email.';
+            if (!(new \App\Services\EmailOtpService())->allowsSubmission('campaign:' . $slug, $submission['email'], $otp)) $errors[] = 'Enter the valid 6-digit code sent to your email.';
         }
         $customValues = [];
         $customLabels = [];
@@ -511,9 +511,9 @@ final class PublicController extends BaseController {
                 $submission[$field] = is_string($value) ? trim($value) : '';
             }
             $otpService = new \App\Services\EmailOtpService();
-            if ($otpService->available()) {
+            if ($otpService->requiredForPractice() || $otpService->available()) {
                 $otp = trim((string)($_POST['email_otp'] ?? ''));
-                if (!$otpService->verify('contact', $submission['email'], $otp)) {
+                if (!$otpService->allowsSubmission('contact', $submission['email'], $otp)) {
                     $_SESSION['contact_form'] = [
                         'errors' => ['Enter the valid 6-digit code sent to your email.'],
                         'values' => $submission,
@@ -558,6 +558,7 @@ final class PublicController extends BaseController {
             'formValues' => $formState['values'] ?? [],
             'formErrors' => $formState['errors'] ?? [],
             'otpAvailable' => (new \App\Services\EmailOtpService())->available(),
+            'otpRequired' => \App\Services\EmailOtpService::requiredForPractice(),
         ]);
     }
 
@@ -565,7 +566,13 @@ final class PublicController extends BaseController {
         $this->detectApiRequest();
         $this->isApiRequest = true;
         $this->validateCsrf();
-        $this->checkRateLimit('email-otp', 4, 600);
+        $verify = ($_POST['intent'] ?? '') === 'verify';
+        if ($verify) {
+            if (!\App\Services\EmailOtpService::requiredForPractice()) $this->jsonResponse(['error'=>'Invalid request.'],422);
+            $this->checkRateLimit('email-otp-verify', 12, 600);
+        } else {
+            $this->checkRateLimit('email-otp', 4, 600);
+        }
         $email = trim((string)($_POST['email'] ?? ''));
         $context = trim((string)($_POST['context'] ?? 'contact'));
         if ($context !== 'contact') {
@@ -574,10 +581,14 @@ final class PublicController extends BaseController {
             $page = (new CampaignPageService())->findPublished($match[1]);
             if ($page === null || empty($page['form_require_otp'])) $this->jsonResponse(['error'=>'Email verification is not enabled for this form.'],422);
         }
-        // Unconfigured or failing SMTP must not offer a code field the visitor can never
-        // complete. The contact page falls back to a plain submission; this endpoint
-        // points the visitor at the direct phone/email path instead.
         $otpService = new \App\Services\EmailOtpService();
+        if ($verify) {
+            $code = is_string($_POST['email_otp'] ?? null) ? trim($_POST['email_otp']) : '';
+            if (!preg_match('/^[0-9]{6}$/D', $code) || !$otpService->verify($context, $email, $code)) {
+                $this->jsonResponse(['error'=>'Check the six digits or request a new code if it expired.'],422);
+            }
+            $this->jsonResponse(['success'=>true,'verified_seconds'=>$otpService->verifiedSeconds($context, $email)]);
+        }
         if (!$otpService->available()) {
             error_log('Email OTP unavailable: SMTP is not configured or recently failed. Configure SMTP in Admin → Integrations.');
             $this->jsonResponse(['error'=>'Email verification is temporarily unavailable. Please try again later or use the contact page.'],503);

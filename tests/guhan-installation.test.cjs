@@ -260,3 +260,38 @@ test('receipt field text uses the contrast of the actual published canvas',
   assert.match(receipt,/color:#000000"><span[^>]+>example/);
   assert.match(receipt,/color:#121212;/);
 });
+
+test('practice requests require a prior, scoped and unconsumed email verification even during outages',
+  {skip:!fs.existsSync(path.join(cwd,'config/practice.php'))},()=>{
+  const result=php(String.raw`
+    require 'app/bootstrap.php';
+    use App\Services\{EmailOtpService,CampaignPageService};
+    $otp=new EmailOtpService();
+    $email='visitor@example.test';
+    $service=new CampaignPageService();
+    $pages=(new ReflectionMethod($service,'publicPages'))->invoke($service,[
+        ['slug'=>'example','title'=>'Example','status'=>'published','form_require_otp'=>false],
+        ['slug'=>'private','title'=>'Private','status'=>'draft']
+    ]);
+    $test=[count($pages)===1 && $pages[0]['form_require_otp']];
+    $_SESSION['email_otp_failed_at']=time();
+    foreach (['contact','campaign:example'] as $context) {
+        $key=(new ReflectionMethod($otp,'key'))->invoke($otp,$context,$email);
+        $test[]=!$otp->available() && !$otp->allowsSubmission($context,$email,'');
+        $_SESSION['email_otps'][$key]=['hash'=>password_hash('654321',PASSWORD_DEFAULT),'expires_at'=>time()+600];
+        $test[]=!$otp->allowsSubmission($context,$email,'654321');
+        $test[]=!$otp->verify($context,$email,'123456');
+        $test[]=$otp->verify($context,$email,'654321');
+        $test[]=!$otp->allowsSubmission($context,'different@example.test','');
+        $test[]=!$otp->allowsSubmission('campaign:other',$email,'');
+        $test[]=$otp->allowsSubmission($context,strtoupper($email),'');
+        $_SESSION['email_otps'][$key]['expires_at']=time()-1;
+        $test[]=!$otp->allowsSubmission($context,$email,'');
+        $_SESSION['email_otps'][$key]['expires_at']=time()+600;
+        $otp->consume($context,$email);
+        $test[]=!$otp->allowsSubmission($context,$email,'');
+    }
+    echo json_encode($test);
+  `);
+  assert.deepEqual(result,Array(19).fill(true));
+});

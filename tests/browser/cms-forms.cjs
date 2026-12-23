@@ -13,7 +13,7 @@ async function check(browser,width,js,mode){
         if(u.origin!==origin)return r.abort();
         if(req.method()!=='GET'){
             writes.push([u.pathname, req.postData()]);
-            return r.fulfill({json:{message:'Check your test mailbox'}});
+            return r.fulfill({json:{success:true,message:'Check your test mailbox'}});
         }
         if(['/admin/pages','/pages/fixture','/campaigns/first-coaching'].includes(u.pathname)){
             const html=execFileSync('php',['tests/fixtures/cms-page-view.php',u.pathname,mode],{

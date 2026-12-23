@@ -117,3 +117,9 @@ background. Check that the logo keeps its natural proportions on white
 at phone width and that contact links remain when images are blocked.
 Inspect the newly delivered message for an authorized inbox check. Previously
 delivered messages retain their original markup.
+
+When a practice requires verification, check contact, published campaign and
+embedded forms against the same policy. Exercise missing, wrong, expired,
+different-address and consumed verification in a synthetic session. Confirm
+a failed mail transport cannot allow saving or sending a new enquiry. Keep
+send and verification rate limits separate and never record a live code.

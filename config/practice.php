@@ -3,6 +3,7 @@
 return [
     'origin'=>'https://drguhanramasamy.com',
     'logo_url'=>'/assets/images/practice/saaga-dr-guhan.webp',
+    'verify_enquiries'=>true,
     'surgeon'=>[
         'full_name'=>'Dr. Guhan Ramasamy Jeevanandam',
         'qualifications'=>'MBBS, MS (General Surgery), MRCS (Edin), FMAS, FIAGES',

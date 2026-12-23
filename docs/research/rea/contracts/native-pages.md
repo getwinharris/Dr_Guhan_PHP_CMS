@@ -159,10 +159,19 @@ per document. Skip invalid fields, ambiguous slugs and ambiguous IDs.
 An unavailable source leaves a contact link. The owner sees a read-only
 question list with no visitor values or form tokens. Only rendered public
 forms issue session tokens. Each section owns its control IDs and
-verification target. One delegated OTP handler serves the document.
+verification target. One email verification script binds each form to its own controls.
 
 The existing campaign route verifies CSRF, session token, current price,
-programme identity, field revision, rate limits, answers and optional OTP.
+programme identity, field revision, rate limits, answers and verification policy.
+The Saaga installation requires prior email verification for contact forms and
+every published campaign, including embedded forms. Apply the requirement
+before building any public form snapshot. POST /forms/email-otp uses the same
+session, CSRF and context for sending and checking a code. Verification checks
+have a separate rate limit. Require an unexpired verified session for the same
+email and context before any enquiry write, even during a mail outage. Consume
+it after acceptance. Preserve other installations’ optional form policy.
+Exercise tests/guhan-installation.test.cjs and tests/browser/patient-guides.cjs
+with synthetic addresses and verification responses.
 A changed definition invalidates an open form. Preserve previously accepted
 receipts and the original payment snapshot. Return validation and success
 to the canonical programme page. No new collection, callback or payment

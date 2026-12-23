@@ -822,3 +822,15 @@ a single readable column and a clear next action. Include text identity and
 contact links even when images are blocked. The clinic receives the submitted
 details. Patient receipts show the reference and explain that the clinic will
 confirm the visit separately. Keep essential actions available as plain text.
+
+The practice homepage introduces the surgeon with a Visit profile link to
+/about. Keep the header and visit panel routes to the enquiry form. A small
+ring can follow a mouse and respond to links, with brief tap feedback. Keep
+the system pointer, keyboard focus, text entry and scrolling intact. Hide
+decorative feedback for reduced motion and forced colours.
+
+Saaga contact and consultation forms require verification before submission.
+Show Send code, a six-digit input, Verify code and a status message together.
+Keep the final action disabled until the server confirms the address. Reset
+the step when it changes or expires. Keep direct contact details available
+if verification is unavailable.

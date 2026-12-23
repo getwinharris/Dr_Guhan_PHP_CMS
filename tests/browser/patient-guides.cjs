@@ -17,9 +17,19 @@ async function check(browser, pages, width, js) {
     page.setDefaultTimeout(6000);
     await page.route('**/*', route => {
         const url = new URL(route.request().url());
-        if (url.origin !== origin || route.request().method() !== 'GET') return route.abort();
+        if (url.origin !== origin) return route.abort();
+        if (url.pathname === '/forms/email-otp' && route.request().method() === 'POST') {
+            const request = route.request().postData();
+            assert.match(request,/visitor@example.test/);
+            assert.match(request,/name="context"\r\n\r\ncontact/);
+            if (!request.includes('name="intent"')) return route.fulfill({json:{success:true,message:'Check your test inbox.'}});
+            assert.match(request,/name="intent"\r\n\r\nverify/);
+            if (!request.includes('123456')) return route.fulfill({status:422,json:{error:'Invalid test code.'}});
+            return route.fulfill({json:{success:true,verified_seconds:120}});
+        }
+        if (route.request().method() !== 'GET') return route.abort();
         if (pages.has(url.pathname)) return route.fulfill({contentType:'text/html', body:pages.get(url.pathname)});
-        if (['/assets/css/band.css','/assets/navigation-drawer.js','/assets/practice-library.js','/assets/practice-navigation.js','/assets/practice-visit.js','/assets/images/practice/saaga-dr-guhan.webp'].includes(url.pathname)) {
+        if (['/assets/email-otp.js','/assets/css/band.css','/assets/navigation-drawer.js','/assets/practice-library.js','/assets/practice-navigation.js','/assets/practice-visit.js','/assets/images/practice/saaga-dr-guhan.webp'].includes(url.pathname)) {
             return route.fulfill({path:path.join(root,url.pathname)});
         }
         return route.abort();
@@ -125,12 +135,33 @@ async function check(browser, pages, width, js) {
             await page.keyboard.press('Escape');
             assert.equal(await viewer.isVisible(),false);
         }
+        await page.goto(origin+'/contact');
+        const submit = page.locator('.contact-form__submit');
+        assert.ok(await submit.isDisabled());
+        if (js) {
+            const email = page.locator('#contact-email');
+            await email.fill('visitor@example.test');
+            await activate(page.locator('.otp-send'));
+            await page.getByText(/Check your test inbox/).waitFor();
+            const code = page.locator('#contact-email-otp');
+            await code.fill('111111');
+            await activate(page.locator('.otp-verify'));
+            await page.getByText('Invalid test code.').waitFor();
+            assert.ok(await submit.isDisabled());
+            await code.fill('123456');
+            await activate(page.locator('.otp-verify'));
+            await page.getByText(/Email verified/).waitFor();
+            assert.ok(await submit.isEnabled());
+            await email.fill('changed@example.test');
+            assert.ok(await submit.isDisabled());
+            assert.equal(await code.inputValue(), '');
+        }
     } finally { await page.close(); }
 }
 
 (async()=>{
     if (!fs.existsSync(path.join(root,'config/practice.php'))) return;
-    const pages = new Map(['/about', '/blog', topic, guide, '/blog/surgical-atlas'].map(url => [url,execFileSync('php',
+    const pages = new Map(['/contact', '/about', '/blog', topic, guide, '/blog/surgical-atlas'].map(url => [url,execFileSync('php',
         ['tests/fixtures/public-reading.php',url,'guides'], {cwd:root, encoding:'utf8',
             env:{...process.env, APP_URL:'https://drguhanramasamy.com'}})]));
     const browser = await chromium.launch({channel:'chrome', headless:true});

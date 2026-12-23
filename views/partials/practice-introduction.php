@@ -17,10 +17,10 @@ $practiceAreas = array_intersect_key([
             <p class="practice-qualifications"><?= e($__practiceConfig['surgeon']['qualifications']) ?></p>
             <p class="practice-intro">I help patients in Coimbatore understand their symptoms, weigh treatment options and make decisions about surgery.</p>
             <div class="practice-hero__actions">
-                <a class="practice-button" href="/contact#contact-form">Request a visit <span class="action-arrow" aria-hidden="true"></span></a>
+                <a class="practice-button" href="/about">Visit profile <span class="action-arrow" aria-hidden="true"></span></a>
                 <?php if ($practiceHasVideos): ?>
                 <a class="practice-play" href="/about#videos"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></span>Health videos</a>
-                <?php elseif (isset($__practiceMenus['about'])): ?><a class="practice-play" href="/about">Meet Dr. Guhan</a><?php endif; ?>
+                <?php endif; ?>
             </div>
         </div>
         <div class="practice-hero__visual">

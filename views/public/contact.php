@@ -185,7 +185,7 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
                         <textarea id="contact-message" name="message" rows="5" required><?= e((string)($contactValues['message'] ?? '')) ?></textarea>
                     </div>
                     <?php if (!empty($otpAvailable)): ?>
-                        <div class="form-group email-otp" data-otp-context="contact">
+                        <div class="form-group email-otp"<?php if (\App\Services\EmailOtpService::requiredForPractice()): ?> data-verify-first data-valid-for="<?= (new \App\Services\EmailOtpService())->verifiedSeconds('contact', (string)($contactValues['email'] ?? '')) ?>"<?php endif; ?> data-otp-context="contact">
                             <label for="contact-email-otp">Email verification code</label>
                             <div class="contact-form__row contact-form__verification">
                                 <input id="contact-email-otp" name="email_otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code" aria-describedby="contact-otp-status">
@@ -193,10 +193,12 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
                             </div>
                             <small class="otp-status" id="contact-otp-status" role="status">Send a code to the email address you entered.</small>
                         </div>
+                    <?php elseif (!empty($otpRequired)): ?>
+                        <p class="flash flash--info contact-form__notice" role="status">Email verification is temporarily unavailable. Please try again later or <a href="#contact-details-title">contact the clinic directly</a>.</p>
                     <?php else: ?>
                         <p class="flash flash--info contact-form__notice" role="status">Email verification is temporarily unavailable. You can send this enquiry without a code.</p>
                     <?php endif; ?>
-                    <button class="btn btn-primary contact-form__submit" type="submit">Send enquiry <span aria-hidden="true">→</span></button>
+                    <button class="btn btn-primary contact-form__submit" type="submit"<?= !empty($otpRequired) ? ' disabled' : '' ?>>Send enquiry <span aria-hidden="true">→</span></button>
                 </form>
             </section>
             <?php if (empty($__practice) && ($clinicChannels['phones'] || $clinicChannels['whatsapp'] || $contactProfile['public_email'] !== '' || $contactProfile['hours_weekday'] !== '' || $contactProfile['hours_weekend'] !== '' || $contactProfile['address'] !== '')): ?>
