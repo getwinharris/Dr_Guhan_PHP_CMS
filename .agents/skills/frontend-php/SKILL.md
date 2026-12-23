@@ -177,3 +177,9 @@ Test the desktop header with the production webfont loaded and with the
 browser suite’s restricted asset list. Compare scroll width and the menu
 button’s right edge at the minimum desktop width, either side of gutter
 changes and the maximum container width. Leave room for wider fallback fonts.
+
+Check illustrated menus and profile titles with the final fonts loaded.
+Inspect computed foreground and background colours after animations settle.
+Try the featured guide with buttons, arrow keys and horizontal swipes. Check
+vertical scrolling and confirm the directory remains usable with reduced
+motion and scripts disabled.

@@ -105,6 +105,11 @@ foreach ($__palette_semantic as $__n => $__c) {
     $__palette_css .= $__n . ':' . e($__v) . ';';
     if ($__c['alias'] !== '') $__palette_css .= $__c['alias'] . ':' . e($__v) . ';';
 }
+if ($__practice) {
+    foreach ($__practiceConfig['editorial'] as $__name => $__hex) {
+        $__palette_css .= '--' . e($__name) . ':' . e($__hex) . ';';
+    }
+}
 $__palette_css .= '}';
 echo $__palette_css;
 ?>
@@ -224,7 +229,11 @@ if ($__practice) {
         <details name="header-disclosures" class="practice-dropdown">
             <summary><?= e(['colorectal'=>'Colorectal', 'laparoscopy'=>'Laparoscopy', 'hernia'=>'Hernia', 'cases'=>'Cases'][$menuKey] ?? $menu['label']) ?></summary>
             <div class="practice-dropdown__panel">
-                <p><?= e($menu['label']) ?></p>
+                <div class="practice-dropdown__art">
+                    <?php $__art = $menuKey === 'about' ? 'dr-guhan-ramasamy' : $menuKey; ?>
+                    <img src="/assets/images/practice/<?= e($__art) ?>.webp" alt="" width="300" height="225" loading="lazy">
+                    <p><?= e($menu['label']) ?></p>
+                </div>
                 <div class="practice-dropdown__links">
                     <?php foreach ($menu['links'] as $href=>$label): ?>
                     <a href="<?= e($href) ?>"<?= $currentPath === $href ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
@@ -410,6 +419,7 @@ $__handoff = (new \App\Services\ClinicContactService())->supportHandoff();
     <div class="container">
         <div class="footer-contact">
             <div>
+                <?php if ($__practice): ?><p class="footer-practice-label"><?= e($__profile['address']) ?></p><?php endif; ?>
                 <h2><?= e($__profile['name']) ?></h2>
                 <?php if ($__profile['footer_description']!==''): ?><p class="footer-desc"><?= e($__profile['footer_description']) ?></p><?php endif; ?>
             </div>

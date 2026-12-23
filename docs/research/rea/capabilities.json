@@ -4021,6 +4021,20 @@
         "service-08"
       ],
       "summary": "Reviewed practice mail, patient navigation, guide reading, visit forms and generated template links with rea-wp-block-themes and rea-wpds. Preserve request and acceptance distinctions, published settings, recipient separation, queue keys and native form fallback. No coverage or permission change. See tests/guhan-installation.test.cjs, tests/browser/patient-guides.cjs and tests/run.php."
+    },
+    {
+      "id": "14-saaga-visuals-and-mail-identity",
+      "date": "2026-12-23",
+      "issues": [
+        14
+      ],
+      "components": [
+        "cms-01",
+        "cms-07",
+        "service-03",
+        "service-08"
+      ],
+      "summary": "Reviewed practice page layouts, visit interactions, manual guide paging and shared email identity with rea-wp-block-themes and rea-wpds. Preserve native links, forms, mail recipients and queue behavior. No coverage, permission or storage change. See tests/guhan-installation.test.cjs and tests/browser/patient-guides.cjs."
     }
   ]
 }

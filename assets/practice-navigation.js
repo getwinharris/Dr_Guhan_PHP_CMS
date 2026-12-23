@@ -51,6 +51,29 @@
         });
     }
 
+    const portrait = document.querySelector('.practice-hero__visual');
+    if (portrait) {
+        const note = portrait.querySelector('.practice-visit-note');
+        const orbits = portrait.querySelector('.practice-orbits');
+        const motion = matchMedia('(prefers-reduced-motion: no-preference) and (pointer: fine)');
+        portrait.addEventListener('pointermove', event => {
+            if (!motion.matches || event.pointerType !== 'mouse') return;
+            const bounds = portrait.getBoundingClientRect();
+            const x = (event.clientX - bounds.left) / bounds.width - .5;
+            const y = (event.clientY - bounds.top) / bounds.height - .5;
+            orbits.style.translate = x * 32 + 'px ' + y * 32 + 'px';
+        });
+        portrait.addEventListener('pointerleave', () => orbits.style.removeProperty('translate'));
+        note.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || !note.open) return;
+            note.open = false;
+            note.querySelector('summary').focus();
+        });
+        document.addEventListener('click', event => {
+            if (note.open && !note.contains(event.target)) note.open = false;
+        });
+    }
+
     const paths = document.querySelector('.care-paths');
     if (!paths) return;
     const previews = [...paths.querySelectorAll('.care-path button')];
@@ -62,16 +85,17 @@
     }
     previews.forEach(button => {
         button.hidden = false;
-        button.addEventListener('click', () => {
+        button.addEventListener('click', event => {
             const open = button.getAttribute('aria-expanded') === 'true';
             show(open ? null : button);
             if (open) return;
             const panel = document.getElementById(button.getAttribute('aria-controls'));
-            // Let focus scrolling and grid layout settle before measuring the open panel.
+            // Keyboard users should reach the opened guides before the other preview buttons.
+            if (event.detail === 0) panel.querySelector('a')?.focus({preventScroll:true});
             requestAnimationFrame(() => {
-                if (panel.hidden || panel.getBoundingClientRect().bottom <= innerHeight) return;
+                if (panel.hidden) return;
                 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-                paths.scrollIntoView({block:'start', behavior:reduce ? 'instant' : 'smooth'});
+                panel.scrollIntoView({block:'nearest', behavior:reduce ? 'instant' : 'smooth'});
             });
         });
     });

@@ -109,3 +109,10 @@ Record merchant connectivity, live settlement and inbox delivery separately.
 - Trace the public action through its verification, saved submission, queue key, outbox and immediate send. A receipt acknowledges a request. Only a recorded acceptance can confirm an appointment. Keep the patient’s message and answers out of receipts, previews and subject lines.
 - Inspect both direct mail (verification and integration tests) and queued mail. Use synthetic, isolated inputs with the active installation and an unrelated origin. Decode both MIME alternatives. Verify escaped HTML, retained action URLs in text, phone layout, missing images and cleared profile fields. Never use a live customer as a fixture.
 - Compare the handler’s direct dependencies with its method-specific entry in ProjectMapService. Add relevant shared calls to SERVICE_LINKS. Verify the generated route, service and collection edges against the actual methods, including failure handling.
+
+Render a synthetic queued patient receipt and clinic alert through wrapHtml
+as well as the direct delivery test. Compare their HTML with the published
+site palette. Check that the logo keeps its natural proportions on white
+at phone width and that contact links remain when images are blocked.
+Inspect the newly delivered message for an authorized inbox check. Previously
+delivered messages retain their original markup.

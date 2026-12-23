@@ -99,7 +99,7 @@
       <?php if ($articleImage !== ''): ?>
       <figure class="blog-post__featured"><img src="<?= e($articleImage) ?>" alt="<?= e($meta['image_alt'] ?? '') ?>" loading="eager"></figure>
       <?php elseif ($practiceGuide && !empty($topicImage)): ?>
-        <img class="guide-illustration" src="<?= e($topicImage) ?>" width="640" height="480" alt="" fetchpriority="high">
+        <div class="guide-plate"><img class="guide-illustration" src="<?= e($topicImage) ?>" width="640" height="480" alt="" fetchpriority="high"></div>
       <?php endif; ?>
 
       <?php if ($practiceGuide): ?>

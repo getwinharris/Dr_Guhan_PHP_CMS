@@ -39,6 +39,15 @@
         <a class="btn btn-primary" href="/contact#contact-form">Contact us</a>
       </div>
     <?php else: ?>
+      <?php if (!empty($__practice) && count($pages) > 1): ?>
+        <div class="visit-selector" role="group" aria-label="Preview a consultation" hidden>
+          <?php foreach (array_values($pages) as $index => $service): ?>
+            <button type="button" aria-pressed="<?= $index === 0 ? 'true' : 'false' ?>">
+              <span aria-hidden="true"><?= sprintf('%02d', $index+1) ?></span><?= e($service['title']) ?>
+            </button>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
       <?php $therapyProducts = $pages; $therapyCatalogPage = true; require __DIR__ . '/../partials/therapy-products.php'; ?>
     <?php endif; ?>
     <?php if (!empty($__practice)): ?>

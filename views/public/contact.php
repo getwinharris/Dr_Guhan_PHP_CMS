@@ -48,6 +48,7 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
                 <h1 id="contact-title"><?= !empty($__practice) ? 'Get in <em>touch</em>' : 'Contact <em>us</em>' ?></h1>
                 <?php if (!empty($__practice)): ?>
                 <p class="lede">Ask about an appointment, a follow-up visit or a review of your reports. The team will confirm a time with you.</p>
+                <a class="visit-jump" href="#contact-form">Write to the team <span aria-hidden="true">↓</span></a>
                 <div class="practice-direct" id="contact-details-title" tabindex="-1">
                     <?php foreach ($clinicChannels['phones'] as $phone): ?>
                     <a href="tel:<?= e($phone) ?>"><?php $careIcon='phone'; require __DIR__.'/../partials/care-icon.php'; ?><span><small>Call the centre</small><?= e($phone==='+919080484865' ? '+91 90804 84865' : $phone) ?></span></a>
@@ -70,7 +71,7 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
                 <p class="lede"><?= $__referenceSite ? 'Talk to our team about consultations, wellness programs or a session for your workplace.' : 'Tell us what you need, ask about our services or request a consultation.' ?></p>
                 <?php endif; ?>
                 <div class="contact-intro__actions">
-                    <a class="btn btn-primary" href="#contact-form">Send an enquiry <span aria-hidden="true">↓</span></a>
+                    <?php if (empty($__practice)): ?><a class="btn btn-primary" href="#contact-form">Send an enquiry <span aria-hidden="true">↓</span></a><?php endif; ?>
                     <?php if (!empty($consultationCatalogue['fees'])): ?>
                         <a class="contact-text-link contact-fees-link" href="#consultation-fees">View fees <span aria-hidden="true">↓</span></a>
                     <?php endif; ?>
@@ -113,7 +114,13 @@ if ($feeId!==''&&!array_key_exists('message',$contactValues)) {
                 <?php if (!empty($__practice)): ?><header class="visit-letter"><?php $careIcon='mail'; require __DIR__.'/../partials/care-icon.php'; ?><?php endif; ?>
                 <h2 class="contact-form-card__title" id="contact-form-title">Send an enquiry</h2>
                 <p class="contact-form-card__lede contact-form-card__lede--general"><?= !empty($__practice) ? 'Share a brief question and your preferred time for a call. Keep sensitive details and medical records for your visit.' : 'Tell us what you’d like help with and our team will follow up.' ?></p>
-                <?php if (!empty($__practice)): ?></header><?php endif; ?>
+                <?php if (!empty($__practice)): ?>
+                    <div class="visit-progress" hidden>
+                        <progress value="0" max="3" aria-label="Enquiry details filled in"></progress>
+                        <span role="status"></span>
+                    </div>
+                </header>
+                <?php endif; ?>
                 <?php if ($__referenceSite): ?><p class="contact-form-card__lede contact-form-card__lede--corporate">To plan a team session, tell us your organisation, approximate team size, preferred location and dates, and which session interests you.</p><?php endif; ?>
                 <?php if ($selectedFee !== null): ?>
                     <div class="consultation-selection">

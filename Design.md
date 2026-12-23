@@ -804,7 +804,16 @@ states. Keep guide links available without JavaScript. Reading size, list mode
 and visit preparation belong to the current page. A message suggestion must
 leave restored and edited text intact.
 
-Practice emails use the complete horizontal logo, a forest-green title band,
+Practice pages pair forest headings and italic accents with a paper background,
+clay labels and the published primary action colour. Keep the surgeon's name
+legible against the dark profile cover. Visitors control the featured guide
+with buttons, arrow keys or a swipe. Keep the first feature and all article
+links available without scripts. Respect reduced motion and keep content
+usable before and after entrance animations.
+
+Practice emails use the same editorial colours from config/practice.php and
+the published action, link and text colours. Centre the full horizontal logo
+at its natural aspect ratio on white, without a mask. Use a paper title panel,
 a single readable column and a clear next action. Include text identity and
 contact links even when images are blocked. The clinic receives the submitted
 details. Patient receipts show the reference and explain that the clinic will

@@ -64,6 +64,14 @@ async function check(browser, pages, width, js) {
         const filters = await hrefs('.blog-categories a[href^="/blog/category/"]');
         assert.deepEqual(await hrefs('.footer-topics a'), filters);
         if (js) {
+            const next = page.locator('.guide-paging [data-turn="1"]');
+            const featured = page.locator('.guide-slide:visible');
+            const firstLink = await featured.getAttribute('href');
+            await activate(next);
+            assert.equal(await page.locator('.guide-paging b').innerText(), '02');
+            assert.notEqual(await featured.getAttribute('href'), firstLink);
+            await next.press('ArrowLeft');
+            assert.equal(await featured.getAttribute('href'), firstLink);
             const mode = page.locator('.guide-mode');
             await activate(mode);
             assert.equal(await mode.getAttribute('aria-pressed'), 'true');

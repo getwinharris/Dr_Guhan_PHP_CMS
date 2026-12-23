@@ -164,7 +164,7 @@ test('practice menus resolve published guides and respect hidden destinations',
 
 test('practice mail separates clinic details, patient receipts and one-time codes',
   {skip:!fs.existsSync(path.join(cwd,'config/practice.php'))},()=>{
-  const [patient,admin,otp,delivery,text,reset,disabled]=php(String.raw`
+  const [patient,admin,otp,delivery,text,reset,disabled,custom,resetHtml]=php(String.raw`
     require 'app/bootstrap.php';
     use App\Services\{PracticeMail,SettingsService,MailQueueService,SmtpMailer};
     $settings=new ReflectionProperty(SettingsService::class,'cache');
@@ -186,9 +186,22 @@ test('practice mail separates clinic details, patient receipts and one-time code
     };
     $reset=$wrap->invoke($queue,MailQueueService::button('Reset password','https://example.test/reset?token=fixture&a=1'),'customer','password_reset');
     $settings->setValue(null,['id'=>'app_settings','logo_url'=>'','clinic_phones'=>[]]);
-    echo json_encode([$patient,$admin,$otp,$test,$plain($patient),$plain($reset),PracticeMail::verification('234567',10)]);
+    $disabled=PracticeMail::verification('234567',10);
+    $settings->setValue(null,['id'=>'app_settings','palette_primary'=>'#114466','palette_link'=>'#125544']);
+    $custom=PracticeMail::deliveryTest('smtp','sender@example.test','Test time');
+    echo json_encode([$patient,$admin,$otp,$test,$plain($patient),$plain($reset),$disabled,$custom,$reset]);
   `);
-  for(const html of [patient,admin,otp,delivery]) {
+  assert.match(custom,/#114466/i);
+  assert.match(custom,/#125544/i);
+  for(const html of [patient,admin,otp,delivery,resetHtml]) {
+    assert.match(html,/bgcolor="#FAF8F1"/i);
+    assert.match(html,/color:#103B37/i);
+    assert.match(html,/#006766/i);
+    const logo=html.match(/<img\b[^>]*>/i)?.[0] ?? '';
+    assert.match(logo,/height:auto/);
+    assert.match(logo,/border-radius:0/);
+    assert.doesNotMatch(logo,/\sheight=|border-radius:50%/i);
+    assert.doesNotMatch(html,/#(?:2c5aa0|4472c4|70ad47|2f3437)/i);
     assert.equal(html.match(/<!doctype html>/gi).length,1);
     assert.match(html,/saaga-dr-guhan\.webp/);
     assert.doesNotMatch(html,/<script|<form|<iframe|href="\//i);

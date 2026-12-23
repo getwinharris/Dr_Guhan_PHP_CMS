@@ -3,15 +3,18 @@
     <header class="practice-bio__intro">
         <div>
             <p class="practice-caption">About the surgeon</p>
-            <h1><?= e($__profile['name']) ?></h1>
+            <h1><?php if ($__profile['name'] === 'Dr. Guhan Ramasamy'): ?>Dr. Guhan <em>Ramasamy</em><?php else: ?><?= e($__profile['name']) ?><?php endif; ?></h1>
             <p class="practice-bio__lead"><?= e($surgeon['full_name']) ?> is a general and laparoscopic surgeon in Coimbatore. His work focuses on hernias, digestive surgery and minimally invasive treatment of anal and rectal conditions.</p>
             <dl>
                 <div><dt>Qualifications</dt><dd><?= e($surgeon['qualifications']) ?></dd></div>
                 <div><dt>Languages</dt><dd>English and Tamil</dd></div>
             </dl>
-            <a class="btn btn-primary" href="/contact#contact-form">Request a consultation <span class="action-arrow" aria-hidden="true"></span></a>
+            <div class="bio-actions">
+                <a class="btn btn-primary" href="/contact#contact-form">Request a consultation <span class="action-arrow" aria-hidden="true"></span></a>
+                <a href="#training">View training <span aria-hidden="true">↓</span></a>
+            </div>
         </div>
-        <img class="practice-bio__portrait" src="/assets/images/practice/dr-guhan-ramasamy.webp" alt="Dr. Guhan Ramasamy" width="1254" height="1254" fetchpriority="high">
+        <div class="bio-orbit"><img class="practice-bio__portrait" src="/assets/images/practice/dr-guhan-ramasamy.webp" alt="Dr. Guhan Ramasamy" width="1254" height="1254" fetchpriority="high"></div>
     </header>
 
     <nav class="bio-index" aria-label="On this page">
@@ -89,7 +92,8 @@
             <p>He started PSG Surgiquest in 2017 and organised six annual programmes to help postgraduate surgery students prepare for their examinations.</p>
         </div>
         <div>
-            <ol class="bio-timeline">
+            <button class="bio-chronology" type="button" aria-controls="bio-training" hidden>Show oldest first</button>
+            <ol class="bio-timeline" id="bio-training">
                 <?php foreach ($surgeon['training'] as [$year, $title, $description]): ?>
                 <li>
                     <time datetime="<?= e($year) ?>"><?= e($year) ?></time>

@@ -88,6 +88,7 @@ return [
         'footer_description'=>'General and gastrointestinal surgery. For urgent symptoms, seek emergency care at your nearest hospital.',
         'organization_type'=>'ProfessionalService', 'country'=>'IN',
     ],
+    'editorial'=>['pine'=>'#103B37', 'paper'=>'#FAF8F1', 'clay'=>'#A84D30'],
     'palette'=>[
         'palette_primary'=>'#006766','palette_secondary'=>'#217C79','palette_canvas'=>'#F8FBFA',
         'palette_text'=>'#123A40','palette_link'=>'#006766',

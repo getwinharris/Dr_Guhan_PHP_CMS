@@ -1,4 +1,43 @@
 (() => {
+    const feature = document.querySelector('.guide-feature');
+    const paging = feature?.querySelector('.guide-paging');
+    if (!paging) return;
+    const slides = feature.querySelectorAll('.guide-slide');
+    let active = 0;
+    function turn(direction) {
+        slides[active].hidden = true;
+        active = (active + direction + slides.length) % slides.length;
+        slides[active].hidden = false;
+        paging.querySelector('b').textContent = String(active + 1).padStart(2, '0');
+    }
+    paging.querySelectorAll('button').forEach(button => {
+        button.addEventListener('click', () => turn(Number(button.dataset.turn)));
+    });
+    paging.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            turn(event.key === 'ArrowLeft' ? -1 : 1);
+        }
+    });
+    // Keep a tap as a native link and leave vertical scrolling and pinch zoom alone.
+    let start;
+    feature.addEventListener('touchstart', event => {
+        start = event.touches.length === 1 ? event.touches[0] : null;
+    }, {passive:true});
+    feature.addEventListener('touchend', event => {
+        if (!start) return;
+        const dx = event.changedTouches[0].clientX - start.clientX;
+        const dy = event.changedTouches[0].clientY - start.clientY;
+        start = null;
+        if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 2)) {
+            if (event.cancelable) event.preventDefault();
+            turn(dx < 0 ? 1 : -1);
+        }
+    });
+    paging.hidden = false;
+})();
+
+(() => {
     const viewer = document.querySelector('.guide-viewer');
     if (typeof viewer?.showModal !== 'function') return;
     const plates = Array.from(document.querySelectorAll('.guide-atlas > h2 + p > img:only-child'));
