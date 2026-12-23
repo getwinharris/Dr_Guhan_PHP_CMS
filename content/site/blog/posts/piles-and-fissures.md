@@ -2,7 +2,7 @@
 title: Piles, fissures and rectal bleeding
 slug: piles-and-fissures
 type: blog
-category: digestive-health
+category: colorectal
 published: true
 published_at: 2026-12-23
 summary: How to describe pain or bleeding clearly and why an examination can help.
@@ -16,6 +16,10 @@ Bright red blood after a bowel movement can have several causes. A fissure is a 
 ## Have bleeding checked
 
 Symptoms alone cannot tell you the cause. Discuss new or recurring bleeding with a clinician. Seek emergency help for heavy or continuous bleeding, large blood clots or severe pain.
+
+## What if the pain is constant?
+
+A persistent throbbing pain with swelling or discharge may be a sign of an [abscess or fistula](/blog/anal-fistula). Severe anal pain with fever or chills needs urgent medical care.
 
 ## How to prepare for the conversation
 

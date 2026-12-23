@@ -23,6 +23,14 @@ Write down the main concern you would like to discuss. Include when it started a
 - When could I return to work, driving and exercise?
 - Which symptoms should prompt urgent care?
 
+## Do I need a scan before my visit?
+
+Bring the reports and images you already have. If you are unsure whether a particular test is needed, ask the team before arranging one. You can explain what has changed since your last test and ask whether another result would affect the decision.
+
+## Does seeing a surgeon mean I need surgery?
+
+A consultation is a chance to compare your options. For example, the next step after finding [gallstones on a scan](/blog/gallstones) depends in part on whether they have caused symptoms. Ask what to watch for if you decide to wait and when to come back.
+
 ## Requesting a visit
 
 Use the [consultation form](/contact#contact-form) for a routine enquiry. Include your contact details and a convenient time to reach you. Keep medical reports and sensitive information for the consultation. A request is only confirmed once the team agrees a date and time with you.

@@ -1,9 +1,13 @@
 categories:
+  - slug: colorectal
+    name: Colorectal care
+  - slug: laparoscopy
+    name: Laparoscopic surgery
   - slug: hernia
-    name: Hernia
+    name: Hernia surgery
   - slug: digestive-health
     name: Digestive health
   - slug: surgery
-    name: Surgery
+    name: General surgery
   - slug: help
-    name: Planning your visit
+    name: Patient corner

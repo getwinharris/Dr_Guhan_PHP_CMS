@@ -3970,6 +3970,18 @@
         "service-08"
       ],
       "summary": "Guhan deployment follow-up using rea-blueprint. Use the validated installation identity for public reads before publication, exclude owner drafts, and resolve the hosted bridge credential from the shared PHP configuration in the CLI. No change to feature coverage. See tests/guhan-installation.test.cjs."
+    },
+    {
+      "id": "6-guhan-patient-guide-menus",
+      "date": "2026-12-23",
+      "issues": [
+        6
+      ],
+      "components": [
+        "cms-01",
+        "cms-07"
+      ],
+      "summary": "Reviewed the installation guide inventory and topic navigation with rea-blueprint. Use existing BlogService visibility and category handling for the drawer, footer and filters. No change to editorial permissions, stored settings or coverage. See tests/guhan-installation.test.cjs and tests/browser/patient-guides.cjs."
     }
   ]
 }

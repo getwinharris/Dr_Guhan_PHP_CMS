@@ -1,0 +1,60 @@
+// Use the site's published Markdown through the router with synthetic settings.
+// Only the PHP fixture selects the practice. Browser requests stay intercepted.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '../..');
+const origin = 'https://reading.test';
+const topic = '/blog/category/hernia';
+const guide = '/blog/groin-hernia';
+
+async function check(browser, pages, width, js) {
+    const mobile = width < 744;
+    const page = await browser.newPage({ viewport: {width, height:844}, hasTouch:mobile,
+        javaScriptEnabled:js, serviceWorkers:'block', reducedMotion:'reduce' });
+    page.setDefaultTimeout(6000);
+    await page.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== origin || route.request().method() !== 'GET') return route.abort();
+        if (pages.has(url.pathname)) return route.fulfill({contentType:'text/html', body:pages.get(url.pathname)});
+        if (['/assets/css/band.css','/assets/navigation-drawer.js'].includes(url.pathname)) {
+            return route.fulfill({path:path.join(root,url.pathname)});
+        }
+        return route.abort();
+    });
+    const activate = link => mobile ? link.tap() : link.press('Enter');
+    try {
+        await page.goto(origin+'/blog');
+        const hrefs = selector => page.locator(selector).evaluateAll(links => links.map(a => a.pathname));
+        const filters = await hrefs('.blog-categories a[href^="/blog/category/"]');
+        assert.deepEqual(await hrefs('.footer-topics a'), filters);
+        await activate(page.locator('.menu-toggle'));
+        await activate(page.locator(js ? 'button[aria-controls="menu-blog"]' : '.nav-branch:has(#menu-blog) summary'));
+        assert.deepEqual(await hrefs('#menu-blog a[href^="/blog/category/"]'), filters);
+        const link = page.locator('#menu-blog a[href="'+topic+'"]');
+        assert.equal(await link.innerText(), 'Hernia surgery');
+        await activate(link);
+        await page.waitForURL(origin+topic);
+        assert.equal(await page.locator('.blog-categories [aria-current]').getAttribute('href'), topic);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await activate(page.locator('.blog-card__link[href="'+guide+'"]'));
+        await page.waitForURL(origin+guide);
+        assert.match(await page.locator('article h1').textContent(), /inguinal or femoral/);
+        assert.equal(await page.locator('.blog-post__cta a').getAttribute('href'),'/contact#contact-form');
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    } finally { await page.close(); }
+}
+
+(async()=>{
+    if (!fs.existsSync(path.join(root,'config/practice.php'))) return;
+    const pages = new Map(['/blog', topic, guide].map(url => [url,execFileSync('php',
+        ['tests/fixtures/public-reading.php',url,'guides'], {cwd:root, encoding:'utf8',
+            env:{...process.env, APP_URL:'https://drguhanramasamy.com'}})]));
+    const browser = await chromium.launch({channel:'chrome', headless:true});
+    try {
+        for (const width of [1440,744,743,390,375]) await check(browser,pages,width,true);
+        await check(browser,pages,375,false);
+    } finally { await browser.close(); }
+})().catch(error=>{ console.error(error); process.exitCode=1; });

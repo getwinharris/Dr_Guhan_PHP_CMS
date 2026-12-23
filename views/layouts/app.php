@@ -363,7 +363,7 @@ $__handoff = (new \App\Services\ClinicContactService())->supportHandoff();
             <?php endif; ?>
             <?php if ($__blogCats && in_array('blog', array_column($__footerItems, 'key'), true)): ?>
             <div class="footer-topics">
-                <h3 class="footer-heading">Blog topics</h3>
+                <h3 class="footer-heading"><?= $__practice ? 'Patient guide topics' : 'Blog topics' ?></h3>
                 <ul class="footer-links">
                     <?php foreach ($__blogCats as $__cat): ?>
                     <li><a href="/blog/category/<?= e($__cat['slug'] ?? '') ?>"><?= e($__cat['name'] ?? '') ?></a></li>
