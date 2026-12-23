@@ -1,6 +1,6 @@
 <?php
 namespace App\Controllers;
-use App\Services\{AuthService,BlogService,PracticeMail,CampaignPageService,ConsultantService,ProductService,CategoryService,SecretService,SeoService,ContactService,ReviewService,MarkdownRenderer,PublicDiscoveryService,SettingsService,SiteProfileService};
+use App\Services\{AuthService,PracticeMail,CampaignPageService,ConsultantService,ProductService,CategoryService,SecretService,SeoService,ContactService,ReviewService,MarkdownRenderer,PublicDiscoveryService,SettingsService,SiteProfileService};
 final class PublicController extends BaseController {
     
     public function home(): void {
@@ -36,15 +36,7 @@ final class PublicController extends BaseController {
             }
         }
         $this->seoOverrides['json_ld'] = SeoService::jsonLdScript(PublicDiscoveryService::homeSchema($programs, $consultants));
-        $practiceGuides=[];
-        if (SiteProfileService::practice() && module_on('blog')) {
-            $blog=new BlogService();
-            foreach (['hernia-repair','laparoscopic-surgery','thyroid-nodules','gallstones','appendicitis','piles-and-fissures'] as $slug) {
-                $guide=$blog->find($slug);
-                if ($guide && $blog->isPublic($guide)) $practiceGuides[]=$guide;
-            }
-        }
-        $this->render('public/home', ['practiceGuides'=>$practiceGuides, 'consultants' => $consultants, 'teamUnavailable' => $teamUnavailable, 'therapyProducts' => $therapyProducts, 'programs' => $programs, 'programsUnavailable' => $programsUnavailable, 'programsEnabled' => $programsEnabled, 'foundationCustomersMin' => (new SettingsService())->foundationCustomersMin()]);
+        $this->render('public/home', ['consultants' => $consultants, 'teamUnavailable' => $teamUnavailable, 'therapyProducts' => $therapyProducts, 'programs' => $programs, 'programsUnavailable' => $programsUnavailable, 'programsEnabled' => $programsEnabled, 'foundationCustomersMin' => (new SettingsService())->foundationCustomersMin()]);
     }
 
     public function about(): void { 

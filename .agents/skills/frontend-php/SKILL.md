@@ -188,3 +188,10 @@ Exercise pointer feedback with mouse, touch, keyboard, editable controls and
 reduced motion. Decorations must ignore hit testing and disappear when the
 pointer leaves. On verification forms, check the disabled button contrast,
 live status text, wrong code, resend and changing email after verification.
+
+For the homepage guide loop, compare the ordered card URLs with published
+guide metadata. Test moving from last to first and back with no duplicates,
+swiping both ways, pausing, resuming and focusing a card during movement.
+Verify the visible links on both sides of 744px and 1000px. Reduced motion
+must leave manual controls usable. Without scripts, check native horizontal
+scrolling and that no card is inert.

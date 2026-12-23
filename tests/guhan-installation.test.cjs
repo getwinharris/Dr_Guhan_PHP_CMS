@@ -133,6 +133,12 @@ test('practice menus resolve published guides and respect hidden destinations',
         $menus([],$articles),$articles,array_column($blog->all(false,['blog'=>true]),'slug')],JSON_THROW_ON_ERROR);
   `);
   assert.deepEqual(inventory.map(a=>a.slug),full);
+  assert.ok(inventory.every(a=>a.summary?.trim()));
+  const home=execFileSync('php',['tests/fixtures/public-reading.php','/','guides'],{cwd,env,encoding:'utf8'});
+  const grid=home.split('class="practice-reading__grid">')[1].split('</div>')[0];
+  const slugs=Array.from(grid.matchAll(/href="\/blog\/([^"]+)"/g),match=>match[1]);
+  assert.deepEqual(slugs,[...new Set([...config.home_guides.filter(key=>full.includes(key)),...full])]);
+  assert.equal((grid.match(/<p>/g)??[]).length,full.length);
   assert.ok(inventory.every(a=>!('content' in a || 'html' in a)));
   for (const [category,items] of Object.entries(config.guide_menus)) {
     for (const [slug,label] of Object.entries(items)) {

@@ -23,7 +23,7 @@ final class BlogService {
         return $this->inventory($all, $modules, true);
     }
 
-    /** Read only public guide metadata for site-wide navigation and related links. */
+    /** Read only public guide metadata for navigation, homepage cards and related links. */
     public function navigationArticles(array $modules): array {
         return $this->inventory(false, $modules, false);
     }
@@ -290,7 +290,7 @@ final class BlogService {
         $meta['published'] = $meta['published'] ?? true;
         $meta['_revision']=hash('sha256',$raw);
         if ($renderHtml) $meta['html'] = (new MarkdownRenderer())->render($content);
-        else $meta = array_intersect_key($meta, array_flip(['title','category','slug','published','published_at']));
+        else $meta = array_intersect_key($meta, array_flip(['title','category','slug','published','published_at','summary','image','og_image']));
         return $meta;
     }
     private function parseYamlList(string $yaml): array {
